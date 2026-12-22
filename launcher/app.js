@@ -1359,7 +1359,7 @@
     // One line: the game, the client in a word (the long lines in its tooltip), the version, the links and the
     // fan notice. What does not fit ends in "…" and shows whole on hover.
     if (mac) {
-      $('#footer').innerHTML = `<span class="game">${esc(t('mac.preview'))} · VI:MP v${esc(i.macVersion || '…')}</span>
+      $('#footer').innerHTML = `<span class="game">${esc(t('mac.preview'))} · ViceM v${esc(i.macVersion || '…')}</span>
         <span class="links"><a data-open="releases">GitHub Releases</a></span>
         <span class="end">${esc(t('foot.fan'))}</span>`;
       return;
@@ -1420,7 +1420,7 @@
       : u.status === 'checking' ? `<a class="upd">${esc(t('updf.checking'))}</a>` : u.status === 'dev' ? `<a class="upd">${esc(t('updf.dev'))}</a>` : `<a class="upd" id="upd-check">${esc(t('updf.check'))}</a>`;
     const chip = u.pin ? ` <em class="beta pin" title="${esc(t('updf.pin.title'))}">${esc(t('updf.pin'))}</em>`
       : u.channel === 'beta' ? ` <em class="beta">${esc(t('updf.beta'))}</em>` : '';
-    return `<span>VI:MP <a class="ver" data-veropen title="${esc(t('ver.label'))}"><b>v${esc(u.current)}</b></a>${chip} · ${link}</span>`;
+    return `<span>ViceM <a class="ver" data-veropen title="${esc(t('ver.label'))}"><b>v${esc(u.current)}</b></a>${chip} · ${link}</span>`;
   }
 
   // ---- version to play (Settings > Updates, and a server that runs another version) ----
@@ -1501,7 +1501,7 @@
     const busy = ['downloading', 'installing', 'restarting'].includes(u.status);
     if (u.status === 'updated') {
       bar.hidden = false;
-      bar.innerHTML = `<div class="upd-head"><b>VI:MP v${esc(u.latest)}</b>${u.beta ? `<em class="beta">${esc(t('updf.beta'))}</em>` : ''}<span>${esc(t('updb.installed'))}</span></div>
+      bar.innerHTML = `<div class="upd-head"><b>ViceM v${esc(u.latest)}</b>${u.beta ? `<em class="beta">${esc(t('updf.beta'))}</em>` : ''}<span>${esc(t('updb.installed'))}</span></div>
         <div class="upd-btns"><div class="connect" id="upd-restart2"><span>${esc(t('updb.restart'))}</span></div></div>`;
       return;
     }
@@ -1509,7 +1509,7 @@
     // The release notes: their first lines, as text.
     const notes = String(u.notes || '').split(/\r?\n/).filter((l) => !/^\s*#/.test(l)).map((l) => l.replace(/^[#>*\-\s]+/, '').trim()).filter(Boolean).slice(0, 4);
     bar.hidden = false;
-    bar.innerHTML = `<div class="upd-head"><b>VI:MP v${esc(u.latest)}</b>${u.beta ? `<em class="beta">${esc(t('updf.beta'))}</em>` : ''}<span>${esc(busy ? updNote() : t('updb.out', { current: u.current }))}</span></div>
+    bar.innerHTML = `<div class="upd-head"><b>ViceM v${esc(u.latest)}</b>${u.beta ? `<em class="beta">${esc(t('updf.beta'))}</em>` : ''}<span>${esc(busy ? updNote() : t('updb.out', { current: u.current }))}</span></div>
       ${busy ? `<div class="upd-bar"><i style="width:${u.status === 'downloading' ? pct(u.progress) : '100%'}"></i></div>`
         : `${notes.length ? `<ul>${notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
         ${u.error ? `<div class="upd-err">${esc(u.error)}</div>` : ''}
@@ -2109,7 +2109,7 @@
     const servers = kind === 'empty' ? [] : [
       // (the sample's icons: drawn here; a real one is the server's PNG)
       { id: 'home', name: 'Home', addr: '192.168.1.10:7788', sub: '192.168.1.10:7788 · local network', mode: 'free', players: 3, slots: 32, ping: 2, fav: true, recent: true, lan: true, from: 'fav' },
-      pub({ id: 'stable', official: true, region: 'US', icon: sampleIcon('#ff4fa3', 'VI'), version: '0.2.8-beta.5', name: 'VI:MP Public Server #1 (Stable)', addr: '201.188.198.177:7788', sub: '201.188.198.177:7788 · internet', mode: 'free', players: 4, slots: 32, ping: 62 }),
+      pub({ id: 'stable', official: true, region: 'US', icon: sampleIcon('#8b5cf6', 'VM'), version: '0.2.8-beta.5', name: 'ViceM Public Server #1 (Stable)', addr: '201.188.198.177:7788', sub: '201.188.198.177:7788 · internet', mode: 'free', players: 4, slots: 32, ping: 62 }),
       pub({ id: 'leonida', region: 'GB', icon: sampleIcon('#27d3c3', 'LR'), banner: 'sample', photo: sampleBanner('#1b2a6b', '#ff4fa3'), version: '0.2.8-beta.5', name: 'Leonida Roleplay', addr: '203.0.113.7:7788', sub: '203.0.113.7:7788 · internet', mode: 'rp', language: 'English', players: 48, slots: 64, ping: 38, fav: true, recent: true, from: 'fav',
         description: 'Roleplay across all of Leonida. Proximity voice, radio and phone. Bring your character or make one when you arrive.',
         resources: ['pma-voice', 'chat', 'spawnmanager', 'economy', 'jobs', ...Array(18).fill('x')],
@@ -2164,8 +2164,8 @@
       window.vimp.update({ status: 'current', current: v, mode: pin ? 'notify' : 'auto', channel, pin });
       window.vimp.versions(sampleVersions()); sampleState();
     };
-    if (sameVer(v, d.current)) { window.vimp.notice({ kind: 'ok', text: `You have VI:MP ${v} already.` }); return setTimeout(done, 100); }
-    window.vimp.notice({ kind: 'info', text: `Switching to VI:MP ${v}...` });
+    if (sameVer(v, d.current)) { window.vimp.notice({ kind: 'ok', text: `You have ViceM ${v} already.` }); return setTimeout(done, 100); }
+    window.vimp.notice({ kind: 'info', text: `Switching to ViceM ${v}...` });
     let p = 0;
     const tick = () => {
       p = Math.min(1, p + 0.25);
@@ -2189,7 +2189,7 @@
       const fam = /vodka|larp|minixs/i.test(p) ? 'larp' : /raptor|victory/i.test(p) ? 'victory' : /darner/i.test(p) ? 'darner' : null;
       let layer;
       if (!p) layer = { ok: false, text: 'No folder yet.', other: null };
-      else if (!fam) layer = { ok: false, text: `${p} is not a game folder VI:MP knows: no bin\\larp.exe, vodka.exe, bin\\darner.exe or victory.exe`, other: null };
+      else if (!fam) layer = { ok: false, text: `${p} is not a game folder ViceM knows: no bin\\larp.exe, vodka.exe, bin\\darner.exe or victory.exe`, other: null };
       else {
         const exe = fam === 'victory' ? 'victory.exe' : fam === 'darner' ? 'bin\\darner.exe' : /vodka/i.test(p) ? 'vodka.exe' : 'bin\\larp.exe';
         const build = /vodka/i.test(p) ? 'VODKA' : /raptor/i.test(p) ? 'VIctory Raptor' : names[fam];
@@ -2199,7 +2199,7 @@
       const game = !layer.ok ? first : m.game.trim() ? (/\.exe$/i.test(m.game) ? { ok: true, text: 'game_scarlett_master.exe picked.', path: m.game.trim(), auto: false } : { ok: false, text: `${m.game} is not a file.` })
         : /vodka/i.test(p) ? { ok: true, text: 'Found by itself: D:\\XboxGames\\GTA VI\\Content\\game_scarlett_master.exe', path: 'D:\\XboxGames\\GTA VI\\Content\\game_scarlett_master.exe', auto: true }
         : { ok: false, text: `${names[fam]} does not say where the game is: pick game_scarlett_master.exe.` };
-      const client = layer.ok ? { ok: true, text: `ViceHook.dll, vimp.asi: VI:MP puts them in ${layer.mods} when you connect.` } : first;
+      const client = layer.ok ? { ok: true, text: `ViceHook.dll, vimp.asi: ViceM puts them in ${layer.mods} when you connect.` } : first;
       const n = m.name.replace(/[=[\];#"]/g, '').trim().slice(0, 24);
       const name = !n ? { ok: false, text: 'Type a name: up to 24 letters and numbers.' } : { ok: true, text: `The others see ${n} over your head and in the player list.`, value: n };
       later(() => window.vimp.setupCheck({ seq: m.seq, layer, game, client, name }));
@@ -2255,12 +2255,12 @@
         title: { en: 'Official servers down on Saturday from 10:00 to 12:00 (UTC)', es: 'Servidores oficiales caídos el sábado de 10:00 a 12:00 (UTC)' },
         text: { en: 'We are moving them to a new machine. Your progress is kept.', es: 'Los pasamos a una máquina nueva. Tu progreso se mantiene.' } },
       { id: 'launcher-news', date: '2026-12-14', kind: 'release', pinned: false, link: true,
-        title: { en: 'VI:MP 0.3.1: news in the launcher', es: 'VI:MP 0.3.1: novedades en el launcher' },
+        title: { en: 'ViceM 0.3.1: news in the launcher', es: 'ViceM 0.3.1: novedades en el launcher' },
         text: { en: 'This tab shows what is new: releases, events and maintenance.\nTurn it off in Settings > Updates.', es: 'Esta pestaña muestra lo nuevo: versiones, eventos y mantenimientos.\nApágala en Ajustes > Actualizaciones.' } },
       { id: 'race-night', date: '2026-12-10', kind: 'event', pinned: false, link: false,
         title: { en: 'Race night on the official server', es: 'Noche de carreras en el servidor oficial' },
         text: { en: 'Friday 21:00 UTC, Port Gellhorn. Bring a fast car.', es: 'Viernes 21:00 UTC, Port Gellhorn. Trae un auto rápido.' } },
-      { id: 'welcome', date: '2026-12-01', kind: 'info', pinned: false, link: false, title: { en: 'Welcome to VI:MP' }, text: { en: 'Community multiplayer for GTA VI.' } },
+      { id: 'welcome', date: '2026-12-01', kind: 'info', pinned: false, link: false, title: { en: 'Welcome to ViceM' }, text: { en: 'Community multiplayer for GTA VI.' } },
     ];
     if (m.cmd === 'news') setTimeout(() => window.vimp.news(q === 'newsoff' ? { off: true, tried: false, error: null, items: [] } : { off: false, tried: true, error: null, items }), 300);
     else if (m.cmd === 'news_open') window.open('https://vimp.app', '_blank', 'noopener');
@@ -2288,7 +2288,7 @@
     if (m.cmd === 'version_use') return sampleSwitch(m.to);
     // Resume updates: the pin goes, and with auto the newest of the channel installs.
     if (m.cmd === 'update_resume') {
-      window.vimp.notice({ kind: 'ok', text: `VI:MP ${d.current} is no longer pinned: updates are back on.` });
+      window.vimp.notice({ kind: 'ok', text: `ViceM ${d.current} is no longer pinned: updates are back on.` });
       window.vimp.update({ ...st.update, pin: null, mode: 'auto', status: 'available' });
       return sampleSwitch((st.update || {}).channel === 'beta' ? 'staging' : 'stable');
     }

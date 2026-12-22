@@ -852,188 +852,518 @@ tbody tr.hasbg:hover .rbg, tbody tr.hasbg.sel .rbg { opacity: .48; }
 .macos button.mac-action:focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; }
 
 /* ==== VICEM APPLE UI x GTA 6 VICE CITY THEME ==== */
-/* Ambient blurred GTA 6 Vice City sunset mesh glow behind frosted glass surfaces */
-body {
-  background:
-    radial-gradient(ellipse 68% 55% at 14% 8%, rgba(139, 92, 246, 0.24) 0%, transparent 62%),
-    radial-gradient(ellipse 58% 48% at 86% 14%, rgba(236, 72, 153, 0.20) 0%, transparent 60%),
-    radial-gradient(ellipse 52% 45% at 72% 88%, rgba(251, 113, 133, 0.14) 0%, transparent 62%),
-    radial-gradient(ellipse 46% 42% at 22% 86%, rgba(56, 189, 248, 0.11) 0%, transparent 62%),
-    linear-gradient(160deg, #090712 0%, #0d0a1a 50%, #0b0816 100%) !important;
-  background-attachment: fixed !important;
+/* True Apple macOS / visionOS Vibrancy + Diffused GTA 6 Vice City Sunset Aurora */
+:root {
+  --apple-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, "Segoe UI", sans-serif;
+  --display: var(--apple-font);
+  --body: var(--apple-font);
+  --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --glass-surface: rgba(24, 21, 36, 0.56);
+  --glass-elevated: rgba(30, 26, 46, 0.76);
+  --glass-hairline: rgba(255, 255, 255, 0.09);
+  --glass-hairline-hi: rgba(255, 255, 255, 0.16);
 }
 
-/* Titlebar: dark frosted glass with subtle translucent hairline */
+html, body {
+  font-family: var(--apple-font) !important;
+  -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(ellipse 72% 60% at 12% 6%, rgba(139, 92, 246, 0.24) 0%, transparent 62%),
+    radial-gradient(ellipse 64% 52% at 88% 12%, rgba(236, 72, 153, 0.20) 0%, transparent 60%),
+    radial-gradient(ellipse 56% 50% at 78% 88%, rgba(251, 113, 133, 0.15) 0%, transparent 62%),
+    radial-gradient(ellipse 50% 44% at 18% 90%, rgba(56, 189, 248, 0.10) 0%, transparent 62%),
+    #09080f !important;
+  background-attachment: fixed !important;
+  color: #f5f4fa !important;
+}
+
+/* ---- Eliminate ALL slanted / gaming clip-paths, skews, italics ---- */
+.connect, .btn, .btn2, .tag, .mdot, footer .p, .live, .ic, .su-step .n,
+.titlebar .profile .av, .host-status .state i, .settings .meter i,
+.nbadge, .titlebar nav a .nbadge, .joinbtn, tbody tr .join {
+  clip-path: none !important;
+  transform: none !important;
+}
+
+/* ---- Apple-style ViceM Wordmark ---- */
+.vicem-logo {
+  font-family: var(--apple-font) !important;
+  font-style: normal !important;
+  font-weight: 700 !important;
+  font-size: 17px !important;
+  letter-spacing: -0.025em !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  color: #ffffff !important;
+}
+.vicem-mark {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 58%, #fb7185 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 4px 14px rgba(236, 72, 153, 0.34);
+}
+.vicem-word {
+  color: rgba(255, 255, 255, 0.94);
+  font-weight: 700;
+}
+.vicem-m {
+  background: linear-gradient(135deg, #c084fc 0%, #f472b6 55%, #fb923c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 800;
+}
+
+/* ---- Titlebar: macOS translucent toolbar + Segmented Nav ---- */
 .titlebar {
-  background: rgba(13, 10, 26, 0.72) !important;
-  backdrop-filter: blur(24px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-  border-bottom: 1px solid var(--glass-border) !important;
+  height: 54px !important;
+  padding: 0 8px 0 20px !important;
+  background: rgba(14, 12, 24, 0.68) !important;
+  backdrop-filter: blur(32px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(180%) !important;
+  border-bottom: 1px solid var(--glass-hairline) !important;
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.03);
 }
 .titlebar nav {
-  gap: 6px !important;
-  align-items: center;
+  margin-left: 24px !important;
+  height: auto !important;
+  padding: 3px !important;
+  gap: 2px !important;
+  background: rgba(255, 255, 255, 0.055) !important;
+  border: 1px solid var(--glass-hairline) !important;
+  border-radius: 9999px !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 .titlebar nav a {
-  font-family: var(--display) !important;
-  font-weight: 600 !important;
+  font-family: var(--apple-font) !important;
+  font-style: normal !important;
+  font-weight: 500 !important;
   font-size: 13px !important;
-  letter-spacing: 0.01em !important;
+  letter-spacing: -0.01em !important;
   text-transform: none !important;
-  height: 32px;
+  height: 28px !important;
   padding: 0 14px !important;
-  border-radius: 999px !important;
-  color: var(--mist) !important;
-  transition: color 240ms var(--spring), background-color 260ms var(--spring), transform 220ms var(--spring), box-shadow 260ms var(--spring) !important;
+  border-radius: 9999px !important;
+  color: rgba(235, 232, 248, 0.68) !important;
+  transition: all 0.28s var(--spring) !important;
 }
 .titlebar nav a:hover {
-  color: var(--sand) !important;
+  color: #ffffff !important;
   background: rgba(255, 255, 255, 0.07) !important;
 }
 .titlebar nav a.on {
-  color: #fff !important;
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.34), rgba(236, 72, 153, 0.30)) !important;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 4px 16px rgba(139, 92, 246, 0.22) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.36), rgba(236, 72, 153, 0.28)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 2px 10px rgba(0, 0, 0, 0.25) !important;
 }
 .titlebar nav a.on::after {
   display: none !important;
 }
+.titlebar nav a .nbadge {
+  border-radius: 9999px !important;
+  padding: 1px 6px !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  background: linear-gradient(135deg, #ec4899, #fb7185) !important;
+  color: #fff !important;
+  margin-left: 6px;
+}
 .titlebar .profile {
-  border-left: 1px solid var(--glass-border) !important;
-  transition: background-color 220ms var(--spring) !important;
+  border-left: 1px solid var(--glass-hairline) !important;
+  padding: 0 14px !important;
+  gap: 9px !important;
+  font-size: 13px !important;
+  transition: background 0.24s var(--spring) !important;
 }
 .titlebar .profile:hover {
   background: rgba(255, 255, 255, 0.05) !important;
 }
 .titlebar .profile .av {
-  border-radius: 999px !important;
-  transform: none !important;
-  background: linear-gradient(135deg, var(--violet), var(--flamingo), var(--peach)) !important;
-  color: #fff !important;
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 9999px !important;
+  font-family: var(--apple-font) !important;
   font-style: normal !important;
+  font-weight: 700 !important;
   font-size: 12px !important;
-  box-shadow: 0 2px 10px rgba(236, 72, 153, 0.35);
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #8b5cf6, #ec4899, #fb923c) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 2px 8px rgba(236, 72, 153, 0.30);
 }
 .titlebar .win i {
-  transition: background-color 180ms var(--spring), color 180ms var(--spring) !important;
+  width: 38px !important;
+  border-radius: 8px;
+  height: 30px;
+  align-self: center;
+  margin: 0 2px;
+  transition: background 0.2s var(--spring), color 0.2s var(--spring) !important;
+}
+.titlebar .win i:hover {
+  background: rgba(255, 255, 255, 0.09) !important;
+  color: #fff !important;
 }
 
-/* Frosted glass panels & detail sidebar */
-.list, .detail, .settings, .host-status, footer, #footer {
-  background-color: transparent;
+/* ---- Newsbar: Apple frosted notification banner ---- */
+.newsbar {
+  margin: 14px 24px 0 !important;
+  padding: 9px 14px !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  backdrop-filter: blur(20px) saturate(160%) !important;
+  border: 1px solid var(--glass-hairline) !important;
+  border-left: 1px solid var(--glass-hairline) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
-.detail, .host-status {
-  background: var(--glass-bg) !important;
-  backdrop-filter: blur(24px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-  border-left: 1px solid var(--glass-border) !important;
-}
-footer, #footer {
-  background: rgba(13, 10, 26, 0.72) !important;
-  backdrop-filter: blur(20px) saturate(170%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(170%) !important;
-  border-top: 1px solid var(--glass-border) !important;
+.newsbar .tag, .newsbar em, .newsbar .k {
+  border-radius: 9999px !important;
+  padding: 2px 9px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em !important;
+  background: rgba(56, 189, 248, 0.14) !important;
+  border: 1px solid rgba(56, 189, 248, 0.32) !important;
+  color: #7dd3fc !important;
 }
 
-/* Segmented pills & search inputs */
-.field, .field input, input, select, textarea {
-  border-radius: 10px !important;
-  transition: border-color 220ms var(--spring), box-shadow 240ms var(--spring), background-color 220ms var(--spring) !important;
+/* ---- Headings: Clean Apple Title Case, crisp -0.025em tracking ---- */
+.bar {
+  padding: 18px 24px 12px !important;
+  align-items: center !important;
 }
+.bar h1, .settings h1, .photo h2, .modal-card h3, .empty b, .host-status .state, .su-q, .su-brand b, .confirm b {
+  font-family: var(--apple-font) !important;
+  font-style: normal !important;
+  font-weight: 700 !important;
+  text-transform: none !important;
+  letter-spacing: -0.028em !important;
+  color: #ffffff !important;
+}
+.bar h1 {
+  font-size: 28px !important;
+  line-height: 1.1 !important;
+}
+.bar .count {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: rgba(235, 232, 248, 0.54) !important;
+}
+
+/* ---- Search Input: macOS Spotlight pill ---- */
 .field {
-  background: rgba(255, 255, 255, 0.045) !important;
-  border: 1px solid var(--glass-border) !important;
+  background: rgba(255, 255, 255, 0.055) !important;
+  border: 1px solid var(--glass-hairline) !important;
+  border-radius: 11px !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
+  transition: all 0.26s var(--spring) !important;
 }
 .field:focus-within {
+  background: rgba(255, 255, 255, 0.085) !important;
   border-color: rgba(168, 85, 247, 0.55) !important;
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18) !important;
-  background: rgba(255, 255, 255, 0.07) !important;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.20) !important;
+}
+.field kbd {
+  border-radius: 6px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  font-family: var(--apple-font) !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  padding: 2px 6px !important;
 }
 
-/* Buttons: Apple pill/rounded styling with spring hover & press */
-.btn, .btn2, button {
-  border-radius: 10px !important;
-  font-family: var(--body) !important;
-  font-weight: 600 !important;
-  letter-spacing: -0.005em !important;
-  text-transform: none !important;
-  transition: transform 240ms var(--spring), background 240ms var(--spring), border-color 240ms var(--spring), box-shadow 260ms var(--spring), color 200ms var(--spring) !important;
+/* ---- Sources row: macOS Segmented Control ---- */
+.sources-row {
+  padding: 0 24px 12px !important;
+  border-bottom: none !important;
+  align-items: center !important;
+  gap: 10px !important;
 }
-.btn2 {
+.sources-row .tools { display: flex !important; align-items: center !important; gap: 6px !important; flex-shrink: 0 !important; }
+.sources-row .tools .btn2.sm { padding: 0 10px !important; font-size: 12px !important; }
+.sources-row .tools .btn2.icon { width: 32px !important; padding: 0 !important; justify-content: center !important; }
+.sources {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  padding: 3px !important;
   background: rgba(255, 255, 255, 0.055) !important;
-  border: 1px solid var(--glass-border) !important;
-  backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-hairline) !important;
+  border-radius: 9999px !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.22);
+}
+.sources a {
+  font-family: var(--apple-font) !important;
+  font-style: normal !important;
+  font-weight: 500 !important;
+  font-size: 13px !important;
+  letter-spacing: -0.01em !important;
+  text-transform: none !important;
+  padding: 5px 10px !important;
+  font-size: 12.5px !important;
+  border-radius: 9999px !important;
+  color: rgba(235, 232, 248, 0.65) !important;
+  transition: all 0.28s var(--spring) !important;
+}
+.sources a:hover {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+.sources a.on {
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  background: rgba(255, 255, 255, 0.13) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 10px rgba(0, 0, 0, 0.24) !important;
+}
+.sources a.on::after {
+  display: none !important;
+}
+.sources a em, .sources a span {
+  font-style: normal !important;
+  font-size: 11px !important;
+  opacity: 0.72;
+}
+
+/* ---- Secondary & Toolbar Buttons: Crisp Apple Rounded Pills ---- */
+.btn2 {
+  font-family: var(--apple-font) !important;
+  font-style: normal !important;
+  font-weight: 500 !important;
+  font-size: 13px !important;
+  letter-spacing: -0.01em !important;
+  text-transform: none !important;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.065) !important;
+  border: 1px solid var(--glass-hairline) !important;
+  color: rgba(255, 255, 255, 0.90) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: all 0.26s var(--spring) !important;
+}
+.btn2.sm {
+  height: 32px !important;
+  padding: 0 12px !important;
+  border-radius: 10px !important;
 }
 .btn2:hover {
-  background: rgba(255, 255, 255, 0.10) !important;
-  border-color: var(--glass-border-hi) !important;
-  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: var(--glass-hairline-hi) !important;
+  transform: translateY(-1px) !important;
 }
-.btn2:active, .btn:active {
+.btn2:active {
   transform: scale(0.97) !important;
 }
-.btn.primary, .btn2.primary, .connect, .btn-connect {
-  background: linear-gradient(135deg, var(--violet) 0%, var(--flamingo) 58%, var(--sunset) 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+
+/* ---- Floating Apple Server Cards ---- */
+.table-wrap {
+  padding: 0 18px 18px !important;
+}
+table {
+  border-collapse: separate !important;
+  border-spacing: 0 6px !important;
+}
+thead th {
+  font-family: var(--apple-font) !important;
+  font-weight: 600 !important;
+  font-size: 11px !important;
+  letter-spacing: 0.04em !important;
+  color: rgba(235, 232, 248, 0.45) !important;
+  border-bottom: none !important;
+  background: transparent !important;
+  padding-bottom: 4px !important;
+}
+tbody tr:not(.gap) {
+  background: rgba(255, 255, 255, 0.036) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 4px 14px rgba(0, 0, 0, 0.16) !important;
+  border-radius: 14px !important;
+  transition: all 0.26s var(--spring) !important;
+}
+tbody tr:not(.gap) td {
+  border-top: none !important;
+  border-bottom: none !important;
+  background: transparent !important;
+  padding-top: 10px !important;
+  padding-bottom: 10px !important;
+}
+tbody tr:not(.gap) td:first-child {
+  border-top-left-radius: 14px !important;
+  border-bottom-left-radius: 14px !important;
+}
+tbody tr:not(.gap) td:last-child {
+  border-top-right-radius: 14px !important;
+  border-bottom-right-radius: 14px !important;
+}
+tbody tr:not(.gap):hover {
+  background: rgba(255, 255, 255, 0.072) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 8px 22px rgba(0, 0, 0, 0.26) !important;
+  transform: translateY(-1px) !important;
+}
+tbody tr.on:not(.gap) td:first-child, tbody tr.sel:not(.gap) td:first-child { box-shadow: none !important; border-left: none !important; }
+tbody tr.on:not(.gap), tbody tr.sel:not(.gap) {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.20) 0%, rgba(236, 72, 153, 0.14) 100%) !important;
+  box-shadow: inset 0 0 0 1px rgba(236, 72, 153, 0.42), 0 8px 26px rgba(139, 92, 246, 0.18) !important;
+}
+tbody tr .ico, tbody tr .srv-ico, tbody tr img.ico, .srv img {
+  border-radius: 10px !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+}
+tbody tr.gap td {
+  font-family: var(--apple-font) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
+  color: rgba(235, 232, 248, 0.42) !important;
+  padding: 12px 10px 4px !important;
+}
+
+/* Mode & Official Pills */
+.mode {
+  font-family: var(--apple-font) !important;
+  font-weight: 500 !important;
+  font-size: 12px !important;
+  letter-spacing: 0 !important;
+  text-transform: capitalize !important;
+  color: rgba(235, 232, 248, 0.72) !important;
+}
+.mdot, footer .p, .titlebar nav a .live {
+  border-radius: 9999px !important;
+  width: 7px !important;
+  height: 7px !important;
+}
+.tag, .official, .badge, em.beta, .fulltag {
+  font-family: var(--apple-font) !important;
+  font-style: normal !important;
+  font-weight: 600 !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.03em !important;
+  border-radius: 9999px !important;
+  padding: 2px 8px !important;
+}
+em.beta {
+  background: rgba(56, 189, 248, 0.16) !important;
+  border: 1px solid rgba(56, 189, 248, 0.34) !important;
+  color: #7dd3fc !important;
+}
+
+/* ---- Detail Sidebar: macOS Inspector Vibrancy ---- */
+.detail, .host-status {
+  background: var(--glass-surface) !important;
+  backdrop-filter: blur(32px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(180%) !important;
+  border-left: 1px solid var(--glass-hairline) !important;
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.04);
+}
+.stats small, h3, .settings h2, .host-status .head small {
+  font-family: var(--apple-font) !important;
+  font-weight: 600 !important;
+  font-size: 11px !important;
+  letter-spacing: 0.05em !important;
+  color: rgba(235, 232, 248, 0.48) !important;
+}
+
+/* ---- Primary Apple CTA Buttons (Connect, Update Now) ---- */
+.connect, #updbar .connect, .btn.primary, .btn2.primary {
+  height: 48px !important;
+  border-radius: 13px !important;
+  clip-path: none !important;
+  font-family: var(--apple-font) !important;
+  font-style: normal !important;
+  font-weight: 600 !important;
+  font-size: 15px !important;
+  letter-spacing: -0.01em !important;
+  text-transform: none !important;
   color: #ffffff !important;
-  box-shadow: 0 6px 20px rgba(236, 72, 153, 0.28), 0 2px 8px rgba(139, 92, 246, 0.24) !important;
+  background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 58%, #fb7185 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.20) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 24px rgba(236, 72, 153, 0.30), 0 2px 8px rgba(139, 92, 246, 0.24) !important;
+  transition: all 0.28s var(--spring) !important;
 }
-.btn.primary:hover, .btn2.primary:hover, .connect:hover, .btn-connect:hover {
-  filter: brightness(1.08);
-  transform: translateY(-1px);
-  box-shadow: 0 10px 26px rgba(236, 72, 153, 0.36), 0 4px 12px rgba(139, 92, 246, 0.30) !important;
+.connect:hover, #updbar .connect:hover, .btn.primary:hover, .btn2.primary:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 12px 30px rgba(236, 72, 153, 0.38), 0 4px 12px rgba(139, 92, 246, 0.30) !important;
 }
-
-/* Source tabs (segmented control feel) */
-.sources {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--glass-border);
-  border-radius: 12px;
-  padding: 3px;
-  gap: 4px !important;
+.connect:active, #updbar .connect:active, .btn.primary:active, .btn2.primary:active {
+  transform: scale(0.97) !important;
 }
-.sources > * {
-  border-radius: 9px !important;
-  border: none !important;
-  transition: background-color 240ms var(--spring), color 220ms var(--spring), transform 220ms var(--spring) !important;
-}
-.sources > *.on, .sources > *[aria-selected="true"] {
-  background: rgba(139, 92, 246, 0.26) !important;
-  color: #fff !important;
-  box-shadow: inset 0 0 0 1px rgba(168, 85, 247, 0.35), 0 2px 8px rgba(0, 0, 0, 0.22);
+.connect kbd, .connect .key {
+  font-family: var(--apple-font) !important;
+  font-style: normal !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  background: rgba(255, 255, 255, 0.18);
+  padding: 3px 8px;
+  border-radius: 7px;
+  letter-spacing: 0.02em;
 }
 
-/* Server table rows: smooth spring hover & selected glow */
-tbody tr {
-  transition: background-color 220ms var(--spring), transform 220ms var(--spring), box-shadow 220ms var(--spring) !important;
+/* ---- Update Popover (#updbar): Floating macOS Sheet ---- */
+#updbar {
+  border-radius: 20px !important;
+  background: var(--glass-elevated) !important;
+  backdrop-filter: blur(36px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(190%) !important;
+  border: 1px solid var(--glass-hairline-hi) !important;
+  border-top: 1px solid var(--glass-hairline-hi) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 24px 60px rgba(0, 0, 0, 0.58) !important;
+  padding: 20px !important;
+  animation: vicemSpringIn 0.32s var(--spring) both;
 }
-tbody tr:hover {
-  background: rgba(255, 255, 255, 0.055) !important;
+#updbar::before {
+  display: none !important;
 }
-tbody tr.on, tbody tr.sel {
-  background: linear-gradient(90deg, rgba(139, 92, 246, 0.20) 0%, rgba(236, 72, 153, 0.14) 100%) !important;
-  box-shadow: inset 3px 0 0 var(--flamingo);
+#updbar .upd-head b {
+  font-family: var(--apple-font) !important;
+  font-style: normal !important;
+  font-weight: 700 !important;
+  font-size: 19px !important;
+  letter-spacing: -0.02em !important;
+  text-transform: none !important;
+  color: #ffffff !important;
 }
 
-/* Cards, modals, dropdown menus & add-server bar */
+/* ---- Modals, Menus & Add-Server Bar ---- */
 .modal {
-  backdrop-filter: blur(16px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
-  background: rgba(7, 5, 16, 0.58) !important;
+  background: rgba(7, 6, 14, 0.56) !important;
+  backdrop-filter: blur(18px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
 }
-.modal-card, .menu, .modemenu, .addsrv, .confirm, .card {
-  background: var(--glass-elev) !important;
-  backdrop-filter: blur(28px) saturate(185%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(185%) !important;
-  border: 1px solid var(--glass-border-hi) !important;
-  border-radius: 16px !important;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04) inset !important;
-  animation: vicemSpringIn 280ms var(--spring) both;
+.modal-card, .menu, .modemenu, .addsrv, .confirm {
+  background: var(--glass-elevated) !important;
+  backdrop-filter: blur(32px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(185%) !important;
+  border: 1px solid var(--glass-hairline-hi) !important;
+  border-radius: 18px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 20px 54px rgba(0, 0, 0, 0.52) !important;
+  animation: vicemSpringIn 0.28s var(--spring) both;
 }
 
-/* Subtle panel entrance animation */
-main > section:not([hidden]), aside:not([hidden]) {
-  animation: vicemFadeSlide 260ms var(--spring) both;
+/* ---- Footer: macOS Status Bar ---- */
+footer, #footer {
+  height: 36px !important;
+  background: rgba(14, 12, 24, 0.72) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  border-top: 1px solid var(--glass-hairline) !important;
+  font-size: 12px !important;
+}
+footer .links a {
+  font-family: var(--apple-font) !important;
+  font-weight: 500 !important;
+  font-size: 12px !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: rgba(235, 232, 248, 0.62) !important;
+  transition: color 0.2s var(--spring) !important;
+}
+footer .links a:hover {
+  color: #ffffff !important;
 }
 
 @keyframes vicemSpringIn {
@@ -1044,18 +1374,17 @@ main > section:not([hidden]), aside:not([hidden]) {
   from { opacity: 0; transform: translateY(5px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-
-/* Tags & badges */
-.tag {
-  border-radius: 999px !important;
-  padding: 2px 8px !important;
-  background: rgba(56, 189, 248, 0.12);
-  border-color: rgba(56, 189, 248, 0.35) !important;
-  color: var(--aqua) !important;
+main > section:not([hidden]), aside:not([hidden]) {
+  animation: vicemFadeSlide 0.28s var(--spring) both;
 }
 
-/* Refined scrollbars */
-::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar { width: 7px; height: 7px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 9999px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(168, 85, 247, 0.42); }
+
+#updbar .connect { justify-content: center !important; }
+.connect span { background: transparent !important; padding: 0 !important; font-size: inherit !important; }
+
+#btn-add { width: auto !important; padding: 0 11px !important; }
+#btn-add::before { display: none !important; }
