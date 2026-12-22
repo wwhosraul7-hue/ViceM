@@ -1,6 +1,6 @@
 {
   "pack": "ViceM RP Starter Pack",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "resources": [
     {
       "name": "vicem-loading",
@@ -115,6 +115,49 @@
       "minVimp": "0.3.0",
       "ensured": true,
       "size": 21600
+    },
+    {
+      "name": "vicem-dealership",
+      "title": "ViceM Spatial Dealership",
+      "kind": "server",
+      "summary": "Buy GTA VI vehicles via /dealership from anywhere or E near configurable showrooms, with category filters, stat bars, 30s Test Drive, and automatic /garage delivery.",
+      "official": true,
+      "downloads": 96,
+      "tags": [
+        "vehicles",
+        "dealership",
+        "economy",
+        "rp"
+      ],
+      "version": "1.0.0",
+      "dependencies": [
+        "vicem-core",
+        "vicem-garage"
+      ],
+      "minVimp": "0.3.0",
+      "ensured": true,
+      "size": 19400
+    },
+    {
+      "name": "vicem-inventory",
+      "title": "ViceM Spatial Inventory & 24/7 Shop",
+      "kind": "server",
+      "summary": "Frosted-glass RP inventory (I / /inv) and 24/7 convenience store (/shop or E at stores) with weight/slot limits, Use/Give/Drop actions, and zero-MySQL KVP + JSON storage.",
+      "official": true,
+      "downloads": 112,
+      "tags": [
+        "inventory",
+        "shop",
+        "economy",
+        "rp"
+      ],
+      "version": "1.0.0",
+      "dependencies": [
+        "vicem-core"
+      ],
+      "minVimp": "0.3.0",
+      "ensured": true,
+      "size": 21800
     }
   ]
 }
