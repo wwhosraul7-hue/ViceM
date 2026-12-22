@@ -1,0 +1,120 @@
+{
+  "pack": "ViceM RP Starter Pack",
+  "version": "1.0.0",
+  "resources": [
+    {
+      "name": "vicem-loading",
+      "title": "ViceM Loading Screen",
+      "kind": "server",
+      "summary": "Apple frosted-glass x GTA 6 Vice City animated NUI loading screen with VM logo, progress bar, rules, keybinds, and Web Audio ambient synth.",
+      "official": true,
+      "downloads": 120,
+      "tags": [
+        "ui",
+        "loading",
+        "rp"
+      ],
+      "version": "1.0.0",
+      "dependencies": [],
+      "minVimp": "0.3.0",
+      "ensured": true,
+      "size": 18400
+    },
+    {
+      "name": "vicem-admin",
+      "title": "ViceM Admin & /savepos",
+      "kind": "server",
+      "summary": "Admin toolkit with /savepos <name> (writes exact GTA VI x, y, z, heading to saved_positions.json), /positions, /announce, and /tp x y z.",
+      "official": true,
+      "downloads": 115,
+      "tags": [
+        "admin",
+        "tools",
+        "rp"
+      ],
+      "version": "1.0.0",
+      "dependencies": [],
+      "minVimp": "0.3.0",
+      "ensured": true,
+      "size": 9200
+    },
+    {
+      "name": "vicem-core",
+      "title": "ViceM Core Economy & HUD",
+      "kind": "server",
+      "summary": "Zero-MySQL Cash & Bank economy (KVP + JSON persistence), exported server API (AddMoney, RemoveMoney, GetBalance, SetJob), and minimalist top-right Apple HUD.",
+      "official": true,
+      "downloads": 140,
+      "tags": [
+        "economy",
+        "hud",
+        "rp"
+      ],
+      "version": "1.0.0",
+      "dependencies": [],
+      "minVimp": "0.3.0",
+      "ensured": true,
+      "size": 12800
+    },
+    {
+      "name": "vicem-garage",
+      "title": "ViceM Apple NUI Garage",
+      "kind": "server",
+      "summary": "Press E near a garage (or /garage) to open a frosted-glass Apple NUI menu to spawn & park your GTA VI vehicles with easy /savepos coordinates.",
+      "official": true,
+      "downloads": 132,
+      "tags": [
+        "vehicles",
+        "garage",
+        "rp"
+      ],
+      "version": "1.0.0",
+      "dependencies": [
+        "vicem-core"
+      ],
+      "minVimp": "0.3.0",
+      "ensured": true,
+      "size": 16500
+    },
+    {
+      "name": "vicem-jobs",
+      "title": "ViceM Starter RP Jobs",
+      "kind": "server",
+      "summary": "3 ready-to-play RP jobs (/job courier, /job taxi, /job race) with GTA VI map blips, checkpoint loops, and automatic bank payouts via vicem-core.",
+      "official": true,
+      "downloads": 118,
+      "tags": [
+        "jobs",
+        "economy",
+        "rp"
+      ],
+      "version": "1.0.0",
+      "dependencies": [
+        "vicem-core"
+      ],
+      "minVimp": "0.3.0",
+      "ensured": true,
+      "size": 11400
+    },
+    {
+      "name": "vicem-phone",
+      "title": "ViceM iPhone RP Phone",
+      "kind": "server",
+      "summary": "iOS-style NUI phone with Dynamic Island (opens on M / /phone): Bank transfers, RP Messages, 1-tap GPS routes to garages & jobs, and City Announcements.",
+      "official": true,
+      "downloads": 148,
+      "tags": [
+        "phone",
+        "ui",
+        "rp"
+      ],
+      "version": "1.0.0",
+      "dependencies": [
+        "vicem-core"
+      ],
+      "minVimp": "0.3.0",
+      "ensured": true,
+      "size": 21600
+    }
+  ]
+}
