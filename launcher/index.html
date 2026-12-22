@@ -25,14 +25,24 @@
     <path d="M 134 175 L 134 74 L 158 74 L 174 123 L 190 74 L 214 74 L 214 175 L 192 175 L 192 113 L 180 150 L 168 150 L 156 113 L 156 175 Z" fill="url(#vm-nav-m)"/>
     <rect x="74" y="196" width="108" height="8" rx="4" fill="url(#vm-nav-bar)"/>
   </svg><span class="vicem-word">Vice<span class="vicem-m">M</span></span></div>
-  <nav id="nav"><a data-view="all" class="on" data-i18n="nav.servers">Servers</a><a data-view="host" title="Set up and run a ViceM server on this PC" data-i18n-title="nav.host.title"><i class="live"></i><span data-i18n="nav.host">Host server</span></a><a data-view="resources" data-i18n="nav.resources">Resources</a><a data-view="news"><span data-i18n="nav.news">News</span><i class="nbadge" id="news-badge" hidden></i></a><a data-view="settings" data-i18n="nav.settings">Settings</a></nav>
   <button type="button" class="friends-btn" id="friends-btn" title="Friends &amp; Party"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Friends</span><em class="friends-badge" id="friends-online-badge" hidden>0</em></button>
-  <div class="profile" id="profile-btn"><div class="av" id="av">?</div><div><b id="profile">Player</b> <span data-i18n="profile.menu">profile ▾</span></div>
-    <div class="menu" id="profiles" hidden></div></div>
   <div class="win"><i data-win="min">—</i><i data-win="max">☐</i><i data-win="close" class="close">✕</i></div>
 </header>
 
 <main>
+  <aside class="sidebar" aria-label="Primary navigation">
+    <nav id="nav">
+      <a data-view="all" class="on"><svg class="nav-ic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="5"/><path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="17.5" cy="13" r="1" fill="currentColor" stroke="none"/></svg><span data-i18n="nav.servers">Servers</span></a>
+      <a data-view="host" title="Set up and run a ViceM server on this PC" data-i18n-title="nav.host.title"><svg class="nav-ic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><circle cx="7" cy="7" r="1" fill="currentColor" stroke="none"/><circle cx="7" cy="17" r="1" fill="currentColor" stroke="none"/></svg><i class="live"></i><span data-i18n="nav.host">Host server</span></a>
+      <a data-view="resources"><svg class="nav-ic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg><span data-i18n="nav.resources">Resources</span></a>
+      <a data-view="news"><svg class="nav-ic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5Z"/><path d="M8 8h7M8 12h7M8 16h4"/></svg><span data-i18n="nav.news">News</span><i class="nbadge" id="news-badge" hidden></i></a>
+      <a data-view="settings"><svg class="nav-ic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span data-i18n="nav.settings">Settings</span></a>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="profile" id="profile-btn"><div class="av" id="av">?</div><div class="prof-meta"><b id="profile">Player</b><span data-i18n="profile.menu">profile ▾</span></div><i class="online-dot" aria-hidden="true"></i>
+        <div class="menu" id="profiles" hidden></div></div>
+    </div>
+  </aside>
   <section class="list">
     <div class="newsbar" id="newsbar" hidden></div>
     <div class="bar">

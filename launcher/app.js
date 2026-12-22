@@ -299,7 +299,7 @@
       const full = alive(s) && s.players >= s.slots;
       // A line above the servers that do not answer, when some do.
       const gap = i === firstDead && i > 0 ? `<tr class="gap"><td colspan="7">${esc(t('list.noanswer', { n: dead }))}</td></tr>` : '';
-      const play = (mac ? macCanPlay(s) && !st.session : alive(s)) ? `<span class="play ${full ? 'qplay' : ''}" data-play title="${esc(full ? 'Join Smart Queue' : t('detail.connect'))}">${esc(full ? 'Queue' : t('list.play'))}</span>` : '';
+      const play = (mac ? macCanPlay(s) && !st.session : alive(s)) ? `<span class="play ${full ? 'qplay' : ''}" data-play title="${esc(full ? 'Join Smart Queue' : t('detail.connect'))}">${esc(full ? 'Queue' : 'Connect')}</span>` : '';
       const rm = removable(s) ? `<span class="rm" data-rm title="${esc(t(inRecent() ? 'list.rm.recent' : 'list.rm.added'))}">✕</span>` : '';
       return `${gap}<tr data-id="${esc(s.id)}" class="${s.id === st.sel ? 'sel' : ''} ${mac || alive(s) || waiting(s) ? '' : 'offline'} ${s.photo ? 'hasbg' : ''}"${s.banner && !s.photo ? ' data-banner' : ''}>
         <td>${s.photo ? `<i class="rbg" style="--bg:url('${esc(s.photo)}')"></i>` : ''}<span class="fav ${s.fav ? 'on' : ''}" data-fav title="${esc(t(s.fav ? 'list.fav.off' : 'list.fav.on'))}">${s.fav ? '★' : '☆'}</span></td>
@@ -680,16 +680,17 @@
   // Functions, not lists: their labels follow the language.
   // ---- ViceM v4: Apple UI Themes + VODKA Graphics Presets ----
   const VICEM_THEMES = [
+    { id: 'vision', name: 'Vision Glass', desc: '70% dark matte · 20% spatial glass · 10% icy cyan', swatches: ['#141A2A', '#38BDF8', '#5EEAD4'] },
     { id: 'vice', name: 'Vice Sunset', desc: 'Violet, Miami pink & warm coral', swatches: ['#8B5CF6', '#EC4899', '#FB7185'] },
     { id: 'miami', name: 'Miami Cyan', desc: 'Electric ocean cyan, sky & indigo', swatches: ['#06B6D4', '#38BDF8', '#818CF6'] },
     { id: 'midnight', name: 'Midnight Obsidian', desc: 'Apple Space Black & silver-indigo glass', swatches: ['#050507', '#6366F1', '#A5B4FC'] },
     { id: 'coral', name: 'Coral Gold', desc: 'Warm Vice City sunset amber & rose', swatches: ['#F97316', '#FB7185', '#F43F5E'] },
   ];
-  const validTheme = (t) => VICEM_THEMES.some((x) => x.id === t) ? t : 'vice';
+  const validTheme = (t) => VICEM_THEMES.some((x) => x.id === t) ? t : 'vision';
   function getTheme() {
     const q = new URLSearchParams(location.search).get('theme');
     if (q && VICEM_THEMES.some((x) => x.id === q)) return q;
-    try { return validTheme(localStorage.getItem('vicem_theme') || 'vice'); } catch { return 'vice'; }
+    try { return validTheme(localStorage.getItem('vicem_theme') || 'vision'); } catch { return 'vision'; }
   }
   function applyTheme(id, persist) {
     const tId = validTheme(id);
@@ -897,21 +898,7 @@
       return;
     }
     $('#settings').innerHTML = `<h1>${esc(t('nav.settings'))}</h1>
-      <div class="row"><label>${esc(t('set.setup'))}</label><span class="note">${esc(t('set.setup.hint'))}</span><div class="btn2" id="s-setup">${esc(t('set.setup.run'))}</div></div>
-      <div class="row"><label>${esc(t('set.diag'))}</label><span class="note">${esc(t('set.diag.hint'))}</span><div class="btn2" id="s-diag">${esc(t('set.diag.run'))}</div>
-        <div class="hint">${esc(t('set.diag.more'))} <a href="#" class="lnk" id="s-logs">${esc(t('set.diag.folder'))}</a></div></div>
-      <div class="vg-card" id="s-theme-card">
-        <div class="vg-head"><div>
-          <h3>Appearance &amp; Apple Themes</h3>
-          <p class="vg-sub">Choose your ViceM frosted-glass atmosphere — applied immediately.</p>
-        </div></div>
-        <div class="theme-grid">
-          ${VICEM_THEMES.map((th) => `<button type="button" class="theme-tile ${getTheme() === th.id ? 'on' : ''}" data-theme-pick="${th.id}">
-            <span class="theme-swatches">${th.swatches.map((c) => `<i style="background:${c}"></i>`).join('')}</span>
-            <span class="theme-meta"><b>${esc(th.name)}</b><small>${esc(th.desc)}</small></span>
-          </button>`).join('')}
-        </div>
-      </div>
+      <p class="lead">Configure your spatial launcher, VODKA graphics engine, and gameplay experience.</p>
       <div class="vg-card vh-card" id="s-vodka-health-card">
         <div class="vg-head"><div>
           <h3>VODKA Health &amp; Updates</h3>
@@ -949,6 +936,21 @@
           <div class="vg-field"><label for="s-vodka_streamline_dir">DLSS Streamline Dir <span>LARP_STREAMLINE_DIR</span></label><label class="field"><input id="s-vodka_streamline_dir" value="${esc(v.vodka_streamline_dir || '')}" placeholder="Auto-detected beside vodka.exe" spellcheck="false"></label></div>
         </div></details>
       </div>
+      <div class="vg-card" id="s-theme-card">
+        <div class="vg-head"><div>
+          <h3>Appearance &amp; Spatial Themes</h3>
+          <p class="vg-sub">70% dark matte surfaces, 20% frosted glass, 10% luminous accents — applied immediately.</p>
+        </div></div>
+        <div class="theme-grid">
+          ${VICEM_THEMES.map((th) => `<button type="button" class="theme-tile ${getTheme() === th.id ? 'on' : ''}" data-theme-pick="${th.id}">
+            <span class="theme-swatches">${th.swatches.map((c) => `<i style="background:${c}"></i>`).join('')}</span>
+            <span class="theme-meta"><b>${esc(th.name)}</b><small>${esc(th.desc)}</small></span>
+          </button>`).join('')}
+        </div>
+      </div>
+      <div class="row"><label>${esc(t('set.setup'))}</label><span class="note">${esc(t('set.setup.hint'))}</span><div class="btn2" id="s-setup">${esc(t('set.setup.run'))}</div></div>
+      <div class="row"><label>${esc(t('set.diag'))}</label><span class="note">${esc(t('set.diag.hint'))}</span><div class="btn2" id="s-diag">${esc(t('set.diag.run'))}</div>
+        <div class="hint">${esc(t('set.diag.more'))} <a href="#" class="lnk" id="s-logs">${esc(t('set.diag.folder'))}</a></div></div>
       <h2>${esc(t('set.h.language'))}</h2>${pick('language', ...lh('language'))}
       <h2>${esc(t('set.h.profile'))}</h2>${text('name', ...lh('name'))}
       ${pick('discord', ...lh('discord'))}
@@ -1445,7 +1447,7 @@
       ? `<div class="hub-card vicem-pack-card">
         <div class="hub-cover vicem-cover"><span>${esc(r.iconText || initials(r))}</span></div>
         <div class="hub-body">
-        <div class="hub-tags"><span class="tag vicem-pack">✦ ViceM Pack</span><span class="tag server">Server</span>${r.ensured ? '<span class="tag ensured-on">Included in server pack</span>' : '<span class="tag">Paused</span>'}</div>
+        <div class="hub-tags"><span class="tag vicem-pack">✦ ViceM Pack</span><span class="tag server">Server</span>${r.ensured ? '<span class="tag ensured-on">✓ Included</span>' : '<span class="tag">Paused</span>'}</div>
         <h3>${esc(r.title)}</h3>
         <p>${esc(r.summary)}</p>
         <div class="hub-meta"><span>v${esc(r.version)}</span><span>${kb(r.size)}</span><span><code>${esc(r.name)}</code></span>${r.dependencies.length ? `<span>Needs ${esc(r.dependencies.join(', '))}</span>` : ''}</div>
