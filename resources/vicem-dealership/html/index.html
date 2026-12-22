@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ViceM Dealership</title>
+  <style>
+    :root {
+      --canvas: #08090D;
+      --glass-primary: rgba(255, 255, 255, 0.055);
+      --glass-secondary: rgba(255, 255, 255, 0.035);
+      --glass-hover: rgba(255, 255, 255, 0.075);
+      --border-primary: rgba(255, 255, 255, 0.11);
+      --border-secondary: rgba(255, 255, 255, 0.085);
+      --sheen: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      --shadow-ambient: 0 28px 72px rgba(0, 0, 0, 0.65);
+      --text-primary: #F5F5F7;
+      --text-secondary: #9898A5;
+      --cyan: #64D8FF;
+      --violet: #A78BFA;
+      --green: #30D158;
+      --pink: #F472B6;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
+      color: var(--text-primary);
+      background: transparent;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Standalone browser preview backdrop with GTA 6 diffused ambient orbs */
+    body.preview-bg {
+      background: var(--canvas);
+      position: relative;
+    }
+
+    .ambient-layer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    body.preview-bg .ambient-layer { display: block; }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(115px);
+    }
+    .orb-violet {
+      width: 560px; height: 560px;
+      top: -150px; left: -60px;
+      background: radial-gradient(circle, rgba(167, 139, 250, 0.22) 0%, rgba(167, 139, 250, 0) 70%);
+    }
+    .orb-pink {
+      width: 520px; height: 520px;
+      bottom: -160px; right: -40px;
+      background: radial-gradient(circle, rgba(244, 114, 182, 0.18) 0%, rgba(251, 113, 133, 0.08) 45%, transparent 72%);
+    }
+    .orb-cyan {
+      width: 440px; height: 440px;
+      top: 18%; right: 24%;
+      background: radial-gradient(circle, rgba(100, 216, 255, 0.14) 0%, rgba(100, 216, 255, 0) 70%);
+    }
+
+    .overlay {
+      position: relative;
+      z-index: 1;
+      width: 100%; height: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 24px;
+    }
+    .overlay.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 1080px;
+      height: 100%;
+      max-height: 720px;
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.068), var(--glass-primary));
+      border: 1px solid var(--border-primary);
+      backdrop-filter: blur(36px) saturate(180%);
+      -webkit-backdrop-filter: blur(36px) saturate(180%);
+      box-shadow: var(--shadow-ambient), var(--sheen);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      animation: spatialIn 0.36s var(--spring);
+    }
+
+    @keyframes spatialIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .head {
+      padding: 16px 24px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+
+    .head-left { display: flex; align-items: center; gap: 14px; }
+
+    .badge-icon {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(100, 216, 255, 0.20), rgba(167, 139, 250, 0.22));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: var(--sheen), 0 10px 24px rgba(0, 0, 0, 0.32);
+      display: grid; place-items: center;
+      color: var(--text-primary);
+    }
+
+    .eyebrow {
+      font-size: 10.5px; font-weight: 600; letter-spacing: 0.15em;
+      color: var(--cyan); text-transform: uppercase;
+    }
+
+    .head h1 {
+      font-size: 21px; font-weight: 650; letter-spacing: -0.025em;
+      margin-top: 2px; color: var(--text-primary);
+    }
+
+    .head-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .wallet-pill {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: var(--glass-secondary);
+      border: 1px solid var(--border-secondary);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .wallet-item {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .wallet-label {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .wallet-val {
+      font-size: 13.5px;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+    .wallet-val.cash { color: var(--green); }
+    .wallet-val.bank { color: var(--cyan); }
+
+    .wallet-sep {
+      width: 1px;
+      height: 22px;
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .toolbar {
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      flex-shrink: 0;
+    }
+
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s var(--spring);
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      color: #ECF9FF;
+      background: rgba(100, 216, 255, 0.14);
+      border-color: rgba(100, 216, 255, 0.34);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .pay-switch {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 11px;
+      background: var(--glass-secondary);
+      border: 1px solid var(--border-secondary);
+    }
+
+    .pay-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s var(--spring);
+    }
+
+    .pay-btn.active {
+      background: rgba(255, 255, 255, 0.10);
+      color: var(--text-primary);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .body {
+      padding: 14px 24px 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .body::-webkit-scrollbar { width: 6px; }
+    .body::-webkit-scrollbar-track { background: transparent; }
+    .body::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .veh-card {
+      background: var(--glass-secondary);
+      border: 1px solid var(--border-secondary);
+      border-radius: 20px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+      transition: transform 0.24s var(--spring), background 0.24s var(--spring), border-color 0.24s var(--spring), box-shadow 0.24s var(--spring);
+    }
+
+    .veh-card:hover {
+      transform: translateY(-2px);
+      background: var(--glass-hover);
+      border-color: rgba(255, 255, 255, 0.17);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .veh-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .veh-brand {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-secondary);
+    }
+
+    .veh-name {
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .cat-pill {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(167, 139, 250, 0.14);
+      border: 1px solid rgba(167, 139, 250, 0.30);
+      color: #DDD6FE;
+      white-space: nowrap;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding-top: 2px;
+    }
+
+    .price {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .tag-note {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .stats {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 8px 10px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.055);
+    }
+
+    .stat-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .stat-label strong {
+      color: var(--text-primary);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .track {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+    .fill.speed { background: linear-gradient(90deg, #64D8FF, #38BDF8); }
+    .fill.accel { background: linear-gradient(90deg, #A78BFA, #C084FC); }
+    .fill.handling { background: linear-gradient(90deg, #30D158, #34D399); }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .btn {
+      border: 1px solid var(--border-secondary);
+      background: rgba(255, 255, 255, 0.045);
+      color: var(--text-primary);
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s var(--spring), background 0.2s var(--spring), border-color 0.2s var(--spring), box-shadow 0.2s var(--spring);
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.19);
+      transform: translateY(-1px);
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: rgba(100, 216, 255, 0.16);
+      border-color: rgba(100, 216, 255, 0.42);
+      color: #E8FAFF;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20);
+    }
+
+    .btn-primary:hover {
+      background: rgba(100, 216, 255, 0.26);
+      border-color: rgba(100, 216, 255, 0.62);
+      box-shadow: 0 8px 22px rgba(100, 216, 255, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+    }
+
+    .btn-close {
+      width: 36px; height: 36px;
+      padding: 0;
+      display: grid; place-items: center;
+      border-radius: 12px;
+      font-size: 16px;
+    }
+
+    .foot {
+      padding: 10px 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+      padding: 10px 18px;
+      border-radius: 14px;
+      background: rgba(16, 18, 26, 0.82);
+      border: 1px solid rgba(100, 216, 255, 0.35);
+      backdrop-filter: blur(24px);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 550;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+      transition: all 0.25s var(--spring);
+      z-index: 20;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast.err { border-color: rgba(251, 113, 133, 0.45); color: #FFE4E6; }
+    .toast.ok { border-color: rgba(48, 209, 88, 0.45); color: #DCFCE7; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-layer">
+    <div class="orb orb-violet"></div>
+    <div class="orb orb-pink"></div>
+    <div class="orb orb-cyan"></div>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <section class="modal" role="dialog" aria-label="ViceM Dealership">
+      <header class="head">
+        <div class="head-left">
+          <div class="badge-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 17h14M6 17l1.2-5.2A3 3 0 0 1 10.1 9.5h3.8a3 3 0 0 1 2.9 2.3L18 17"/>
+              <circle cx="7.5" cy="17" r="2"/>
+              <circle cx="16.5" cy="17" r="2"/>
+            </svg>
+          </div>
+          <div>
+            <div class="eyebrow" id="showroomDistrict">VICE BEACH · LUXURY SHOWROOM</div>
+            <h1 id="showroomName">Ocean Beach Motors</h1>
+          </div>
+        </div>
+
+        <div class="head-right">
+          <div class="wallet-pill">
+            <div class="wallet-item">
+              <span class="wallet-label">Cash</span>
+              <span class="wallet-val cash" id="cashBal">$0</span>
+            </div>
+            <div class="wallet-sep"></div>
+            <div class="wallet-item">
+              <span class="wallet-label">Bank</span>
+              <span class="wallet-val bank" id="bankBal">$0</span>
+            </div>
+          </div>
+          <button class="btn btn-close" id="closeBtn" title="Close (ESC)">&#10005;</button>
+        </div>
+      </header>
+
+      <div class="toolbar">
+        <div class="tabs" id="catTabs"></div>
+        <div class="pay-switch" aria-label="Payment method">
+          <button class="pay-btn active" data-pay="bank">Pay Bank</button>
+          <button class="pay-btn" data-pay="cash">Pay Cash</button>
+        </div>
+      </div>
+
+      <main class="body">
+        <div class="grid" id="vehGrid"></div>
+      </main>
+
+      <footer class="foot">
+        <span id="catalogCount">9 Vehicles Available · Delivered straight to /garage</span>
+        <span>Press <strong>ESC</strong> to close · <strong>/dealership</strong> anywhere</span>
+      </footer>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const isGame = typeof window.invokeNative === 'function';
+    const overlay = document.getElementById('overlay');
+    const showroomNameEl = document.getElementById('showroomName');
+    const showroomDistrictEl = document.getElementById('showroomDistrict');
+    const cashBalEl = document.getElementById('cashBal');
+    const bankBalEl = document.getElementById('bankBal');
+    const catTabsEl = document.getElementById('catTabs');
+    const vehGridEl = document.getElementById('vehGrid');
+    const catalogCountEl = document.getElementById('catalogCount');
+    const closeBtn = document.getElementById('closeBtn');
+    const toastEl = document.getElementById('toast');
+
+    let state = {
+      vehicles: [],
+      categories: ['All', 'Super', 'Sports', 'Muscle', 'SUV', 'Bikes'],
+      activeCategory: 'All',
+      payment: 'bank',
+      balances: { cash: 0, bank: 0 },
+      testDriveSeconds: 30,
+    };
+
+    let toastTimer = null;
+    function showToast(msg, kind) {
+      toastEl.textContent = msg;
+      toastEl.className = 'toast show' + (kind ? ' ' + kind : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toastEl.className = 'toast'; }, 3200);
+    }
+
+    function fmtMoney(n) {
+      return '$' + Math.max(0, Math.floor(Number(n) || 0)).toLocaleString('en-US');
+    }
+
+    function postNui(name, payload) {
+      if (!isGame) return Promise.resolve({ ok: true });
+      const resName = typeof GetParentResourceName === 'function' ? GetParentResourceName() : 'vicem-dealership';
+      return fetch('https://' + resName + '/' + name, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload || {}),
+      }).then((r) => r.json()).catch(() => ({ ok: false }));
+    }
+
+    function updateBalances() {
+      cashBalEl.textContent = fmtMoney(state.balances.cash);
+      bankBalEl.textContent = fmtMoney(state.balances.bank);
+    }
+
+    function renderTabs() {
+      catTabsEl.innerHTML = state.categories.map((cat) => (
+        '<button class="tab-btn' + (cat === state.activeCategory ? ' active' : '') + '" data-cat="' + cat + '">' + cat + '</button>'
+      )).join('');
+      catTabsEl.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeCategory = btn.dataset.cat;
+          renderTabs();
+          renderVehicles();
+        });
+      });
+    }
+
+    function renderVehicles() {
+      const filtered = state.activeCategory === 'All'
+        ? state.vehicles
+        : state.vehicles.filter((v) => v.category === state.activeCategory);
+
+      catalogCountEl.textContent = filtered.length + ' Vehicle' + (filtered.length === 1 ? '' : 's') + ' Available · Delivered straight to /garage';
+
+      vehGridEl.innerHTML = filtered.map((v) => {
+        const s = v.stats || { speed: 80, accel: 80, handling: 80 };
+        return '<article class="veh-card">' +
+          '<div class="veh-top">' +
+            '<div>' +
+              '<div class="veh-brand">' + (v.brand || 'Vice Motors') + '</div>' +
+              '<div class="veh-name">' + v.label + '</div>' +
+            '</div>' +
+            '<span class="cat-pill">' + (v.category || 'Vehicle') + '</span>' +
+          '</div>' +
+          '<div class="price-row">' +
+            '<span class="price">' + fmtMoney(v.price) + '</span>' +
+            '<span class="tag-note">' + (v.tag || 'GTA VI') + '</span>' +
+          '</div>' +
+          '<div class="stats">' +
+            '<div class="stat-row">' +
+              '<div class="stat-label"><span>Speed</span><strong>' + s.speed + '</strong></div>' +
+              '<div class="track"><div class="fill speed" style="width:' + s.speed + '%"></div></div>' +
+            '</div>' +
+            '<div class="stat-row">' +
+              '<div class="stat-label"><span>Acceleration</span><strong>' + s.accel + '</strong></div>' +
+              '<div class="track"><div class="fill accel" style="width:' + s.accel + '%"></div></div>' +
+            '</div>' +
+            '<div class="stat-row">' +
+              '<div class="stat-label"><span>Handling</span><strong>' + s.handling + '</strong></div>' +
+              '<div class="track"><div class="fill handling" style="width:' + s.handling + '%"></div></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="actions">' +
+            '<button class="btn btn-primary" data-action="buy" data-id="' + v.id + '">Buy Vehicle</button>' +
+            '<button class="btn" data-action="test" data-id="' + v.id + '" data-model="' + v.modelKey + '" data-label="' + v.label + '">Test Drive (' + state.testDriveSeconds + 's)</button>' +
+          '</div>' +
+        '</article>';
+      }).join('');
+
+      vehGridEl.querySelectorAll('button[data-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const act = btn.dataset.action;
+          if (act === 'buy') {
+            if (!isGame) {
+              const v = state.vehicles.find((x) => x.id === btn.dataset.id);
+              if (v) {
+                if (state.balances[state.payment] < v.price) {
+                  showToast('Insufficient ' + state.payment + ' funds.', 'err');
+                } else {
+                  state.balances[state.payment] -= v.price;
+                  updateBalances();
+                  showToast(v.label + ' delivered to your /garage.', 'ok');
+                }
+              }
+              return;
+            }
+            postNui('dealership:buy', { id: btn.dataset.id, payment: state.payment });
+          } else if (act === 'test') {
+            if (!isGame) {
+              showToast('Test Drive started: ' + btn.dataset.label + ' (' + state.testDriveSeconds + 's)', 'ok');
+              return;
+            }
+            postNui('dealership:testDrive', {
+              id: btn.dataset.id,
+              modelKey: btn.dataset.model,
+              label: btn.dataset.label,
+            });
+          }
+        });
+      });
+    }
+
+    document.querySelectorAll('.pay-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.payment = btn.dataset.pay;
+        document.querySelectorAll('.pay-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    closeBtn.addEventListener('click', () => postNui('dealership:close'));
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') postNui('dealership:close');
+    });
+
+    window.addEventListener('message', (e) => {
+      const d = e.data || {};
+      if (d.type === 'dealership:open') {
+        if (d.showroom) {
+          showroomNameEl.textContent = d.showroom.name || 'Ocean Beach Motors';
+          showroomDistrictEl.textContent = (d.showroom.district || 'Vice City Showroom').toUpperCase();
+        }
+        state.vehicles = d.vehicles || [];
+        state.categories = d.categories || ['All', 'Super', 'Sports', 'Muscle', 'SUV', 'Bikes'];
+        state.balances = d.balances || { cash: 0, bank: 0 };
+        state.testDriveSeconds = d.testDriveSeconds || 30;
+        state.activeCategory = 'All';
+        updateBalances();
+        renderTabs();
+        renderVehicles();
+        overlay.classList.add('open');
+      } else if (d.type === 'dealership:buyResult') {
+        if (d.balances) {
+          state.balances = d.balances;
+          updateBalances();
+        }
+        showToast(d.message || (d.ok ? 'Vehicle purchased!' : 'Purchase failed.'), d.ok ? 'ok' : 'err');
+      } else if (d.type === 'dealership:close') {
+        overlay.classList.remove('open');
+      }
+    });
+
+    // Standalone browser preview mode
+    if (!isGame) {
+      document.body.classList.add('preview-bg');
+      overlay.classList.add('open');
+      state.balances = { cash: 14500, bank: 185000 };
+      state.vehicles = [
+        { id: 'cheetah_vi', label: 'Cheetah VI Corsa', brand: 'Grotti', category: 'Super', price: 145000, modelKey: '0x10B562DEC1E138AA', tag: 'Flagship', stats: { speed: 96, accel: 94, handling: 91 } },
+        { id: 'infernus_apex', label: 'Infernus Apex GT', brand: 'Pegassi', category: 'Super', price: 128000, modelKey: '0x10B562DEC1E138AA', tag: 'New', stats: { speed: 94, accel: 92, handling: 88 } },
+        { id: 'banshee_coast', label: 'Banshee Coastline', brand: 'Bravado', category: 'Sports', price: 68500, modelKey: '0x10B562DEC1E138AA', tag: 'Popular', stats: { speed: 88, accel: 85, handling: 86 } },
+        { id: 'comet_vice', label: 'Comet Vice S2', brand: 'Pfister', category: 'Sports', price: 79000, modelKey: '0x10B562DEC1E138AA', tag: 'Featured', stats: { speed: 89, accel: 88, handling: 93 } },
+        { id: 'gauntlet_keys', label: 'Gauntlet Keys V8', brand: 'Bravado', category: 'Muscle', price: 42000, modelKey: '0x10B562DEC1E138AA', tag: 'Classic', stats: { speed: 82, accel: 86, handling: 74 } },
+        { id: 'toros_palm', label: 'Toros Palm Edition', brand: 'Pegassi', category: 'SUV', price: 64000, modelKey: '0x10B562DEC1E138AA', tag: 'Luxury', stats: { speed: 81, accel: 79, handling: 82 } },
+      ];
+      updateBalances();
+      renderTabs();
+      renderVehicles();
+    }
+  </script>
+</body>
+</html>

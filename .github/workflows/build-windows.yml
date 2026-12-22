@@ -209,6 +209,8 @@ jobs:
           ensure vicem-garage
           ensure vicem-jobs
           ensure vicem-phone
+          ensure vicem-dealership
+          ensure vicem-inventory
           "@
           [IO.File]::WriteAllText("$dir/server/server.cfg", ($starterCfg -replace "`n", "`r`n"), (New-Object Text.UTF8Encoding $false))
 
@@ -348,6 +350,8 @@ jobs:
           ensure vicem-garage
           ensure vicem-jobs
           ensure vicem-phone
+          ensure vicem-dealership
+          ensure vicem-inventory
           EOF
           sed -i 's/^          //' dist/vicem-server-linux-x64/server.cfg
           tar -czf dist/ViceM-server-linux-x64.tar.gz -C dist vicem-server-linux-x64

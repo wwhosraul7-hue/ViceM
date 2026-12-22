@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ViceM Inventory &amp; 24/7 Shop</title>
+  <style>
+    :root {
+      --canvas: #08090D;
+      --glass-primary: rgba(255, 255, 255, 0.055);
+      --glass-secondary: rgba(255, 255, 255, 0.035);
+      --glass-hover: rgba(255, 255, 255, 0.072);
+      --border-primary: rgba(255, 255, 255, 0.11);
+      --border-secondary: rgba(255, 255, 255, 0.085);
+      --sheen: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      --shadow-ambient: 0 28px 72px rgba(0, 0, 0, 0.65);
+      --text-primary: #F5F5F7;
+      --text-secondary: #9898A5;
+      --cyan: #64D8FF;
+      --violet: #A78BFA;
+      --green: #30D158;
+      --danger: #FB7185;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
+      color: var(--text-primary);
+      background: transparent;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.preview-bg {
+      background: var(--canvas);
+      position: relative;
+    }
+
+    .ambient-layer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    body.preview-bg .ambient-layer { display: block; }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(115px);
+    }
+    .orb-violet {
+      width: 540px; height: 540px;
+      top: -150px; right: -50px;
+      background: radial-gradient(circle, rgba(167, 139, 250, 0.22) 0%, rgba(167, 139, 250, 0) 70%);
+    }
+    .orb-pink {
+      width: 500px; height: 500px;
+      bottom: -160px; left: -40px;
+      background: radial-gradient(circle, rgba(244, 114, 182, 0.17) 0%, rgba(251, 113, 133, 0.08) 45%, transparent 72%);
+    }
+    .orb-cyan {
+      width: 440px; height: 440px;
+      top: 24%; left: 26%;
+      background: radial-gradient(circle, rgba(100, 216, 255, 0.14) 0%, rgba(100, 216, 255, 0) 70%);
+    }
+
+    .overlay {
+      position: relative;
+      z-index: 1;
+      width: 100%; height: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .overlay.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 1060px;
+      height: 100%;
+      max-height: 684px;
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.068), var(--glass-primary));
+      border: 1px solid var(--border-primary);
+      backdrop-filter: blur(36px) saturate(180%);
+      -webkit-backdrop-filter: blur(36px) saturate(180%);
+      box-shadow: var(--shadow-ambient), var(--sheen);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      animation: spatialIn 0.36s var(--spring);
+    }
+
+    @keyframes spatialIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .head {
+      padding: 20px 26px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+
+    .head-left { display: flex; align-items: center; gap: 14px; }
+
+    .badge-icon {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(100, 216, 255, 0.20), rgba(167, 139, 250, 0.22));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: var(--sheen), 0 10px 24px rgba(0, 0, 0, 0.32);
+      display: grid; place-items: center;
+      color: var(--text-primary);
+    }
+
+    .eyebrow {
+      font-size: 10.5px; font-weight: 600; letter-spacing: 0.15em;
+      color: var(--cyan); text-transform: uppercase;
+    }
+
+    .head h1 {
+      font-size: 21px; font-weight: 650; letter-spacing: -0.025em;
+      margin-top: 2px; color: var(--text-primary);
+    }
+
+    .head-center {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--glass-secondary);
+      border: 1px solid var(--border-secondary);
+    }
+
+    .nav-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 8px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s var(--spring);
+    }
+
+    .nav-tab:hover { color: var(--text-primary); }
+    .nav-tab.active {
+      background: rgba(100, 216, 255, 0.14);
+      border-color: rgba(100, 216, 255, 0.34);
+      color: #ECF9FF;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .head-right { display: flex; align-items: center; gap: 10px; }
+
+    .wallet-pill {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: var(--glass-secondary);
+      border: 1px solid var(--border-secondary);
+    }
+
+    .wallet-item { display: flex; flex-direction: column; line-height: 1.15; }
+    .wallet-label {
+      font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--text-secondary); font-weight: 600;
+    }
+    .wallet-val {
+      font-size: 13.5px; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: 2px;
+    }
+    .wallet-val.cash { color: var(--green); }
+    .wallet-val.bank { color: var(--cyan); }
+    .wallet-sep { width: 1px; height: 22px; background: rgba(255, 255, 255, 0.09); }
+
+    .capacity-bar {
+      padding: 12px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      flex-shrink: 0;
+    }
+
+    .cap-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      max-width: 520px;
+    }
+
+    .cap-text {
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .cap-text strong { color: var(--text-primary); font-weight: 650; }
+
+    .cap-track {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .cap-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+      transition: width 0.25s var(--spring);
+    }
+
+    .pay-switch {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 11px;
+      background: var(--glass-secondary);
+      border: 1px solid var(--border-secondary);
+    }
+    .pay-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pay-btn.active {
+      background: rgba(255, 255, 255, 0.10);
+      color: var(--text-primary);
+    }
+
+    .content {
+      flex: 1;
+      overflow: hidden;
+      padding: 18px 26px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .view { display: none; height: 100%; }
+    .view.active { display: flex; }
+
+    /* Inventory Split View */
+    .inv-split {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 18px;
+    }
+
+    .inv-grid-wrap {
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .inv-grid-wrap::-webkit-scrollbar { width: 5px; }
+    .inv-grid-wrap::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
+
+    .inv-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .item-card {
+      background: var(--glass-secondary);
+      border: 1px solid var(--border-secondary);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: transform 0.2s var(--spring), background 0.2s var(--spring), border-color 0.2s var(--spring);
+    }
+
+    .item-card:hover {
+      transform: translateY(-2px);
+      background: var(--glass-hover);
+      border-color: rgba(255, 255, 255, 0.17);
+    }
+
+    .item-card.selected {
+      background: rgba(100, 216, 255, 0.10);
+      border-color: rgba(100, 216, 255, 0.42);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+    }
+
+    .item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .item-ico {
+      width: 38px; height: 38px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      display: grid; place-items: center;
+      color: var(--cyan);
+    }
+
+    .qty-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .item-name {
+      font-size: 14.5px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .item-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Right Inspector Glass Panel */
+    .inspector {
+      background: rgba(255, 255, 255, 0.042);
+      border: 1px solid var(--border-primary);
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .insp-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .insp-ico {
+      width: 48px; height: 48px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, rgba(100, 216, 255, 0.18), rgba(167, 139, 250, 0.18));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: grid; place-items: center;
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .insp-cat {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--violet);
+    }
+
+    .insp-title {
+      font-size: 17px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      margin-top: 2px;
+    }
+
+    .insp-desc {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .insp-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .stat-box {
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .stat-box strong {
+      display: block;
+      margin-top: 3px;
+      font-size: 14px;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .give-box {
+      padding: 12px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.028);
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .give-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 74px;
+      gap: 8px;
+    }
+
+    .glass-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 8px 10px;
+      color: var(--text-primary);
+      font-size: 12.5px;
+      outline: none;
+    }
+    .glass-input:focus {
+      border-color: rgba(100, 216, 255, 0.45);
+      background: rgba(255, 255, 255, 0.075);
+    }
+
+    .insp-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    /* Shop Grid */
+    .shop-grid-wrap {
+      width: 100%;
+      overflow-y: auto;
+    }
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .shop-card {
+      background: var(--glass-secondary);
+      border: 1px solid var(--border-secondary);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      transition: transform 0.2s var(--spring), background 0.2s var(--spring), border-color 0.2s var(--spring);
+    }
+    .shop-card:hover {
+      transform: translateY(-2px);
+      background: var(--glass-hover);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .shop-price {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--green);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .shop-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .btn {
+      border: 1px solid var(--border-secondary);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+      padding: 9px 13px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.18s var(--spring), background 0.18s var(--spring), border-color 0.18s var(--spring);
+    }
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.095);
+      border-color: rgba(255, 255, 255, 0.18);
+      transform: translateY(-1px);
+    }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: rgba(100, 216, 255, 0.16);
+      border-color: rgba(100, 216, 255, 0.42);
+      color: #E8FAFF;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .btn-primary:hover {
+      background: rgba(100, 216, 255, 0.25);
+      border-color: rgba(100, 216, 255, 0.60);
+    }
+
+    .btn-danger {
+      background: rgba(251, 113, 133, 0.10);
+      border-color: rgba(251, 113, 133, 0.28);
+      color: #FFE4E6;
+    }
+    .btn-danger:hover {
+      background: rgba(251, 113, 133, 0.18);
+      border-color: rgba(251, 113, 133, 0.46);
+    }
+
+    .btn-close {
+      width: 36px; height: 36px;
+      padding: 0;
+      display: grid; place-items: center;
+      border-radius: 12px;
+      font-size: 16px;
+    }
+
+    .foot {
+      padding: 11px 26px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+      padding: 10px 18px;
+      border-radius: 14px;
+      background: rgba(16, 18, 26, 0.84);
+      border: 1px solid rgba(100, 216, 255, 0.35);
+      backdrop-filter: blur(24px);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 550;
+      transition: all 0.25s var(--spring);
+      z-index: 20;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.ok { border-color: rgba(48, 209, 88, 0.45); color: #DCFCE7; }
+    .toast.err { border-color: rgba(251, 113, 133, 0.45); color: #FFE4E6; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-layer">
+    <div class="orb orb-violet"></div>
+    <div class="orb orb-pink"></div>
+    <div class="orb orb-cyan"></div>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <section class="modal" role="dialog" aria-label="ViceM Inventory">
+      <header class="head">
+        <div class="head-left">
+          <div class="badge-icon" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 7h12l1 13H5L6 7z"/>
+              <path d="M9 7V5a3 3 0 0 1 6 0v2"/>
+            </svg>
+          </div>
+          <div>
+            <div class="eyebrow" id="headerEyebrow">VICEM RP · POCKETS &amp; MARKET</div>
+            <h1 id="headerTitle">Personal Inventory</h1>
+          </div>
+        </div>
+
+        <div class="head-center" role="tablist">
+          <button class="nav-tab active" data-tab="inventory">My Inventory</button>
+          <button class="nav-tab" data-tab="shop">24/7 Shop</button>
+        </div>
+
+        <div class="head-right">
+          <div class="wallet-pill">
+            <div class="wallet-item">
+              <span class="wallet-label">Cash</span>
+              <span class="wallet-val cash" id="cashBal">$0</span>
+            </div>
+            <div class="wallet-sep"></div>
+            <div class="wallet-item">
+              <span class="wallet-label">Bank</span>
+              <span class="wallet-val bank" id="bankBal">$0</span>
+            </div>
+          </div>
+          <button class="btn btn-close" id="closeBtn" title="Close (ESC)">&#10005;</button>
+        </div>
+      </header>
+
+      <div class="capacity-bar">
+        <div class="cap-left">
+          <span class="cap-text" id="weightText"><strong>0.0</strong> / 30.0 kg</span>
+          <div class="cap-track"><div class="cap-fill" id="weightFill" style="width:0%"></div></div>
+          <span class="cap-text" id="slotsText"><strong>0</strong> / 20 slots</span>
+        </div>
+
+        <div class="pay-switch" aria-label="Shop payment">
+          <button class="pay-btn active" data-pay="cash">Pay Cash</button>
+          <button class="pay-btn" data-pay="bank">Pay Bank</button>
+        </div>
+      </div>
+
+      <main class="content">
+        <!-- Inventory Tab -->
+        <div class="view active" id="view-inventory">
+          <div class="inv-split">
+            <div class="inv-grid-wrap">
+              <div class="inv-grid" id="invGrid"></div>
+            </div>
+            <aside class="inspector" id="inspector"></aside>
+          </div>
+        </div>
+
+        <!-- 24/7 Shop Tab -->
+        <div class="view" id="view-shop">
+          <div class="shop-grid-wrap">
+            <div class="shop-grid" id="shopGrid"></div>
+          </div>
+        </div>
+      </main>
+
+      <footer class="foot">
+        <span>Synced with VI:MP SQLite KVP · Zero MySQL required</span>
+        <span>Press <strong>I</strong> / <strong>/inv</strong> for Inventory · <strong>/shop</strong> or <strong>E</strong> at 24/7</span>
+      </footer>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const isGame = typeof window.invokeNative === 'function';
+    const overlay = document.getElementById('overlay');
+    const headerTitle = document.getElementById('headerTitle');
+    const cashBalEl = document.getElementById('cashBal');
+    const bankBalEl = document.getElementById('bankBal');
+    const weightText = document.getElementById('weightText');
+    const weightFill = document.getElementById('weightFill');
+    const slotsText = document.getElementById('slotsText');
+    const invGrid = document.getElementById('invGrid');
+    const inspector = document.getElementById('inspector');
+    const shopGrid = document.getElementById('shopGrid');
+    const closeBtn = document.getElementById('closeBtn');
+    const toastEl = document.getElementById('toast');
+
+    const ICONS = {
+      water: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7l5.6 7.4a7 7 0 1 1-11.2 0L12 2.7z"/></svg>',
+      burger: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a8 8 0 0 0-16 0z"/><path d="M3 15h18"/><path d="M5 18h14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/></svg>',
+      repair_kit: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a1.5 1.5 0 0 0 2.1 2.1l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.1-2.1 2.3-2.3z"/></svg>',
+      bandage: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/><circle cx="12" cy="12" r="1"/></svg>',
+      medkit: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M9 6V4h6v2"/><path d="M12 10v6M9 13h6"/></svg>',
+      lockpick: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/></svg>',
+    };
+
+    let state = {
+      tab: 'inventory',
+      shopName: 'Vice Beach 24/7',
+      payment: 'cash',
+      selectedId: null,
+      balances: { cash: 0, bank: 0 },
+      inventory: { items: [], weight: 0, maxWeight: 30, slots: 0, maxSlots: 20 },
+      shop: [],
+    };
+
+    let toastTimer = null;
+    function showToast(msg, kind) {
+      toastEl.textContent = msg;
+      toastEl.className = 'toast show' + (kind ? ' ' + kind : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toastEl.className = 'toast'; }, 3000);
+    }
+
+    function fmtMoney(n) {
+      return '$' + Math.max(0, Math.floor(Number(n) || 0)).toLocaleString('en-US');
+    }
+
+    function postNui(name, payload) {
+      if (!isGame) return Promise.resolve({ ok: true });
+      const resName = typeof GetParentResourceName === 'function' ? GetParentResourceName() : 'vicem-inventory';
+      return fetch('https://' + resName + '/' + name, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload || {}),
+      }).then((r) => r.json()).catch(() => ({ ok: false }));
+    }
+
+    function setTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll('.nav-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+      document.getElementById('view-inventory').classList.toggle('active', tab === 'inventory');
+      document.getElementById('view-shop').classList.toggle('active', tab === 'shop');
+      headerTitle.textContent = tab === 'shop' ? (state.shopName || '24/7 Market') : 'Personal Inventory';
+    }
+
+    function updateHeader() {
+      cashBalEl.textContent = fmtMoney(state.balances.cash);
+      bankBalEl.textContent = fmtMoney(state.balances.bank);
+      const inv = state.inventory;
+      const pct = Math.min(100, Math.round((inv.weight / (inv.maxWeight || 30)) * 100));
+      weightText.innerHTML = '<strong>' + inv.weight.toFixed(1) + '</strong> / ' + (inv.maxWeight || 30).toFixed(1) + ' kg';
+      weightFill.style.width = pct + '%';
+      slotsText.innerHTML = '<strong>' + inv.slots + '</strong> / ' + (inv.maxSlots || 20) + ' slots';
+    }
+
+    function renderInventory() {
+      const items = state.inventory.items || [];
+      if (!state.selectedId || !items.some((i) => i.id === state.selectedId)) {
+        state.selectedId = items.length ? items[0].id : null;
+      }
+
+      if (!items.length) {
+        invGrid.innerHTML = '<div style="grid-column:1/-1;padding:40px;text-align:center;color:var(--text-secondary);">Your inventory is empty. Visit the 24/7 Shop tab to buy supplies.</div>';
+      } else {
+        invGrid.innerHTML = items.map((item) => (
+          '<article class="item-card' + (item.id === state.selectedId ? ' selected' : '') + '" data-id="' + item.id + '">' +
+            '<div class="item-top">' +
+              '<div class="item-ico">' + (ICONS[item.id] || ICONS.water) + '</div>' +
+              '<span class="qty-badge">&times;' + item.count + '</span>' +
+            '</div>' +
+            '<div class="item-name">' + item.label + '</div>' +
+            '<div class="item-meta"><span>' + item.category + '</span><span>' + item.totalWeight.toFixed(1) + ' kg</span></div>' +
+          '</article>'
+        )).join('');
+
+        invGrid.querySelectorAll('.item-card').forEach((card) => {
+          card.addEventListener('click', () => {
+            state.selectedId = card.dataset.id;
+            renderInventory();
+          });
+        });
+      }
+
+      renderInspector();
+    }
+
+    function renderInspector() {
+      const item = (state.inventory.items || []).find((i) => i.id === state.selectedId);
+      if (!item) {
+        inspector.innerHTML = '<div style="margin:auto;text-align:center;color:var(--text-secondary);font-size:13px;">Select an item to inspect, use, give, or drop it.</div>';
+        return;
+      }
+
+      inspector.innerHTML =
+        '<div class="insp-head">' +
+          '<div class="insp-ico">' + (ICONS[item.id] || ICONS.water) + '</div>' +
+          '<div>' +
+            '<div class="insp-cat">' + item.category + '</div>' +
+            '<div class="insp-title">' + item.label + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<p class="insp-desc">' + (item.description || '') + '</p>' +
+        '<div class="insp-stats">' +
+          '<div class="stat-box"><span>Quantity</span><strong>&times;' + item.count + '</strong></div>' +
+          '<div class="stat-box"><span>Total Weight</span><strong>' + item.totalWeight.toFixed(1) + ' kg</strong></div>' +
+        '</div>' +
+        '<div class="give-box">' +
+          '<div class="give-label">Give to Player</div>' +
+          '<div class="input-row">' +
+            '<input type="number" min="1" class="glass-input" id="giveTarget" placeholder="Player ID" />' +
+            '<input type="number" min="1" max="' + item.count + '" value="1" class="glass-input" id="giveQty" />' +
+          '</div>' +
+          '<button class="btn" id="btnGive">Give Item</button>' +
+        '</div>' +
+        '<div class="insp-actions">' +
+          '<button class="btn btn-primary" id="btnUse">Use ' + item.label + '</button>' +
+          '<button class="btn btn-danger" id="btnDrop">Drop &times;1</button>' +
+        '</div>';
+
+      document.getElementById('btnUse').addEventListener('click', () => {
+        if (!isGame) { showToast('Used 1× ' + item.label, 'ok'); return; }
+        postNui('inv:use', { id: item.id });
+      });
+
+      document.getElementById('btnGive').addEventListener('click', () => {
+        const targetId = Number(document.getElementById('giveTarget').value);
+        const count = Math.max(1, Number(document.getElementById('giveQty').value) || 1);
+        if (!targetId) { showToast('Enter a valid Player ID.', 'err'); return; }
+        if (!isGame) { showToast('Gave ' + count + '× ' + item.label + ' to #' + targetId, 'ok'); return; }
+        postNui('inv:give', { id: item.id, targetId: targetId, count: count });
+      });
+
+      document.getElementById('btnDrop').addEventListener('click', () => {
+        if (!isGame) { showToast('Dropped 1× ' + item.label, 'ok'); return; }
+        postNui('inv:drop', { id: item.id, count: 1 });
+      });
+    }
+
+    function renderShop() {
+      shopGrid.innerHTML = (state.shop || []).map((item) => (
+        '<article class="shop-card">' +
+          '<div class="item-top">' +
+            '<div class="item-ico">' + (ICONS[item.id] || ICONS.water) + '</div>' +
+            '<span class="shop-price">' + fmtMoney(item.price) + '</span>' +
+          '</div>' +
+          '<div>' +
+            '<div class="item-name">' + item.label + '</div>' +
+            '<div class="item-meta" style="margin-top:3px;"><span>' + item.category + '</span><span>' + item.weight.toFixed(1) + ' kg</span></div>' +
+          '</div>' +
+          '<p class="insp-desc">' + (item.description || '') + '</p>' +
+          '<div class="shop-actions">' +
+            '<button class="btn btn-primary" data-buy="' + item.id + '" data-qty="1">Buy &times;1</button>' +
+            '<button class="btn" data-buy="' + item.id + '" data-qty="5">Buy &times;5</button>' +
+          '</div>' +
+        '</article>'
+      )).join('');
+
+      shopGrid.querySelectorAll('button[data-buy]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.buy;
+          const qty = Number(btn.dataset.qty) || 1;
+          if (!isGame) {
+            const item = state.shop.find((s) => s.id === id);
+            if (item) showToast('Bought ' + qty + '× ' + item.label + ' for ' + fmtMoney(item.price * qty), 'ok');
+            return;
+          }
+          postNui('inv:buy', { id: id, count: qty, payment: state.payment });
+        });
+      });
+    }
+
+    document.querySelectorAll('.nav-tab').forEach((btn) => {
+      btn.addEventListener('click', () => setTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('.pay-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.payment = btn.dataset.pay;
+        document.querySelectorAll('.pay-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    closeBtn.addEventListener('click', () => postNui('inv:close'));
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') postNui('inv:close');
+    });
+
+    window.addEventListener('message', (e) => {
+      const d = e.data || {};
+      if (d.type === 'inv:open') {
+        state.shopName = d.shopName || '24/7 Market';
+        state.inventory = d.inventory || state.inventory;
+        state.shop = d.shop || state.shop;
+        state.balances = d.balances || state.balances;
+        setTab(d.tab === 'shop' ? 'shop' : 'inventory');
+        updateHeader();
+        renderInventory();
+        renderShop();
+        overlay.classList.add('open');
+      } else if (d.type === 'inv:sync') {
+        if (d.inventory) state.inventory = d.inventory;
+        if (d.balances) state.balances = d.balances;
+        updateHeader();
+        renderInventory();
+      } else if (d.type === 'inv:toast') {
+        showToast(d.message || '', d.ok ? 'ok' : 'err');
+      } else if (d.type === 'inv:close') {
+        overlay.classList.remove('open');
+      }
+    });
+
+    // Standalone browser preview mode
+    if (!isGame) {
+      document.body.classList.add('preview-bg');
+      overlay.classList.add('open');
+      state.balances = { cash: 2450, bank: 48200 };
+      const previewItems = [
+        { id: 'water', label: 'Vice Spring Water', category: 'Consumable', weight: 0.5, totalWeight: 1.5, price: 15, usable: true, count: 3, description: 'Chilled mineral water. Restores stamina and refreshes thirst.' },
+        { id: 'burger', label: 'Leonida Smash Burger', category: 'Consumable', weight: 0.6, totalWeight: 1.2, price: 25, usable: true, count: 2, description: 'Double patty street burger. Restores hunger and +15 HP.' },
+        { id: 'repair_kit', label: 'Mechanic Repair Kit', category: 'Tool', weight: 3.5, totalWeight: 3.5, price: 450, usable: true, count: 1, description: 'Compact roadside toolkit. Repairs your current or nearest vehicle.' },
+        { id: 'bandage', label: 'Sterile Bandage', category: 'Medical', weight: 0.3, totalWeight: 0.9, price: 75, usable: true, count: 3, description: 'Medical wrap that stops bleeding and restores +25 HP.' },
+        { id: 'medkit', label: 'Tactical Medkit', category: 'Medical', weight: 1.8, totalWeight: 1.8, price: 320, usable: true, count: 1, description: 'Full trauma kit. Restores player health to 100%.' },
+        { id: 'lockpick', label: 'Titanium Lockpick', category: 'Utility', weight: 0.4, totalWeight: 0.8, price: 180, usable: true, count: 2, description: 'Precision tension tool for unlocking nearby vehicle doors.' },
+      ];
+      state.inventory = { items: previewItems, weight: 9.7, maxWeight: 30.0, slots: 6, maxSlots: 20 };
+      state.shop = previewItems;
+      state.selectedId = 'repair_kit';
+      setTab('inventory');
+      updateHeader();
+      renderInventory();
+      renderShop();
+    }
+  </script>
+</body>
+</html>

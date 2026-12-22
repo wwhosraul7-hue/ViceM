@@ -76,4 +76,25 @@ RegisterNetEvent('vicem-garage:setStored', function(vehId, isStored)
     TriggerClientEvent('vicem-garage:syncVehicles', src, list)
 end)
 
+function AddOwnedVehicle(src, veh)
+    if not src or type(veh) ~= 'table' then return false end
+    local list = getVehicles(src)
+    list[#list + 1] = {
+        id = veh.id or ('veh_' .. tostring(os.time())),
+        label = veh.label or 'Custom Vehicle',
+        category = veh.category or 'Sports',
+        plate = veh.plate or 'VICEM',
+        modelKey = veh.modelKey or 0x10B562DEC1E138AA,
+        fuel = veh.fuel or 100,
+        engine = veh.engine or 100,
+        stored = true,
+    }
+    saveDb()
+    TriggerClientEvent('vicem-garage:syncVehicles', src, list)
+    return true
+end
+
+exports('AddOwnedVehicle', AddOwnedVehicle)
+AddEventHandler('vicem-garage:addOwnedVehicle', AddOwnedVehicle)
+
 loadDb()

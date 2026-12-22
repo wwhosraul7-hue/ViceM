@@ -244,6 +244,8 @@ ensure vicem-core
 ensure vicem-garage
 ensure vicem-jobs
 ensure vicem-phone
+ensure vicem-dealership
+ensure vicem-inventory
 
 # Convars for your own resources: set is server-only, setr is also sent to clients, sets is
 # also shown in the server list. Resources read them with GetConvar / GetConvarInt.

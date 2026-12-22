@@ -16,3 +16,7 @@ ui_page 'html/index.html'
 files {
     'html/index.html',
 }
+
+server_exports {
+    'AddOwnedVehicle',
+}
