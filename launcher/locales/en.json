@@ -302,6 +302,7 @@
   "host.err.convar": "\"{name}\" is not a convar name: letters, digits and - _ . : only.",
   "nav.servers": "Servers",
   "hub.kind.all": "All",
+  "hub.kind.vicem": "ViceM Pack",
   "hub.kind.official": "Official",
   "hub.kind.server": "Server",
   "hub.kind.personal": "Personal",

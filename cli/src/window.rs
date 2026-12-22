@@ -2130,6 +2130,15 @@ impl Host {
                 }
                 let _ = self.refresh.send(());
             }
+            "vodka_health" => {
+                let me = self.clone();
+                std::thread::spawn(move || {
+                    let ctx = Ctx::load();
+                    let larp = ctx.get("larp");
+                    let json = crate::runtime::vodka_health_json(larp.as_deref());
+                    me.eval(format!("window.vimp.vodkaHealth&&window.vimp.vodkaHealth({json})"));
+                });
+            }
             "win" => {
                 if let Some(w) = field(msg, "what") {
                     let _ = self.proxy.send_event(UserEvent::Win(w));

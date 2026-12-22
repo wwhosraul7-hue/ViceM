@@ -932,6 +932,233 @@ fn json_string(text: &str, key: &str) -> Option<String> {
     None
 }
 
+
+/// Health check & latest-release status for the user's VODKA installation (ViceM v5).
+#[derive(Debug, Clone, Default)]
+pub struct VodkaHealth {
+    pub root: Option<String>,
+    pub vodka_exe: bool,
+    pub exe_path: Option<String>,
+    pub mods_dir: bool,
+    pub mods_count: usize,
+    pub vodka_data: bool,
+    pub data_path: Option<String>,
+    pub launcher_config: bool,
+    pub config_path: Option<String>,
+    pub local_version: Option<String>,
+    pub latest_version: Option<String>,
+    pub update_available: bool,
+    pub github_error: Option<String>,
+}
+
+/// Parses `"tag_name": "..."` from a GitHub Releases API JSON payload.
+pub fn parse_github_tag(body: &str) -> Option<String> {
+    json_string(body, "tag_name").map(|s| s.trim().to_string()).filter(|s| !s.is_empty())
+}
+
+fn fetch_vodka_latest_tag() -> Result<String, String> {
+    let url = "https://api.github.com/repos/skuza-oss/vodka/releases/latest";
+    let mut cmd = std::process::Command::new("curl");
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+    }
+    let out = cmd
+        .args([
+            "-fsSL",
+            "--proto", "=https",
+            "--proto-redir", "=https",
+            "--max-time", "4",
+            "--connect-timeout", "3",
+            "-H", "Accept: application/vnd.github+json",
+            "-A", "ViceM-Launcher/5",
+            url,
+        ])
+        .output()
+        .map_err(|e| format!("curl unavailable: {e}"))?;
+    if !out.status.success() {
+        let err = String::from_utf8_lossy(&out.stderr);
+        let msg = err.trim();
+        return Err(if msg.contains("403") || msg.contains("429") {
+            "GitHub rate limit reached".into()
+        } else if msg.contains("404") {
+            "No public VODKA release found".into()
+        } else if msg.is_empty() {
+            "Could not reach GitHub".into()
+        } else {
+            msg.chars().take(120).collect()
+        });
+    }
+    let body = String::from_utf8_lossy(&out.stdout);
+    parse_github_tag(&body).ok_or_else(|| "Unexpected GitHub release response".into())
+}
+
+fn detect_local_vodka_version(root: Option<&Path>, config_text: Option<&str>) -> Option<String> {
+    if let Some(dir) = root {
+        for fname in [".al-release.txt", "version.txt", "VERSION"] {
+            if let Ok(raw) = std::fs::read_to_string(dir.join(fname)) {
+                if let Some(line) = raw.lines().map(str::trim).find(|l| !l.is_empty()) {
+                    return Some(line.chars().take(40).collect());
+                }
+            }
+        }
+    }
+    if let Some(txt) = config_text {
+        for key in ["runtimeVersion", "vodkaVersion", "version"] {
+            if let Some(v) = json_string(txt, key) {
+                return Some(v.chars().take(40).collect());
+            }
+        }
+    }
+    None
+}
+
+/// Evaluates VODKA files in `root` (or auto-detected) plus `%APPDATA%\app.skuza.vodka`.
+/// `fetch_remote` controls whether GitHub is queried for the latest VODKA release tag.
+pub fn check_vodka_health(larp_setting: Option<&str>, appdata_override: Option<&Path>, fetch_remote: bool) -> VodkaHealth {
+    let mut h = VodkaHealth::default();
+
+    // Resolve root folder from explicit setting or detected runtime
+    let root_path: Option<PathBuf> = larp_setting
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(|s| {
+            let p = PathBuf::from(s);
+            if p.is_file() { p.parent().map(Path::to_path_buf).unwrap_or(p) } else { p }
+        })
+        .or_else(|| {
+            let home = appdata_override
+                .map(Path::to_path_buf)
+                .or_else(|| std::env::var_os("APPDATA").map(PathBuf::from))?;
+            let cfg_txt = std::fs::read_to_string(home.join("app.skuza.vodka").join("launcher-config.json")).ok()?;
+            json_string(&cfg_txt, "runtimeDir").or_else(|| json_string(&cfg_txt, "vodkaDir")).map(PathBuf::from)
+        });
+
+    if let Some(ref root) = root_path {
+        h.root = Some(root.to_string_lossy().into_owned());
+        let candidates = [
+            root.join("vodka.exe"),
+            root.join("bin").join("vodka.exe"),
+            root.join("target").join("release").join("vodka.exe"),
+        ];
+        if let Some(exe) = candidates.into_iter().find(|p| p.is_file()) {
+            h.vodka_exe = true;
+            let exe_dir = exe.parent().unwrap_or(root);
+            let mods = exe_dir.join("mods");
+            if mods.is_dir() {
+                h.mods_dir = true;
+                h.mods_count = std::fs::read_dir(&mods)
+                    .map(|rd| rd.filter_map(Result::ok).count())
+                    .unwrap_or(0);
+            }
+            h.exe_path = Some(exe.to_string_lossy().into_owned());
+        } else {
+            let mods = root.join("mods");
+            if mods.is_dir() {
+                h.mods_dir = true;
+                h.mods_count = std::fs::read_dir(&mods)
+                    .map(|rd| rd.filter_map(Result::ok).count())
+                    .unwrap_or(0);
+            }
+        }
+    }
+
+    // Check %APPDATA%\app.skuza.vodka (or vodka-rdna)
+    let appdata = appdata_override
+        .map(Path::to_path_buf)
+        .or_else(|| std::env::var_os("APPDATA").map(PathBuf::from));
+    let mut cfg_text: Option<String> = None;
+    if let Some(ad) = appdata {
+        let is_rdna = root_path
+            .as_ref()
+            .and_then(|p| p.file_name())
+            .is_some_and(|n| n.to_string_lossy().to_ascii_lowercase().contains("vodka-rdna"));
+        let home = ad.join(if is_rdna { "app.vglalala.vodka-rdna" } else { "app.skuza.vodka" });
+        let cfg_path = home.join("launcher-config.json");
+        if cfg_path.is_file() {
+            h.launcher_config = true;
+            h.config_path = Some(cfg_path.to_string_lossy().into_owned());
+            cfg_text = std::fs::read_to_string(&cfg_path).ok();
+        }
+        let data_dir = cfg_text
+            .as_deref()
+            .and_then(|t| json_string(t, "dataDir"))
+            .map(PathBuf::from)
+            .filter(|p| p.is_dir())
+            .or_else(|| {
+                let d = home.join("data");
+                d.is_dir().then_some(d)
+            });
+        if let Some(d) = data_dir {
+            h.vodka_data = true;
+            h.data_path = Some(d.to_string_lossy().into_owned());
+        }
+    }
+
+    h.local_version = detect_local_vodka_version(root_path.as_deref(), cfg_text.as_deref());
+
+    if fetch_remote {
+        match fetch_vodka_latest_tag() {
+            Ok(tag) => {
+                if let Some(ref local) = h.local_version {
+                    h.update_available = crate::update::newer(&tag, local);
+                }
+                h.latest_version = Some(tag);
+            }
+            Err(e) => {
+                h.github_error = Some(e);
+            }
+        }
+    }
+    h
+}
+
+fn jesc(s: &str) -> String {
+    let mut out = String::with_capacity(s.len() + 2);
+    out.push('"');
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => out.push(' '),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+fn jopt(s: &Option<String>) -> String {
+    s.as_deref().map(jesc).unwrap_or_else(|| "null".into())
+}
+
+/// Runs the VODKA health + GitHub release check and returns a JSON payload for `window.vimp.vodkaHealth`.
+pub fn vodka_health_json(larp_setting: Option<&str>) -> String {
+    let h = check_vodka_health(larp_setting, None, true);
+    let ok = h.vodka_exe && h.mods_dir && h.vodka_data;
+    format!(
+        "{{\"ok\":{},\"root\":{},\"vodka_exe\":{},\"exe_path\":{},\"mods_dir\":{},\"mods_count\":{},\"vodka_data\":{},\"data_path\":{},\"launcher_config\":{},\"config_path\":{},\"local_version\":{},\"latest_version\":{},\"update_available\":{},\"error\":{}}}",
+        ok,
+        jopt(&h.root),
+        h.vodka_exe,
+        jopt(&h.exe_path),
+        h.mods_dir,
+        h.mods_count,
+        h.vodka_data,
+        jopt(&h.data_path),
+        h.launcher_config,
+        jopt(&h.config_path),
+        jopt(&h.local_version),
+        jopt(&h.latest_version),
+        h.update_available,
+        jopt(&h.github_error),
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1327,5 +1554,36 @@ mod tests {
         assert_eq!(Family::parse("victory-bogdy").unwrap(), Some(Family::Bogdy));
         assert_eq!(Family::parse("bogdy").unwrap(), Some(Family::Bogdy));
         assert!(Family::parse("xenia").is_err());
+    }
+
+    #[test]
+    fn parses_github_release_tag() {
+        let body = r#"{"url":"https://api.github.com/...","tag_name":"v0.9.4","name":"VODKA 0.9.4"}"#;
+        assert_eq!(parse_github_tag(body).as_deref(), Some("v0.9.4"));
+        assert_eq!(parse_github_tag("{}"), None);
+    }
+
+    #[test]
+    fn checks_vodka_health_files() {
+        let tmp = std::env::temp_dir().join(format!("vicem-vodka-health-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&tmp);
+        let root = tmp.join("vodka");
+        let appdata = tmp.join("appdata");
+        let vodka_home = appdata.join("app.skuza.vodka");
+        std::fs::create_dir_all(root.join("mods")).unwrap();
+        std::fs::write(root.join("vodka.exe"), b"MZ").unwrap();
+        std::fs::write(root.join("mods").join("vimp.asi"), b"ok").unwrap();
+        std::fs::write(root.join("version.txt"), "v0.9.2\n").unwrap();
+        std::fs::create_dir_all(vodka_home.join("data")).unwrap();
+        std::fs::write(vodka_home.join("launcher-config.json"), r#"{"paths":{"dataDir":""}}"#).unwrap();
+
+        let h = check_vodka_health(Some(root.to_str().unwrap()), Some(&appdata), false);
+        assert!(h.vodka_exe);
+        assert!(h.mods_dir);
+        assert_eq!(h.mods_count, 1);
+        assert!(h.vodka_data);
+        assert!(h.launcher_config);
+        assert_eq!(h.local_version.as_deref(), Some("v0.9.2"));
+        let _ = std::fs::remove_dir_all(&tmp);
     }
 }

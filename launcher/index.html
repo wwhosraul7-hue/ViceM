@@ -26,6 +26,7 @@
     <rect x="74" y="196" width="108" height="8" rx="4" fill="url(#vm-nav-bar)"/>
   </svg><span class="vicem-word">Vice<span class="vicem-m">M</span></span></div>
   <nav id="nav"><a data-view="all" class="on" data-i18n="nav.servers">Servers</a><a data-view="host" title="Set up and run a ViceM server on this PC" data-i18n-title="nav.host.title"><i class="live"></i><span data-i18n="nav.host">Host server</span></a><a data-view="resources" data-i18n="nav.resources">Resources</a><a data-view="news"><span data-i18n="nav.news">News</span><i class="nbadge" id="news-badge" hidden></i></a><a data-view="settings" data-i18n="nav.settings">Settings</a></nav>
+  <button type="button" class="friends-btn" id="friends-btn" title="Friends &amp; Party"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Friends</span><em class="friends-badge" id="friends-online-badge" hidden>0</em></button>
   <div class="profile" id="profile-btn"><div class="av" id="av">?</div><div><b id="profile">Player</b> <span data-i18n="profile.menu">profile ▾</span></div>
     <div class="menu" id="profiles" hidden></div></div>
   <div class="win"><i data-win="min">—</i><i data-win="max">☐</i><i data-win="close" class="close">✕</i></div>
@@ -68,6 +69,7 @@
   </section>
 </main>
 
+<div class="queue-bar" id="queue-bar" hidden></div>
 <footer id="footer"></footer>
 <div id="updbar" hidden></div>
 <div id="joinflow" hidden></div>
@@ -83,6 +85,8 @@
     <div class="modal-actions"><div class="btn2 ghost" id="direct-cancel" data-i18n="common.cancel">Cancel</div><div class="btn2 primary" id="direct-go" data-i18n="direct.go">Connect</div></div>
   </div>
 </div>
+<div class="friends-backdrop" id="friends-backdrop" hidden></div>
+<aside class="friends-drawer" id="friends-drawer" hidden aria-label="Friends &amp; Party"></aside>
 <div id="toasts"></div>
 <script src="app.js"></script>
 </body></html>

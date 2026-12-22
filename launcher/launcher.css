@@ -2174,3 +2174,357 @@ tbody tr.sel {
   border-color: rgba(255, 255, 255, 0.22) !important;
   box-shadow: 0 4px 12px var(--vm-cta-shadow) !important;
 }
+
+
+/* =====================================================================
+   ViceM v5 — Friends Drawer, Smart Queue Bar, 16:9 Server Preview Banner,
+   VODKA Health & Updates Card, and ViceM Starter Pack Badges
+   ===================================================================== */
+
+/* ---- Topbar Friends Pill Button ---- */
+.friends-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.90);
+  font: 600 12.5px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  margin-right: 6px;
+}
+.friends-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+.friends-btn:active { transform: scale(0.97); }
+.friends-btn svg { color: var(--vm-accent-2, #ec4899); }
+.friends-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  color: #06130d;
+  background: linear-gradient(135deg, #34d399, #10b981);
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.45);
+}
+
+/* ---- Friends Slide-Over Drawer ---- */
+.friends-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 68;
+  background: rgba(5, 4, 12, 0.52);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.friends-drawer {
+  position: fixed;
+  top: 48px;
+  right: 12px;
+  bottom: 42px;
+  width: 372px;
+  max-width: calc(100vw - 24px);
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(165deg, rgba(22, 16, 40, 0.94), rgba(12, 10, 24, 0.96));
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  color: #fff;
+  overflow: hidden;
+}
+.fr-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.fr-head h3 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+.fr-sub { font-size: 12px; color: rgba(255, 255, 255, 0.58); }
+.fr-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.78);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+}
+.fr-close:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+.fr-add {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.fr-add .field { flex: 1; margin: 0; }
+.fr-party {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(236, 72, 153, 0.28);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.16), rgba(236, 72, 153, 0.12));
+}
+.fr-party-info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.fr-party-info small { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: rgba(249, 168, 212, 0.9); }
+.fr-party-info b { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fr-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 2px;
+}
+.fr-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+}
+.fr-item.on {
+  border-color: rgba(52, 211, 153, 0.28);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.10), rgba(255, 255, 255, 0.04));
+}
+.fr-av {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.45), rgba(236, 72, 153, 0.42));
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.fr-dot {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #64748b;
+  border: 2px solid #130e24;
+}
+.fr-dot.live { background: #34d399; box-shadow: 0 0 8px rgba(52, 211, 153, 0.7); }
+.fr-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.fr-meta b { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fr-srv { font-size: 11.5px; color: #6ee7b7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fr-off { font-size: 11.5px; color: rgba(255, 255, 255, 0.45); }
+.fr-btns { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+.fr-rm {
+  width: 24px; height: 24px; border-radius: 7px; border: 0;
+  background: transparent; color: rgba(255, 255, 255, 0.42); cursor: pointer;
+}
+.fr-rm:hover { background: rgba(244, 63, 94, 0.18); color: #fda4af; }
+.fr-empty {
+  margin: auto 0;
+  text-align: center;
+  padding: 28px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.56);
+  font-size: 12.5px;
+}
+.fr-empty b { color: #fff; font-size: 14px; }
+
+/* ---- Smart Queue Floating Bar ---- */
+.queue-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 44px;
+  transform: translateX(-50%);
+  z-index: 65;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-width: min(640px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  padding: 12px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(251, 113, 133, 0.36);
+  background: linear-gradient(135deg, rgba(24, 15, 42, 0.94), rgba(38, 16, 48, 0.94));
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+}
+.q-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.q-pulse {
+  width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0;
+  background: #fb7185;
+  box-shadow: 0 0 0 0 rgba(251, 113, 133, 0.7);
+  animation: vm-qpulse 1.6s infinite;
+}
+@keyframes vm-qpulse {
+  0% { box-shadow: 0 0 0 0 rgba(251, 113, 133, 0.65); }
+  70% { box-shadow: 0 0 0 10px rgba(251, 113, 133, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(251, 113, 133, 0); }
+}
+.q-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.q-copy b { font-size: 13.5px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q-copy span { font-size: 12px; color: rgba(255, 255, 255, 0.66); }
+.q-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.connect.queue-btn {
+  background: linear-gradient(135deg, #f59e0b, #ec4899) !important;
+  color: #fff !important;
+  cursor: pointer;
+}
+.connect.queue-btn.in-q {
+  background: linear-gradient(135deg, #8b5cf6, #ec4899) !important;
+}
+.play.qplay {
+  background: rgba(245, 158, 11, 0.18);
+  border-color: rgba(245, 158, 11, 0.42);
+  color: #fde68a;
+}
+
+/* ---- 16:9 Rounded Server Preview Banner in Detail Panel ---- */
+.detail .photo-wrap {
+  padding: 14px 14px 0;
+}
+.detail .photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto !important;
+  min-height: 176px;
+  max-height: 224px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.36);
+  background-size: cover;
+  background-position: center;
+  transition: transform 0.35s ease;
+}
+.detail .photo:hover .photo-sheen {
+  opacity: 0.9;
+  transform: translateX(6%);
+}
+.detail .photo-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 42%, rgba(236, 72, 153, 0.14) 100%);
+  pointer-events: none;
+  opacity: 0.65;
+  transition: opacity 0.35s ease, transform 0.45s ease;
+}
+.detail .photo .over {
+  background: linear-gradient(180deg, rgba(8, 6, 18, 0.22) 0%, rgba(8, 6, 18, 0.18) 45%, rgba(8, 6, 18, 0.88) 100%) !important;
+  padding: 12px 14px !important;
+}
+.detail .stripe { display: none; }
+
+/* ---- VODKA Health & Updates Card in Settings ---- */
+.vh-card .vg-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.vh-pills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+@media (max-width: 780px) { .vh-pills { grid-template-columns: 1fr; } }
+.vh-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.04);
+  min-width: 0;
+}
+.vh-pill i {
+  width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+  display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 800;
+}
+.vh-pill.ok {
+  border-color: rgba(52, 211, 153, 0.30);
+  background: rgba(16, 185, 129, 0.08);
+}
+.vh-pill.ok i { background: rgba(52, 211, 153, 0.22); color: #6ee7b7; }
+.vh-pill.warn {
+  border-color: rgba(251, 191, 36, 0.34);
+  background: rgba(245, 158, 11, 0.08);
+}
+.vh-pill.warn i { background: rgba(251, 191, 36, 0.22); color: #fcd34d; }
+.vh-pill.loading {
+  grid-column: 1 / -1;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 12.5px;
+}
+.vh-pill > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.vh-pill b { font-size: 12.5px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vh-pill span { font-size: 11.5px; color: rgba(255, 255, 255, 0.58); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---- ViceM Starter Pack Badges & Cards in Resources Tab ---- */
+.tag.vicem-pack {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.32), rgba(236, 72, 153, 0.34)) !important;
+  border: 1px solid rgba(236, 72, 153, 0.48) !important;
+  color: #fbcfe8 !important;
+  font-weight: 700;
+}
+.tag.ensured-on {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border: 1px solid rgba(52, 211, 153, 0.34) !important;
+  color: #6ee7b7 !important;
+}
+.hub-cover.vicem-cover {
+  background: linear-gradient(135deg, #2e1065 0%, #831843 58%, #db2777 100%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.hub-cover.vicem-cover span {
+  color: #fff;
+  text-shadow: 0 4px 18px rgba(236, 72, 153, 0.55);
+}
+.hub-card.vicem-pack-card {
+  border-color: rgba(236, 72, 153, 0.26) !important;
+  cursor: default;
+}
+
+
+.friends-btn[hidden], .friends-badge[hidden], .friends-backdrop[hidden], .friends-drawer[hidden], .queue-bar[hidden] {
+  display: none !important;
+}
+.titlebar .friends-btn {
+  margin-left: auto;
+  margin-right: 8px;
+}
+.titlebar .friends-btn + .profile {
+  margin-left: 0;
+}

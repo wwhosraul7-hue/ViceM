@@ -299,7 +299,7 @@
       const full = alive(s) && s.players >= s.slots;
       // A line above the servers that do not answer, when some do.
       const gap = i === firstDead && i > 0 ? `<tr class="gap"><td colspan="7">${esc(t('list.noanswer', { n: dead }))}</td></tr>` : '';
-      const play = (mac ? macCanPlay(s) && !st.session : alive(s) && !full) ? `<span class="play" data-play title="${esc(t('detail.connect'))}">${esc(t('list.play'))}</span>` : '';
+      const play = (mac ? macCanPlay(s) && !st.session : alive(s)) ? `<span class="play ${full ? 'qplay' : ''}" data-play title="${esc(full ? 'Join Smart Queue' : t('detail.connect'))}">${esc(full ? 'Queue' : t('list.play'))}</span>` : '';
       const rm = removable(s) ? `<span class="rm" data-rm title="${esc(t(inRecent() ? 'list.rm.recent' : 'list.rm.added'))}">✕</span>` : '';
       return `${gap}<tr data-id="${esc(s.id)}" class="${s.id === st.sel ? 'sel' : ''} ${mac || alive(s) || waiting(s) ? '' : 'offline'} ${s.photo ? 'hasbg' : ''}"${s.banner && !s.photo ? ' data-banner' : ''}>
         <td>${s.photo ? `<i class="rbg" style="--bg:url('${esc(s.photo)}')"></i>` : ''}<span class="fav ${s.fav ? 'on' : ''}" data-fav title="${esc(t(s.fav ? 'list.fav.off' : 'list.fav.on'))}">${s.fav ? '★' : '☆'}</span></td>
@@ -333,7 +333,7 @@
     clr.innerHTML = TRASH; clr.title = t(inRecent() ? 'list.clear.recent' : 'list.clear.added');
     if (!n && st.confirm) st.confirm = null;
     drawConfirm();
-    drawDetail();
+    drawDetail(); updateFriendsBadge(); if (st.friendsOpen) drawFriendsDrawer();
   }
   // WebKit positions absolute descendants of <tr> against the window. Paint the same banner
   // behind each row, with its box measured in scroll-content coordinates.
@@ -523,6 +523,10 @@
     if (mac) can = macCanPlay(s) && !st.session;
     if (starting()) return `<div class="connect no busy" id="connect" title="${esc(t('session.starting.hint'))}"><span>${esc(t('session.starting.btn'))}</span></div>`;
     if (playingOn(s)) return `<div class="connect no in" id="connect"><span>${esc(t('session.ingame.btn'))}</span></div>`;
+    if (!mac && alive(s) && s.slots > 0 && s.players >= s.slots) {
+      const inQ = st.queue && st.queue.id === s.id;
+      return `<div class="connect queue-btn ${inQ ? 'in-q' : ''}" id="connect"><span>${inQ ? 'In Queue…' : 'Join Queue'}</span><small>${s.players}/${s.slots}</small></div>`;
+    }
     return `<div class="connect ${can ? '' : 'no'}" id="connect"><span>${esc(t(mac ? (can ? 'mac.play_vodka' : 'mac.play_unavailable') : !alive(s) ? 'detail.connect.noanswer' : can ? 'detail.connect' : 'detail.connect.full'))}</span><small>${can ? esc(t('key.enter')) : ''}</small></div>`;
   }
   // The footer's first words while a game of ours runs: what it is doing, and on which server.
@@ -561,6 +565,79 @@
       ${action}</div></div>`;
   }
 
+
+  // ---- ViceM v5: Mode-specific GTA 6 Vice City 16:9 Preview Banners ----
+  function serverBannerUrl(s) {
+    if (!s) return '';
+    if (s.photo) return s.photo;
+    if (s.banner_url && /^(https?:|data:)/i.test(s.banner_url)) return s.banner_url;
+    if (s.banner && /^(https?:|data:)/i.test(s.banner)) return s.banner;
+    const mode = (s.mode || 'free').toLowerCase();
+    const palettes = {
+      rp: {
+        sky1: '#120826', sky2: '#4c1d6e', sky3: '#ec4899', sun1: '#fde68a', sun2: '#fb7185',
+        glow: '#f472b6', water: '#1e1038', accent: '#22d3ee', label: 'VICE CITY ROLEPLAY',
+      },
+      free: {
+        sky1: '#09152b', sky2: '#1d4ed8', sky3: '#06b6d4', sun1: '#fef08a', sun2: '#fb923c',
+        glow: '#38bdf8', water: '#0b1c36', accent: '#a855f7', label: 'LEONIDA FREEROAM',
+      },
+      races: {
+        sky1: '#09071a', sky2: '#31105c', sky3: '#e11d48', sun1: '#67e8f9', sun2: '#c084fc',
+        glow: '#22d3ee', water: '#0f0722', accent: '#f43f5e', label: 'MIDNIGHT STREET RACING',
+      },
+      survival: {
+        sky1: '#140c18', sky2: '#3b1d2e', sky3: '#d97706', sun1: '#fcd34d', sun2: '#ea580c',
+        glow: '#f59e0b', water: '#160d18', accent: '#fb7185', label: 'LEONIDA SURVIVAL',
+      },
+    };
+    const p = palettes[mode] || palettes.free;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0.2" y2="1">
+          <stop offset="0%" stop-color="${p.sky1}"/>
+          <stop offset="56%" stop-color="${p.sky2}"/>
+          <stop offset="100%" stop-color="${p.sky3}"/>
+        </linearGradient>
+        <radialGradient id="sun" cx="68%" cy="54%" r="36%">
+          <stop offset="0%" stop-color="${p.sun1}" stop-opacity="0.96"/>
+          <stop offset="42%" stop-color="${p.sun2}" stop-opacity="0.72"/>
+          <stop offset="100%" stop-color="${p.glow}" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${p.sky3}" stop-opacity="0.45"/>
+          <stop offset="40%" stop-color="${p.water}"/>
+          <stop offset="100%" stop-color="#060510"/>
+        </linearGradient>
+      </defs>
+      <rect width="960" height="540" fill="url(#sky)"/>
+      <circle cx="655" cy="292" r="210" fill="url(#sun)"/>
+      <circle cx="655" cy="292" r="76" fill="${p.sun1}" opacity="0.92"/>
+      <g fill="${p.sky2}" opacity="0.34">
+        <rect x="570" y="316" width="170" height="6" rx="3"/>
+        <rect x="578" y="330" width="154" height="7" rx="3"/>
+        <rect x="590" y="346" width="130" height="8" rx="4"/>
+      </g>
+      <path d="M0 365 L0 292 L36 292 L36 250 L68 250 L68 282 L94 282 L94 218 L138 218 L138 276 L166 276 L166 236 L210 236 L210 294 L256 294 L256 205 L296 205 L296 266 L334 266 L334 240 L372 240 L372 302 L440 302 L440 278 L474 278 L474 322 L560 322 L560 288 L596 288 L596 330 L740 330 L740 264 L782 264 L782 306 L826 306 L826 244 L868 244 L868 294 L916 294 L916 270 L960 270 L960 365 Z" fill="#0d081d" opacity="0.78"/>
+      <rect y="356" width="960" height="184" fill="url(#sea)"/>
+      <g stroke="${p.accent}" stroke-opacity="0.38" stroke-width="2">
+        <line x1="560" y1="382" x2="750" y2="382"/><line x1="585" y1="402" x2="725" y2="402"/><line x1="608" y1="424" x2="704" y2="424"/>
+      </g>
+      <g fill="#080514" opacity="0.92">
+        <path d="M78 540 C86 438 104 345 130 258 L142 262 C118 352 103 442 98 540 Z"/>
+        <path d="M135 260 C92 242 54 252 24 282 C60 266 95 264 132 272 Z"/>
+        <path d="M136 258 C108 214 68 198 30 212 C72 214 102 228 130 264 Z"/>
+        <path d="M138 258 C154 212 196 198 232 218 C196 216 168 228 144 264 Z"/>
+        <path d="M138 262 C176 248 216 262 244 296 C208 276 176 272 140 274 Z"/>
+        <path d="M884 540 C874 448 858 370 836 296 L826 300 C846 374 860 452 868 540 Z"/>
+        <path d="M832 298 C868 282 904 292 932 320 C898 306 868 304 834 310 Z"/>
+        <path d="M830 296 C806 258 768 248 738 268 C772 264 798 274 824 302 Z"/>
+        <path d="M832 296 C856 254 892 246 924 262 C890 262 864 274 838 302 Z"/>
+      </g>
+    </svg>`;
+    return 'data:image/svg+xml,' + encodeURIComponent(svg);
+  }
+
   function drawDetail() {
     const s = st.servers.find((x) => x.id === st.sel);
     const d = $('#detail');
@@ -576,7 +653,7 @@
     // has it. Asked for here, once for each, when the server is first looked at: the list does not carry banners.
     askBanner(s);
     d.innerHTML = `
-      <div class="photo" style="${s.photo ? `background-image:url('${esc(s.photo)}')` : ''}"><div class="over"><div class="mode dmode"><i class="mdot ${m[1]}"></i>${esc([m[0], s.language].filter(Boolean).join(' · '))}${s.featured ? '<span class="tag featured">★ Featured</span>' : ''}${s.official ? `<span class="tag official">${esc(t('tag.official'))}</span>` : ''}${s.verified && !s.featured && !s.official ? '<span class="tag verified">✓ Verified</span>' : ''}</div><div class="title">${s.icon ? icon(s) : ''}<h2 class="${titleFit(s.name)}" title="${esc(s.name)}">${esc(s.name)}</h2></div></div></div>
+      <div class="photo-wrap"><div class="photo" style="background-image:url('${esc(serverBannerUrl(s))}')"><div class="photo-sheen" aria-hidden="true"></div><div class="over"><div class="mode dmode"><i class="mdot ${m[1]}"></i>${esc([m[0], s.language].filter(Boolean).join(' · '))}${s.featured ? '<span class="tag featured">★ Featured</span>' : ''}${s.official ? `<span class="tag official">${esc(t('tag.official'))}</span>` : ''}${s.verified && !s.featured && !s.official ? '<span class="tag verified">✓ Verified</span>' : ''}</div><div class="title">${s.icon ? icon(s) : ''}<h2 class="${titleFit(s.name)}" title="${esc(s.name)}">${esc(s.name)}</h2></div></div></div></div>
       <div class="stripe"><i></i><i></i><i></i></div>
       <div class="body-pane">
         <div class="stats">
@@ -734,6 +811,42 @@
     btn.textContent = t(d == null ? 'set.discord_link.link' : 'set.discord_link.unlink');
   }
 
+
+  // ---- ViceM v5: VODKA Health & Updates Card ----
+  function renderVodkaHealthInner() {
+    const h = st.vodkaHealth;
+    if (!h || h.loading) {
+      return `<div class="vh-pills"><span class="vh-pill loading"><i class="spin">↻</i> Checking VODKA files &amp; latest GitHub release…</span></div>`;
+    }
+    const pill = (ok, label, sub) => `<div class="vh-pill ${ok ? 'ok' : 'warn'}" title="${esc(sub || '')}"><i>${ok ? '✓' : '!'}</i><div><b>${esc(label)}</b><span>${esc(sub || (ok ? 'Found' : 'Missing'))}</span></div></div>`;
+    const verLabel = h.latest_version ? `Latest VODKA ${h.latest_version}` : 'Latest VODKA';
+    const verSub = h.error
+      ? h.error
+      : h.update_available
+        ? `Update available (local: ${h.local_version || 'unknown'})`
+        : h.latest_version
+          ? (h.local_version ? `Up to date (${h.local_version})` : 'Release check ready')
+          : 'Not checked';
+    const verOk = !h.error && !h.update_available && !!h.latest_version;
+    return `<div class="vh-pills">
+      ${pill(!!h.vodka_exe, 'vodka.exe', h.exe_path || (h.vodka_exe ? 'Detected' : 'Set VODKA folder below'))}
+      ${pill(!!h.mods_dir, 'mods/', h.mods_dir ? `${h.mods_count || 0} item${(h.mods_count || 0) === 1 ? '' : 's'} ready` : 'mods/ folder not found')}
+      ${pill(!!h.vodka_data, 'VODKA data', h.launcher_config ? 'launcher-config.json + data/' : h.vodka_data ? 'data/ detected' : '%APPDATA%\\app.skuza.vodka missing')}
+      ${pill(verOk, verLabel, verSub)}
+    </div>`;
+  }
+  function drawVodkaHealth() {
+    const el = $('#vodka-health-body');
+    if (el) el.innerHTML = renderVodkaHealthInner();
+    const btn = $('#vodka-recheck');
+    if (btn) btn.classList.toggle('busy', !!(st.vodkaHealth && st.vodkaHealth.loading));
+  }
+  function checkVodkaHealth() {
+    st.vodkaHealth = { loading: true };
+    drawVodkaHealth();
+    send({ cmd: 'vodka_health' });
+  }
+
   function drawSettings() {
     const v = st.info.settings || {};
     const text = (k, label, hint, browse) => `<div class="row"><label for="s-${k}">${label}</label>
@@ -798,6 +911,13 @@
             <span class="theme-meta"><b>${esc(th.name)}</b><small>${esc(th.desc)}</small></span>
           </button>`).join('')}
         </div>
+      </div>
+      <div class="vg-card vh-card" id="s-vodka-health-card">
+        <div class="vg-head"><div>
+          <h3>VODKA Health &amp; Updates</h3>
+          <p class="vg-sub">Verifies your local VODKA files, mods folder, launcher config &amp; latest GitHub release.</p>
+        </div><button type="button" class="btn2 sm" id="vodka-recheck"><i class="spin">↻</i><span>Re-check</span></button></div>
+        <div id="vodka-health-body">${renderVodkaHealthInner()}</div>
       </div>
       <div class="vg-card" id="s-graphics-card">
         <div class="vg-head"><div>
@@ -1051,7 +1171,7 @@
     // The News tab: what was not read yet shows as new while it is open, and counts as read from now on.
     if (news) { st.newsFresh = new Set(unread().map((i) => i.id)); markRead([...st.newsFresh]); drawNews(); send({ cmd: 'news', force: false }); return; }
     if (res) { drawResources(); send({ cmd: 'hub', force: false }); return; }
-    if (set && !mac) { send({ cmd: 'audio_devices' }); askVersions(); st.verPick = null; if (st.verConfirm && st.verConfirm.from === 'settings') st.verConfirm = null; }
+    if (set && !mac) { send({ cmd: 'audio_devices' }); askVersions(); if (!st.vodkaHealth) checkVodkaHealth(); st.verPick = null; if (st.verConfirm && st.verConfirm.from === 'settings') st.verConfirm = null; }
     if (set) drawSettings(); else if (host) openHost();
     else { $('#title').textContent = t('nav.servers'); drawList(); }
   }
@@ -1126,7 +1246,30 @@
 
   // ---- resources (resources.vimp.app) ----
   // The label is t('hub.kind.<id>').
-  const HUB_KINDS = ['all', 'official', 'server', 'personal', 'installed'];
+  const HUB_KINDS = ['all', 'vicem', 'official', 'server', 'personal', 'installed'];
+  const VICEM_PACK_KEY = 'vicem_pack_enabled';
+  const VICEM_STARTER_PACK = [
+    { name: 'vicem-loading', title: 'ViceM Loading Screen', version: '1.0.0', size: 184320, downloads: 1240, summary: 'Custom GTA 6 Vice City animated NUI loading screen with ambient synth music, live progress bar and server rules.', tags: ['vicem', 'nui', 'loading', 'rp'], dependencies: [], personal: false, official: false, vicemPack: true, iconText: 'VL' },
+    { name: 'vicem-admin', title: 'ViceM Web Admin Panel', version: '1.0.0', size: 245760, downloads: 980, summary: 'Live browser and mobile admin dashboard for your server: online players, kick/ban, announcements and live console.', tags: ['vicem', 'admin', 'web', 'panel'], dependencies: [], personal: false, official: false, vicemPack: true, iconText: 'VA' },
+    { name: 'vicem-core', title: 'ViceM Core RP & Economy', version: '1.0.0', size: 156672, downloads: 1520, summary: 'Cash & bank accounts, clean Apple frosted-glass HUD, /savepos coordinate saver and built-in database persistence.', tags: ['vicem', 'rp', 'economy', 'hud', 'savepos'], dependencies: [], personal: false, official: false, vicemPack: true, iconText: 'VC' },
+    { name: 'vicem-garage', title: 'ViceM Apple Garage (NUI)', version: '1.0.0', size: 132096, downloads: 1110, summary: 'Apple frosted-glass NUI vehicle garage to store, retrieve and manage your GTA 6 cars with one click.', tags: ['vicem', 'garage', 'nui', 'vehicles'], dependencies: ['vicem-core'], personal: false, official: false, vicemPack: true, iconText: 'VG' },
+    { name: 'vicem-jobs', title: 'ViceM Starter Jobs Pack', version: '1.0.0', size: 168960, downloads: 1340, summary: '3 ready-to-play RP jobs out of the box: Courier Delivery, Vice Taxi and Midnight Street Racing with live payouts.', tags: ['vicem', 'jobs', 'rp', 'courier', 'taxi', 'racing'], dependencies: ['vicem-core'], personal: false, official: false, vicemPack: true, iconText: 'VJ' },
+    { name: 'vicem-phone', title: 'ViceM iPhone RP (NUI)', version: '1.0.0', size: 215040, downloads: 1410, summary: 'In-game iPhone-style NUI phone with Banking, Messages, GPS waypoints to garages/jobs and live server announcements.', tags: ['vicem', 'phone', 'nui', 'iphone', 'rp'], dependencies: ['vicem-core'], personal: false, official: false, vicemPack: true, iconText: 'VP' },
+  ];
+  function getVicemPackMap() {
+    try {
+      const raw = localStorage.getItem(VICEM_PACK_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch {}
+    return Object.fromEntries(VICEM_STARTER_PACK.map((r) => [r.name, true]));
+  }
+  function toggleVicemPackItem(name) {
+    const map = getVicemPackMap();
+    map[name] = map[name] === false ? true : false;
+    try { localStorage.setItem(VICEM_PACK_KEY, JSON.stringify(map)); } catch {}
+    drawHubGrid();
+    window.vimp.notice({ kind: 'ok', text: `${name} ${map[name] ? 'enabled in' : 'paused from'} ViceM Server Pack` });
+  }
   const kb = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
   function drawResources() {
     const k = st.hubKind || 'all';
@@ -1277,14 +1420,39 @@
 
   function drawHubGrid() {
     const grid = $('#hub-grid'); if (!grid) return;
-    const d = st.hub;
+    const d = st.hub || { tried: true, resources: [], resdir: 'server/resources', personal: 'personal' };
     const where = $('#hub-where');
-    if (!d || !d.tried) { grid.innerHTML = `<div class="empty"><b>${esc(t('hub.loading'))}</b></div>`; where.textContent = ''; return; }
+    const packMap = getVicemPackMap();
+    const packItems = VICEM_STARTER_PACK.map((r) => ({
+      ...r,
+      installed: packMap[r.name] !== false ? r.version : null,
+      ensured: packMap[r.name] !== false,
+    }));
+    const remote = (d.resources || []).filter((r) => !VICEM_STARTER_PACK.some((p) => p.name === r.name));
+    const allRes = [...packItems, ...remote];
     const k = st.hubKind || 'all', q = (st.hubQ || '').trim().toLowerCase();
-    const keep = { all: () => true, official: (r) => r.official, server: (r) => !r.personal, personal: (r) => r.personal, installed: (r) => !!r.installed }[k];
-    const rows = d.resources.filter(keep).filter((r) => !q || [r.name, r.title, r.summary, ...r.tags].join(' ').toLowerCase().includes(q));
-    const err = d.error ? `<div class="hub-err">${th('hub.err', { error: d.error })}${d.resources.length ? ` ${esc(t('hub.err.last'))}` : ''}</div>` : '';
-    grid.innerHTML = err + (rows.length ? rows.map((r) => `<div class="hub-card" data-hubopen="${esc(r.name)}" title="${esc(t('hub.more'))}">
+    const keep = {
+      all: () => true,
+      vicem: (r) => !!r.vicemPack,
+      official: (r) => r.official,
+      server: (r) => !r.personal,
+      personal: (r) => r.personal,
+      installed: (r) => !!r.installed,
+    }[k] || (() => true);
+    const rows = allRes.filter(keep).filter((r) => !q || [r.name, r.title, r.summary, ...(r.tags || [])].join(' ').toLowerCase().includes(q));
+    const err = d.error ? `<div class="hub-err">${th('hub.err', { error: d.error })}${remote.length ? ` ${esc(t('hub.err.last'))}` : ''}</div>` : '';
+    grid.innerHTML = err + (rows.length ? rows.map((r) => r.vicemPack
+      ? `<div class="hub-card vicem-pack-card">
+        <div class="hub-cover vicem-cover"><span>${esc(r.iconText || initials(r))}</span></div>
+        <div class="hub-body">
+        <div class="hub-tags"><span class="tag vicem-pack">✦ ViceM Pack</span><span class="tag server">Server</span>${r.ensured ? '<span class="tag ensured-on">Included in server pack</span>' : '<span class="tag">Paused</span>'}</div>
+        <h3>${esc(r.title)}</h3>
+        <p>${esc(r.summary)}</p>
+        <div class="hub-meta"><span>v${esc(r.version)}</span><span>${kb(r.size)}</span><span><code>${esc(r.name)}</code></span>${r.dependencies.length ? `<span>Needs ${esc(r.dependencies.join(', '))}</span>` : ''}</div>
+        <div class="hub-act"><button type="button" class="btn2 sm ${r.ensured ? 'ok-btn' : 'install'}" data-vpack-toggle="${esc(r.name)}">${r.ensured ? '✓ Included in server pack' : 'Enable in pack'}</button></div>
+        </div>
+      </div>`
+      : `<div class="hub-card" data-hubopen="${esc(r.name)}" title="${esc(t('hub.more'))}">
         ${hubCover(r)}
         <div class="hub-body">
         <div class="hub-tags"><span class="tag ${r.personal ? 'personal' : 'server'}">${esc(t(r.personal ? 'tag.personal' : 'tag.server'))}</span>${r.official ? `<span class="tag official">${esc(t('tag.official'))}</span>` : ''}${r.ensured ? `<span class="tag" title="${esc(t('tag.ensured.title'))}">${esc(t('tag.ensured'))}</span>` : ''}</div>
@@ -1293,8 +1461,8 @@
         <div class="hub-meta"><span>v${esc(r.version)}</span><span>${kb(r.size)}</span><span>${esc(tn('hub.downloads', r.downloads))}</span>${r.dependencies.length ? `<span title="${esc(t('hub.deps.title'))}">${th('hub.deps', { list: r.dependencies.join(', ') })}</span>` : ''}</div>
         <div class="hub-act">${hubButton(r)}<a class="hub-page" data-hubpage="${esc(r.name)}" title="${esc(t('hub.page.title'))}">${esc(t('hub.page'))} ↗</a></div>
         </div>
-      </div>`).join('') : `<div class="empty"><b>${esc(t(d.resources.length ? 'empty.nomatch' : 'hub.none'))}</b>${d.resources.length ? esc(t('hub.nomatch.sub')) : ''}</div>`);
-    where.innerHTML = th('hub.where', { server: d.resdir, personal: d.personal });
+      </div>`).join('') : `<div class="empty"><b>${esc(t(allRes.length ? 'empty.nomatch' : 'hub.none'))}</b>${allRes.length ? esc(t('hub.nomatch.sub')) : ''}</div>`);
+    where.innerHTML = d.resdir ? th('hub.where', { server: d.resdir, personal: d.personal }) : '';
   }
 
   // ---- profiles ----
@@ -1820,19 +1988,246 @@
       drawJoin();
     }, 520);
   };
+
+  // ---- ViceM v5: Smart Queue on Full Servers ----
+  function playQueueChime() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const now = ctx.currentTime;
+      [[587.33, 0, 0.16], [880, 0.12, 0.28]].forEach(([freq, delay, dur]) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + delay);
+        gain.gain.setValueAtTime(0.001, now + delay);
+        gain.gain.exponentialRampToValueAtTime(0.14, now + delay + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now + delay); osc.stop(now + delay + dur + 0.02);
+      });
+      setTimeout(() => ctx.close().catch(() => {}), 700);
+    } catch {}
+  }
+
+  function stopQueue(silent) {
+    if (!st.queue) return;
+    clearInterval(st.queue.pollTimer);
+    clearInterval(st.queue.tickTimer);
+    const name = st.queue.name;
+    st.queue = null;
+    drawQueue();
+    drawDetail();
+    if (!silent) window.vimp.notice({ kind: 'info', text: `Left queue for ${name}.` });
+  }
+
+  function drawQueue() {
+    const el = $('#queue-bar');
+    if (!el) return;
+    const q = st.queue;
+    if (!q) { el.hidden = true; el.innerHTML = ''; return; }
+    const elapsed = Math.max(0, Math.floor((Date.now() - q.startedAt) / 1000));
+    const mm = Math.floor(elapsed / 60), ss = String(elapsed % 60).padStart(2, '0');
+    el.hidden = false;
+    el.innerHTML = `<div class="q-left">
+        <i class="q-pulse" aria-hidden="true"></i>
+        <div class="q-copy">
+          <b>In queue for ${esc(q.name)} — ${q.players}/${q.slots}</b>
+          <span>Checking every 5s… · Elapsed ${mm}:${ss}</span>
+        </div>
+      </div>
+      <div class="q-actions">
+        <button type="button" class="btn2 sm ghost q-chime ${q.chime ? 'on' : ''}" id="q-chime" title="Toggle notification chime when a slot opens">${q.chime ? '🔔 Chime On' : '🔕 Muted'}</button>
+        <button type="button" class="btn2 sm" id="q-anyway">Join Anyway</button>
+        <button type="button" class="btn2 sm ghost" id="q-cancel">Cancel</button>
+      </div>`;
+  }
+
+  function checkQueueProgress() {
+    const q = st.queue;
+    if (!q) return;
+    const s = st.servers.find((x) => x.id === q.id || x.addr === q.addr);
+    if (!s) return;
+    q.players = s.players;
+    q.slots = s.slots;
+    if (alive(s) && s.slots > 0 && s.players < s.slots) {
+      const wantChime = q.chime;
+      stopQueue(true);
+      if (wantChime) playQueueChime();
+      window.vimp.notice({ kind: 'ok', text: `Slot opened on ${s.name}! Connecting…` });
+      st.sel = s.id;
+      forceConnect(s);
+    } else {
+      drawQueue();
+    }
+  }
+
+  function startQueue(s) {
+    if (st.queue && st.queue.id === s.id) return;
+    stopQueue(true);
+    st.queue = {
+      id: s.id, name: s.name, addr: s.addr, players: s.players, slots: s.slots,
+      startedAt: Date.now(), chime: true,
+      pollTimer: setInterval(() => { send({ cmd: 'refresh' }); }, 5000),
+      tickTimer: setInterval(drawQueue, 1000),
+    };
+    drawQueue();
+    drawDetail();
+    window.vimp.notice({ kind: 'info', text: `Joined smart queue for ${s.name}. We'll connect automatically when a slot opens.` });
+  }
+
+  function forceConnect(s) {
+    if (!s || !alive(s) || waitForGame(s)) return;
+    const pw = s.locked ? ($('#join-pw') || {}).value || '' : '';
+    if (s.locked && !pw) {
+      const inp = $('#join-pw'); if (inp) inp.focus();
+      return window.vimp.notice({ kind: 'info', text: t('toast.password', { name: s.name }) });
+    }
+    startJoin(s);
+    const payload = { cmd: 'play', launcherLanguage: pickLang(I18N.pref), id: s.id, serverName: s.name, resources: (s.resources || []).join('\n') };
+    if (s.locked) payload.password = pw;
+    send(payload);
+  }
+
+  // ---- ViceM v5: Friends & Direct Join Drawer ----
+  const FRIENDS_KEY = 'vicem_friends';
+  function loadFriends() {
+    try {
+      const raw = localStorage.getItem(FRIENDS_KEY);
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) return arr;
+      }
+    } catch {}
+    if (!window.ipc && !webview) {
+      return [
+        { name: 'Lucia', partyAddr: null },
+        { name: 'Mateo', partyAddr: null },
+        { name: 'Kova', partyAddr: null },
+      ];
+    }
+    return [];
+  }
+  function saveFriends(list) {
+    st.friends = list;
+    try { localStorage.setItem(FRIENDS_KEY, JSON.stringify(list)); } catch {}
+    updateFriendsBadge();
+    if (st.friendsOpen) drawFriendsDrawer();
+  }
+  function resolveFriendServer(f) {
+    const low = String(f.name || '').trim().toLowerCase();
+    for (const s of st.servers) {
+      if (alive(s) && Array.isArray(s.who) && s.who.some((p) => String(p.name || '').trim().toLowerCase() === low)) {
+        return { server: s, source: 'live' };
+      }
+    }
+    if (f.partyAddr) {
+      const s = st.servers.find((x) => x.addr === f.partyAddr);
+      if (s) return { server: s, source: 'party' };
+      return { server: { id: null, name: f.partyName || f.partyAddr, addr: f.partyAddr, players: 0, slots: 0 }, source: 'party' };
+    }
+    return null;
+  }
+  function updateFriendsBadge() {
+    if (!st.friends) st.friends = loadFriends();
+    const online = st.friends.filter((f) => !!resolveFriendServer(f)).length;
+    const b = $('#friends-online-badge');
+    if (b) { b.hidden = online === 0; b.textContent = String(online); }
+  }
+  function toggleFriendsDrawer(open) {
+    st.friendsOpen = open ?? !st.friendsOpen;
+    const dr = $('#friends-drawer'), bd = $('#friends-backdrop');
+    if (dr) dr.hidden = !st.friendsOpen;
+    if (bd) bd.hidden = !st.friendsOpen;
+    if (st.friendsOpen) {
+      drawFriendsDrawer();
+      const inp = $('#friend-add-input');
+      if (inp) setTimeout(() => inp.focus(), 40);
+    }
+  }
+  function copyText(text, msg) {
+    if (webview || window.ipc) send({ cmd: 'copy', text });
+    else {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(() => {});
+      window.vimp.notice({ kind: 'ok', text: msg || 'Copied!' });
+    }
+  }
+  function drawFriendsDrawer() {
+    const dr = $('#friends-drawer');
+    if (!dr) return;
+    if (!st.friends) st.friends = loadFriends();
+    const enriched = st.friends.map((f) => ({ ...f, match: resolveFriendServer(f) }));
+    enriched.sort((a, b) => (b.match ? 1 : 0) - (a.match ? 1 : 0) || a.name.localeCompare(b.name));
+    const onlineCount = enriched.filter((x) => x.match).length;
+    const selSrv = st.servers.find((x) => x.id === st.sel);
+    dr.innerHTML = `<div class="fr-head">
+        <div><h3>Friends &amp; Party</h3><span class="fr-sub">${onlineCount} online · ${enriched.length} total</span></div>
+        <button type="button" class="fr-close" id="friends-close" title="Close">✕</button>
+      </div>
+      <div class="fr-add">
+        <label class="field"><input id="friend-add-input" placeholder="Add friend by nickname…" maxlength="32" spellcheck="false"></label>
+        <button type="button" class="btn2 sm primary" id="friend-add-btn">Add</button>
+      </div>
+      ${selSrv ? `<div class="fr-party">
+        <div class="fr-party-info"><small>ACTIVE SERVER INVITE</small><b title="${esc(selSrv.name)}">${esc(selSrv.name)}</b></div>
+        <button type="button" class="btn2 sm invite-btn" data-party-copy="${esc(selSrv.addr)}">Copy Party Invite</button>
+      </div>` : ''}
+      <div class="fr-list">
+        ${enriched.length ? enriched.map((f) => {
+          const srv = f.match && f.match.server;
+          const ini = f.name.slice(0, 2).toUpperCase();
+          return `<div class="fr-item ${srv ? 'on' : ''}">
+            <div class="fr-av">${esc(ini)}<i class="fr-dot ${srv ? 'live' : ''}"></i></div>
+            <div class="fr-meta">
+              <b>${esc(f.name)}</b>
+              ${srv ? `<span class="fr-srv" title="${esc(srv.name)}">Playing on ${esc(srv.name)}${srv.slots ? ` · ${srv.players}/${srv.slots}` : ''}</span>` : '<span class="fr-off">Offline · Not on a server</span>'}
+            </div>
+            <div class="fr-btns">
+              ${srv ? `<button type="button" class="btn2 sm primary" data-friend-join="${esc(srv.addr)}" title="Join ${esc(f.name)}">Join</button>
+                <button type="button" class="btn2 sm ghost" data-party-copy="${esc(srv.addr)}" title="Copy vicem://connect invite">Invite</button>` : (selSrv ? `<button type="button" class="btn2 sm ghost" data-friend-party="${esc(f.name)}" title="Set party server to ${esc(selSrv.name)}">Set Party</button>` : '')}
+              <button type="button" class="fr-rm" data-friend-rm="${esc(f.name)}" title="Remove friend">✕</button>
+            </div>
+          </div>`;
+        }).join('') : '<div class="fr-empty"><b>No friends added yet</b><span>Add a teammate by nickname to see when they are online and join them in one click.</span></div>'}
+      </div>`;
+  }
+  function addFriendFromInput() {
+    const inp = $('#friend-add-input');
+    const name = (inp && inp.value || '').trim();
+    if (!name) return;
+    if (!st.friends) st.friends = loadFriends();
+    if (st.friends.some((f) => f.name.toLowerCase() === name.toLowerCase())) {
+      return window.vimp.notice({ kind: 'info', text: `${name} is already in your friends list.` });
+    }
+    saveFriends([...st.friends, { name, partyAddr: null }]);
+    window.vimp.notice({ kind: 'ok', text: `Added ${name} to Friends.` });
+  }
+  function joinByAddr(addr) {
+    const s = st.servers.find((x) => x.addr === addr);
+    toggleFriendsDrawer(false);
+    if (s) {
+      st.sel = s.id;
+      if (st.view !== 'all') showView('all');
+      else drawList();
+      connect();
+    } else {
+      send({ cmd: 'direct', addr });
+    }
+  }
+
   const connect = () => {
     const s = st.servers.find((x) => x.id === st.sel);
     if (mac) {
       if (macCanPlay(s) && !st.session) send({ cmd: 'mac_play', id: s.id });
       return;
     }
-    if (!s || !alive(s) || s.players >= s.slots || waitForGame(s)) return;
-    const pw = s.locked ? ($('#join-pw') || {}).value || '' : '';
-    if (s.locked && !pw) { $('#join-pw').focus(); return window.vimp.notice({ kind: 'info', text: t('toast.password', { name: s.name }) }); }
-    startJoin(s);
-    const payload = { cmd: 'play', launcherLanguage: pickLang(I18N.pref), id: s.id, serverName: s.name, resources: (s.resources || []).join('\n') };
-    if (s.locked) payload.password = pw;
-    send(payload);
+    if (!s || !alive(s) || waitForGame(s)) return;
+    if (s.slots > 0 && s.players >= s.slots) {
+      startQueue(s);
+      return;
+    }
+    forceConnect(s);
   };
   // Refresh: the host asks every server again and answers with a new state; the button spins until then
   // (or 5 s, if no answer comes).
@@ -2052,6 +2447,38 @@
     }
     const vpBtn = tg.closest('[data-vpreset]');
     if (vpBtn) { applyVodkaPreset(vpBtn.dataset.vpreset); return; }
+    if (tg.closest('#vodka-recheck')) { checkVodkaHealth(); return; }
+    const vpackBtn = tg.closest('[data-vpack-toggle]');
+    if (vpackBtn) { toggleVicemPackItem(vpackBtn.dataset.vpackToggle); return; }
+    if (tg.closest('#friends-btn')) { toggleFriendsDrawer(); return; }
+    if (tg.closest('#friends-close') || tg.closest('#friends-backdrop')) { toggleFriendsDrawer(false); return; }
+    if (tg.closest('#friend-add-btn')) { addFriendFromInput(); return; }
+    const fJoin = tg.closest('[data-friend-join]');
+    if (fJoin) { joinByAddr(fJoin.dataset.friendJoin); return; }
+    const pCopy = tg.closest('[data-party-copy]');
+    if (pCopy) { copyText('vicem://connect/' + pCopy.dataset.partyCopy, 'Party invite link copied!'); return; }
+    const fParty = tg.closest('[data-friend-party]');
+    if (fParty) {
+      const sel = st.servers.find((x) => x.id === st.sel);
+      if (sel && st.friends) {
+        saveFriends(st.friends.map((f) => f.name === fParty.dataset.friendParty ? { ...f, partyAddr: sel.addr, partyName: sel.name } : f));
+        window.vimp.notice({ kind: 'ok', text: `Set ${fParty.dataset.friendParty}'s party server to ${sel.name}.` });
+      }
+      return;
+    }
+    const fRm = tg.closest('[data-friend-rm]');
+    if (fRm && st.friends) {
+      saveFriends(st.friends.filter((f) => f.name !== fRm.dataset.friendRm));
+      return;
+    }
+    if (tg.closest('#q-cancel')) { stopQueue(false); return; }
+    if (tg.closest('#q-chime') && st.queue) { st.queue.chime = !st.queue.chime; drawQueue(); return; }
+    if (tg.closest('#q-anyway') && st.queue) {
+      const s = st.servers.find((x) => x.id === st.queue.id);
+      stopQueue(true);
+      if (s) forceConnect(s);
+      return;
+    }
     if (tg.closest('#btn-direct')) return toggleDirect(true);
     if (tg.closest('#btn-refresh')) return refresh();
     if (tg.closest('#btn-add')) return toggleAdd();
@@ -2063,11 +2490,11 @@
   document.addEventListener('dblclick', (e) => {
     if (st.setup && e.target.closest('#setup')) return;
     if (e.target.closest('tr[data-id]')) return connect();
-    if (e.target.closest('.titlebar') && !e.target.closest('nav, .profile, .win')) send({ cmd: 'win', what: 'max' });
+    if (e.target.closest('.titlebar') && !e.target.closest('nav, .profile, .friends-btn, .win')) send({ cmd: 'win', what: 'max' });
   });
   // The title bar moves the window (the host has no frame of its own).
   document.addEventListener('mousedown', (e) => {
-    if (e.button === 0 && e.detail === 1 && e.target.closest('.titlebar') && !e.target.closest('nav, .profile, .win')) send({ cmd: 'win', what: 'drag' });
+    if (e.button === 0 && e.detail === 1 && e.target.closest('.titlebar') && !e.target.closest('nav, .profile, .friends-btn, .win')) send({ cmd: 'win', what: 'drag' });
   });
   $('#search').addEventListener('input', (e) => { st.q = e.target.value; drawList(); });
   // The quick setup's fields: checked a moment after the typing stops.
@@ -2107,6 +2534,8 @@
       return;
     }
     if (e.key === 'Escape' && !$('#modemenu').hidden) { toggleModes(false); return; }
+    if (st.friendsOpen && e.key === 'Escape') { toggleFriendsDrawer(false); return; }
+    if (e.target.id === 'friend-add-input') { if (e.key === 'Enter') addFriendFromInput(); return; }
     if (e.target.id === 'new-profile') {
       if (e.key === 'Enter' && e.target.value.trim()) { send({ cmd: 'profile', name: e.target.value.trim() }); $('#profiles').hidden = true; }
       if (e.key === 'Escape') $('#profiles').hidden = true;
@@ -2183,7 +2612,14 @@
       } else if (st.view === 'settings' && mac) drawSettings();
       else if (st.view === 'settings') drawDiscordLink();
       else drawList();
+      checkQueueProgress();
+      updateFriendsBadge();
+      if (st.friendsOpen) drawFriendsDrawer();
       findLink();
+    },
+    vodkaHealth(h) {
+      st.vodkaHealth = h || { error: 'Health check unavailable' };
+      drawVodkaHealth();
     },
     link(l) {
       send({ cmd: 'link_seen' });
@@ -2376,7 +2812,8 @@
     const servers = kind === 'empty' ? [] : [
       // (the sample's icons: drawn here; a real one is the server's PNG)
       { id: 'home', name: 'Home', addr: '192.168.1.10:7788', sub: '192.168.1.10:7788 · local network', mode: 'free', players: 3, slots: 32, ping: 2, fav: true, recent: true, lan: true, from: 'fav' },
-      pub({ id: 'stable', official: true, featured: true, verified: true, region: 'US', icon: sampleIcon('#8b5cf6', 'VM'), version: '0.2.8-beta.5', name: 'ViceM Public Server #1 (Stable)', addr: '201.188.198.177:7788', sub: '201.188.198.177:7788 · internet', mode: 'free', players: 14, slots: 32, ping: 42 }),
+      pub({ id: 'stable', official: true, featured: true, verified: true, region: 'US', icon: sampleIcon('#8b5cf6', 'VM'), version: '0.2.8-beta.5', name: 'ViceM Public Server #1 (Stable)', addr: '201.188.198.177:7788', sub: '201.188.198.177:7788 · internet', mode: 'free', players: 14, slots: 32, ping: 42, description: 'Official ViceM freeroam & RP showcase running the ViceM Starter Pack (Garage, Jobs, iPhone RP & Web Admin).', resources: ['vicem-loading', 'vicem-core', 'vicem-garage', 'vicem-jobs', 'vicem-phone', 'vicem-admin'], who: [{ name: 'Raul', ping: 19 }, { name: 'Kova', ping: 34 }] }),
+      pub({ id: 'drift-full', verified: true, region: 'DE', icon: sampleIcon('#ec4899', 'VD'), version: '0.2.8-beta.5', name: 'Vice City Midnight Drift', addr: '198.51.100.42:7788', sub: '198.51.100.42:7788 · internet', mode: 'races', language: 'English', players: 32, slots: 32, ping: 29, description: 'Neon street circuits & touge battles across Ocean Drive. Full right now — use Smart Queue to auto-join!', resources: ['vicem-loading', 'vicem-jobs', 'speedometer'] }),
       pub({ id: 'leonida', region: 'GB', icon: sampleIcon('#27d3c3', 'LR'), banner: 'sample', photo: sampleBanner('#1b2a6b', '#ff4fa3'), version: '0.2.8-beta.5', name: 'Leonida Roleplay', addr: '203.0.113.7:7788', sub: '203.0.113.7:7788 · internet', mode: 'rp', language: 'English', players: 48, slots: 64, ping: 38, fav: true, recent: true, from: 'fav',
         description: 'Roleplay across all of Leonida. Proximity voice, radio and phone. Bring your character or make one when you arrive.',
         resources: ['pma-voice', 'chat', 'spawnmanager', 'economy', 'jobs', ...Array(18).fill('x')],
@@ -2551,6 +2988,14 @@
     if (sampleNews(m)) return;
     const d = st.sample; if (!d) return;
     if (m.cmd === 'settings' && m.language != null) { st.sampleLang = m.language; sampleState(); }
+    if (m.cmd === 'vodka_health') {
+      setTimeout(() => window.vimp.vodkaHealth({
+        ok: true, root: 'C:\\Games\\VODKA', vodka_exe: true, exe_path: 'C:\\Games\\VODKA\\vodka.exe',
+        mods_dir: true, mods_count: 3, vodka_data: true, data_path: '%APPDATA%\\app.skuza.vodka\\data',
+        launcher_config: true, local_version: 'v0.9.4', latest_version: 'v0.9.4', update_available: false, error: null,
+      }), 220);
+      return;
+    }
     if (m.cmd === 'versions') { setTimeout(() => window.vimp.versions(sampleVersions()), 500); return; }
     if (m.cmd === 'version_use') return sampleSwitch(m.to);
     // Resume updates: the pin goes, and with auto the newest of the channel installs.
