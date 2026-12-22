@@ -2606,29 +2606,43 @@ tbody tr.sel {
   opacity: 0.9;
   transform: translateZ(0);
 }
-/* Soft violet behind left floating sidebar */
+/* Soft GTA 6 Vice City purple/violet behind left floating sidebar */
 .spatial-ambient .orb-1 {
-  width: 520px;
-  height: 520px;
-  top: -120px;
-  left: -90px;
-  background: radial-gradient(circle, rgba(167, 139, 250, 0.16) 0%, rgba(167, 139, 250, 0) 70%);
-}
-/* Soft icy cyan behind right floating visionOS detail window */
-.spatial-ambient .orb-2 {
   width: 560px;
   height: 560px;
-  top: 60px;
-  right: -100px;
-  background: radial-gradient(circle, rgba(100, 216, 255, 0.14) 0%, rgba(100, 216, 255, 0) 70%);
+  top: -140px;
+  left: -100px;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.21) 0%, rgba(139, 92, 246, 0.08) 44%, rgba(139, 92, 246, 0) 70%);
 }
-/* Very subtle deep blue-slate depth behind center server rows */
+/* Soft Miami sunset magenta/pink behind right floating visionOS detail window */
+.spatial-ambient .orb-2 {
+  width: 580px;
+  height: 580px;
+  top: -40px;
+  right: -110px;
+  background: radial-gradient(circle, rgba(236, 72, 153, 0.16) 0%, rgba(168, 85, 247, 0.05) 46%, rgba(236, 72, 153, 0) 70%);
+}
+/* Subtle warm sunset coral/peach glow behind center server rows */
 .spatial-ambient .orb-3 {
-  width: 640px;
-  height: 440px;
-  bottom: -160px;
-  left: 28%;
-  background: radial-gradient(circle, rgba(96, 165, 250, 0.11) 0%, rgba(96, 165, 250, 0) 72%);
+  width: 660px;
+  height: 460px;
+  bottom: -170px;
+  left: 26%;
+  background: radial-gradient(circle, rgba(251, 113, 133, 0.12) 0%, rgba(245, 158, 11, 0.05) 45%, rgba(251, 113, 133, 0) 72%);
+}
+/* Hint of twilight Vice cyan at lower-left depth */
+.spatial-ambient::after {
+  content: "";
+  position: absolute;
+  width: 500px;
+  height: 500px;
+  bottom: -180px;
+  left: -110px;
+  border-radius: 50%;
+  filter: blur(115px);
+  opacity: 0.9;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.11) 0%, rgba(56, 189, 248, 0) 70%);
+  transform: translateZ(0);
 }
 
 /* Keep app chrome above ambient orbs */
@@ -3372,12 +3386,12 @@ section.list .bar .field kbd {
 }
 
 
-/* ---- ViceM Spatial Final Polish ---- */
+/* ---- ViceM Spatial Final Polish (GTA 6 Vice City Sunset Ambient Orbs) ---- */
 .spatial-ambient .orb-1 {
-  background: radial-gradient(circle, rgba(167, 139, 250, 0.21) 0%, rgba(167, 139, 250, 0) 70%);
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.21) 0%, rgba(139, 92, 246, 0.08) 44%, rgba(139, 92, 246, 0) 70%);
 }
 .spatial-ambient .orb-2 {
-  background: radial-gradient(circle, rgba(100, 216, 255, 0.19) 0%, rgba(100, 216, 255, 0) 70%);
+  background: radial-gradient(circle, rgba(236, 72, 153, 0.16) 0%, rgba(168, 85, 247, 0.05) 46%, rgba(236, 72, 153, 0) 70%);
 }
 .sources-row {
   display: flex !important;

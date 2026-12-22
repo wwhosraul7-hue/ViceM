@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ViceM — Web Admin Panel</title>
+  <style>
+    :root {
+      --canvas: #08090D;
+      --glass-primary: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.04));
+      --glass-secondary: rgba(255, 255, 255, 0.035);
+      --glass-hover: rgba(255, 255, 255, 0.06);
+      --border-primary: rgba(255, 255, 255, 0.11);
+      --border-secondary: rgba(255, 255, 255, 0.09);
+      --sheen: inset 0 1px 0 rgba(255, 255, 255, 0.20);
+      --shadow-ambient: 0 24px 64px rgba(0, 0, 0, 0.65);
+      --text-primary: #F5F5F7;
+      --text-secondary: #9898A5;
+      --cyan: #64D8FF;
+      --violet: #A78BFA;
+      --green: #30D158;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
+      color: var(--text-primary);
+      background: var(--canvas);
+      padding: 26px;
+      position: relative;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+    }
+
+    .orb-1 {
+      width: 580px; height: 580px;
+      top: -150px; left: -90px;
+      background: radial-gradient(circle, rgba(100, 216, 255, 0.12) 0%, transparent 70%);
+    }
+
+    .orb-2 {
+      width: 540px; height: 540px;
+      top: 12%; right: -100px;
+      background: radial-gradient(circle, rgba(167, 139, 250, 0.11) 0%, transparent 70%);
+    }
+
+    .orb-3 {
+      width: 620px; height: 420px;
+      bottom: -150px; left: 30%;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.10) 0%, transparent 72%);
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 18px 24px; border-radius: 24px;
+      background: var(--glass-primary);
+      border: 1px solid var(--border-primary);
+      backdrop-filter: blur(36px) saturate(180%);
+      -webkit-backdrop-filter: blur(36px) saturate(180%);
+      box-shadow: var(--shadow-ambient), var(--sheen);
+    }
+
+    .brand { display: flex; align-items: center; gap: 13px; }
+
+    .logo {
+      width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center;
+      font-weight: 750; font-size: 15px; letter-spacing: 0.04em;
+      background: linear-gradient(135deg, rgba(100, 216, 255, 0.24), rgba(167, 139, 250, 0.22));
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: var(--sheen);
+      color: var(--text-primary);
+    }
+
+    .eyebrow {
+      font-size: 10.5px; letter-spacing: 0.15em; color: var(--cyan); font-weight: 600;
+    }
+
+    .brand h1 {
+      font-size: 20px; font-weight: 650; letter-spacing: -0.02em; color: var(--text-primary);
+    }
+
+    .auth-row { display: flex; gap: 10px; align-items: center; }
+
+    input, textarea {
+      background: var(--glass-secondary);
+      border: 1px solid var(--border-secondary);
+      color: var(--text-primary);
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.22s var(--spring), background 0.22s var(--spring);
+    }
+
+    input::placeholder, textarea::placeholder { color: var(--text-secondary); }
+
+    input:focus, textarea:focus {
+      background: var(--glass-hover);
+      border-color: rgba(100, 216, 255, 0.45);
+    }
+
+    button {
+      border: 1px solid rgba(100, 216, 255, 0.40);
+      border-radius: 12px;
+      padding: 9px 16px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      color: #E8FAFF;
+      background: rgba(100, 216, 255, 0.15);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transition: transform 0.22s var(--spring), background 0.22s var(--spring), border-color 0.22s var(--spring);
+    }
+
+    button:hover {
+      background: rgba(100, 216, 255, 0.24);
+      border-color: rgba(100, 216, 255, 0.58);
+      transform: translateY(-1px);
+    }
+
+    button:active { transform: scale(0.98); }
+
+    button.sec {
+      background: var(--glass-secondary);
+      border: 1px solid var(--border-secondary);
+      color: var(--text-primary);
+      box-shadow: none;
+    }
+
+    button.sec:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+
+    .card {
+      background: var(--glass-primary);
+      border: 1px solid var(--border-primary);
+      border-radius: 24px;
+      padding: 22px 24px;
+      backdrop-filter: blur(36px) saturate(180%);
+      -webkit-backdrop-filter: blur(36px) saturate(180%);
+      box-shadow: var(--shadow-ambient), var(--sheen);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card h2 {
+      font-size: 15.5px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text-primary);
+    }
+
+    .pill {
+      font-size: 11px; font-weight: 650; padding: 4px 11px; border-radius: 999px;
+      background: rgba(48, 209, 88, 0.14);
+      border: 1px solid rgba(48, 209, 88, 0.30);
+      color: var(--green);
+    }
+
+    .pill.off {
+      background: rgba(167, 139, 250, 0.14);
+      border-color: rgba(167, 139, 250, 0.30);
+      color: #C4B5FD;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+
+    th, td {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    th {
+      color: var(--text-secondary);
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+    }
+
+    tbody tr { transition: background 0.2s var(--spring); }
+    tbody tr:hover { background: var(--glass-secondary); }
+
+    pre {
+      background: var(--glass-secondary);
+      border: 1px solid var(--border-secondary);
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 12px;
+      line-height: 1.55;
+      max-height: 220px;
+      overflow: auto;
+      color: #D1D5DB;
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 170px;
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+      line-height: 1.5;
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .chip {
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: rgba(100, 216, 255, 0.11);
+      border: 1px solid rgba(100, 216, 255, 0.24);
+      color: var(--cyan);
+    }
+
+    .muted { color: var(--text-secondary); }
+
+    @supports not (backdrop-filter: blur(1px)) {
+      .top, .card { background: rgba(18, 20, 28, 0.90); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <div class="logo">VM</div>
+        <div>
+          <div class="eyebrow">VICEM CONTROL</div>
+          <h1>Web Admin Panel</h1>
+        </div>
+      </div>
+      <div class="auth-row">
+        <input type="password" id="passInput" placeholder="ADMIN_PASSWORD" />
+        <button id="connectBtn">Unlock &amp; Refresh</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Server Status <span class="pill off" id="statusPill">Locked</span></h2>
+        <div id="serverMeta" class="muted" style="font-size:13px;">Enter ADMIN_PASSWORD to load live server data.</div>
+        <div>
+          <div class="muted" style="font-size:10.5px;letter-spacing:0.1em;margin-bottom:7px;font-weight:600;">ENSURED RESOURCES</div>
+          <div class="chips" id="resChips"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Online Players <span class="pill" id="playerCount">0</span></h2>
+        <table>
+          <thead><tr><th>ID</th><th>Name</th><th>Ping</th></tr></thead>
+          <tbody id="playerRows"><tr><td colspan="3" class="muted">No players loaded</td></tr></tbody>
+        </table>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Saved Coordinates (/savepos) <span class="pill" id="posCount">0</span></h2>
+      <table>
+        <thead><tr><th>Label</th><th>X</th><th>Y</th><th>Z</th><th>Heading (rad)</th><th>Saved By</th></tr></thead>
+        <tbody id="posRows"><tr><td colspan="6" class="muted">No saved positions yet. Use /savepos &lt;name&gt; in-game.</td></tr></tbody>
+      </table>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2>server.cfg / Resources <button class="sec" id="saveCfgBtn">Save Config</button></h2>
+        <textarea id="cfgEditor" placeholder="ensure vicem-loading..."></textarea>
+      </section>
+
+      <section class="card">
+        <h2>Live Server Logs <button class="sec" id="refreshLogsBtn">Refresh</button></h2>
+        <pre id="logBox">Waiting for connection…</pre>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const passInput = document.getElementById('passInput');
+    passInput.value = localStorage.getItem('vicem_admin_pass') || '';
+
+    async function api(path, opts = {}) {
+      const pass = passInput.value.trim();
+      localStorage.setItem('vicem_admin_pass', pass);
+      const res = await fetch(path, {
+        ...opts,
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-password': pass,
+          ...(opts.headers || {}),
+        },
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }
+
+    async function refreshAll() {
+      try {
+        const [st, pos, cfg, logs] = await Promise.all([
+          api('/api/status'),
+          api('/api/positions'),
+          api('/api/config'),
+          api('/api/logs'),
+        ]);
+        const pill = document.getElementById('statusPill');
+        pill.textContent = st.online ? 'Online' : 'Offline / Standby';
+        pill.className = 'pill' + (st.online ? '' : ' off');
+        document.getElementById('serverMeta').textContent =
+          `${st.info.hostname || 'ViceM Server'} · Endpoint: ${st.serverUrl}`;
+
+        document.getElementById('resChips').innerHTML =
+          (st.ensuredResources || []).map((r) => `<span class="chip">${r}</span>`).join('') || '<span class="muted" style="font-size:12px;">None</span>';
+
+        document.getElementById('playerCount').textContent = (st.players || []).length;
+        document.getElementById('playerRows').innerHTML = (st.players || []).length
+          ? st.players.map((p) => `<tr><td>#${p.id ?? '-'}</td><td>${p.name ?? 'Player'}</td><td>${p.ping ?? 0} ms</td></tr>`).join('')
+          : '<tr><td colspan="3" class="muted">No players currently connected</td></tr>';
+
+        const list = pos.positions || [];
+        document.getElementById('posCount').textContent = list.length;
+        document.getElementById('posRows').innerHTML = list.length
+          ? list.map((p) => `<tr><td><strong>${p.name}</strong></td><td>${p.x}</td><td>${p.y}</td><td>${p.z}</td><td>${p.heading ?? 0}</td><td>${p.savedBy || '-'}</td></tr>`).join('')
+          : '<tr><td colspan="6" class="muted">No saved positions yet. Use /savepos &lt;name&gt; in-game.</td></tr>';
+
+        document.getElementById('cfgEditor').value = cfg.content || '';
+        document.getElementById('logBox').textContent = (logs.lines || []).join('\n');
+      } catch (e) {
+        document.getElementById('statusPill').textContent = 'Auth Failed';
+        document.getElementById('statusPill').className = 'pill off';
+        document.getElementById('serverMeta').textContent = 'Could not authenticate (' + e.message + '). Check ADMIN_PASSWORD.';
+      }
+    }
+
+    document.getElementById('connectBtn').addEventListener('click', refreshAll);
+    document.getElementById('refreshLogsBtn').addEventListener('click', refreshAll);
+    document.getElementById('saveCfgBtn').addEventListener('click', async () => {
+      try {
+        await api('/api/config', {
+          method: 'POST',
+          body: JSON.stringify({ content: document.getElementById('cfgEditor').value }),
+        });
+        alert('Saved server config!');
+        refreshAll();
+      } catch (e) {
+        alert('Save failed: ' + e.message);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ViceM — GTA VI Multiplayer. Built different.</title>
+  <meta name="description" content="ViceM is a sleek, open-source GTA VI multiplayer launcher and server platform powered by VODKA. Instant vicem:// invites, live server browser, built-in graphics control, and custom RP starter pack." />
+  <meta name="theme-color" content="#09080F" />
+  <meta property="og:title" content="ViceM — GTA VI Multiplayer. Built different." />
+  <meta property="og:description" content="Native VODKA integration, Apple-grade UI, instant vicem:// invites, and custom RP scripting for GTA VI multiplayer." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="assets/vicem-logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient GTA 6 Vice City Sunset Aurora -->
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-orb orb-violet"></div>
+    <div class="aurora-orb orb-pink"></div>
+    <div class="aurora-orb orb-coral"></div>
+    <div class="aurora-orb orb-cyan"></div>
+    <div class="aurora-grid"></div>
+  </div>
+
+  <!-- Sticky Frosted Navigation -->
+  <header class="nav-wrap">
+    <nav class="nav glass-pill" aria-label="Main navigation">
+      <a href="#top" class="brand">
+        <img src="assets/vicem-logo.svg" alt="ViceM logo" class="brand-logo" width="32" height="32" />
+        <span class="brand-name">ViceM</span>
+      </a>
+      <div class="nav-links">
+        <a href="#servers">Live Servers</a>
+        <a href="#features">Features</a>
+        <a href="#quickstart">Quick Start</a>
+        <a href="https://github.com/wwhosraul7-hue/ViceM" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+      <a href="https://github.com/wwhosraul7-hue/ViceM/actions/workflows/build-windows.yml"
+         class="btn btn-sm btn-primary nav-cta"
+         data-download-cta
+         target="_blank"
+         rel="noopener noreferrer">
+        <svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M10 3v9.5m0 0l3.5-3.5M10 12.5L6.5 9M4 15.5h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Download</span>
+      </a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero container">
+      <div class="hero-badge glass-pill">
+        <span class="status-dot"></span>
+        <span>Open-Source GTA VI Multiplayer · Powered by VODKA</span>
+      </div>
+
+      <div class="hero-logo-wrap">
+        <div class="hero-logo-glow" aria-hidden="true"></div>
+        <img src="assets/vicem-logo.svg" alt="ViceM Squircle Logo" class="hero-logo" width="96" height="96" />
+      </div>
+
+      <h1 class="hero-title">
+        <span class="hero-brand-line">ViceM</span>
+        <span class="hero-gradient-line">GTA VI Multiplayer. Built different.</span>
+      </h1>
+
+      <p class="hero-subtitle">
+        A frosted-glass desktop launcher, native VODKA graphics control panel, instant
+        <code>vicem://</code> server invites, and a full RP scripting ecosystem — built for players and server owners.
+      </p>
+
+      <div class="hero-actions">
+        <a href="https://github.com/wwhosraul7-hue/ViceM/actions/workflows/build-windows.yml"
+           class="btn btn-lg btn-primary"
+           id="hero-download-btn"
+           data-download-cta
+           target="_blank"
+           rel="noopener noreferrer">
+          <svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M10 3v9.5m0 0l3.5-3.5M10 12.5L6.5 9M4 15.5h12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span id="hero-download-label">Download ViceM Setup (.exe)</span>
+        </a>
+
+        <a href="#servers" class="btn btn-lg btn-glass">
+          <svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M3.5 10h13M10 3a10.5 10.5 0 010 14M10 3a10.5 10.5 0 000 14" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+          <span>Browse Live Servers</span>
+        </a>
+
+        <a href="https://github.com/wwhosraul7-hue/ViceM"
+           class="btn btn-lg btn-ghost"
+           target="_blank"
+           rel="noopener noreferrer">
+          <svg class="icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M10 1.8a8.2 8.2 0 00-2.59 15.98c.41.08.56-.18.56-.4v-1.4c-2.28.5-2.76-1.1-2.76-1.1-.37-.95-.91-1.2-.91-1.2-.75-.51.06-.5.06-.5.83.06 1.26.85 1.26.85.74 1.26 1.93.9 2.4.69.07-.53.29-.9.52-1.1-1.82-.21-3.73-.91-3.73-4.05 0-.9.32-1.63.85-2.2-.09-.21-.37-1.04.08-2.17 0 0 .69-.22 2.26.84a7.87 7.87 0 014.12 0c1.57-1.06 2.26-.84 2.26-.84.45 1.13.17 1.96.08 2.17.53.57.85 1.3.85 2.2 0 3.15-1.92 3.84-3.74 4.04.3.26.56.76.56 1.54v2.28c0 .22.15.48.57.4A8.2 8.2 0 0010 1.8z"/>
+          </svg>
+          <span>View on GitHub</span>
+        </a>
+      </div>
+
+      <div class="hero-meta">
+        <span class="meta-chip" id="release-meta-chip">Windows 10/11 (x64) · No Admin Required</span>
+        <span class="meta-sep">•</span>
+        <span class="meta-chip">Auto-Updater Built In</span>
+        <span class="meta-sep">•</span>
+        <span class="meta-chip">GPLv3 Open Source</span>
+      </div>
+    </section>
+
+    <!-- Live Server Browser Section -->
+    <section class="section container reveal" id="servers">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Masterlist Live</p>
+          <h2 class="section-title">Live Server Browser</h2>
+          <p class="section-desc">
+            Real-time servers powered by <code>vicem-masterlist.onrender.com</code>. Join any server in one click with <code>vicem://</code>.
+          </p>
+        </div>
+
+        <div class="server-controls">
+          <div class="live-pill glass-pill" id="masterlist-stats" aria-live="polite">
+            <span class="status-dot" id="masterlist-dot"></span>
+            <span id="masterlist-stats-text">Checking masterlist…</span>
+          </div>
+          <button type="button" class="btn btn-sm btn-glass" id="refresh-servers-btn" aria-label="Refresh server list">
+            <svg class="icon refresh-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M16.5 10a6.5 6.5 0 11-1.9-4.6L16.5 7.3M16.5 3.5v3.8h-3.8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Refresh</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="server-browser-shell glass-card">
+        <div class="server-toolbar" id="server-toolbar" hidden>
+          <div class="search-wrap">
+            <svg class="icon search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.7"/>
+              <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+            <input type="search" id="server-search" class="search-input" placeholder="Search servers by name, mode, or IP…" autocomplete="off" />
+          </div>
+        </div>
+
+        <!-- Loading / Waking Up / Empty / Error State -->
+        <div class="server-state" id="server-state">
+          <div class="spinner" aria-hidden="true"></div>
+          <h3 id="server-state-title">Connecting to ViceM Masterlist…</h3>
+          <p id="server-state-desc">Fetching live servers. Free-tier wake-up can take up to 15 seconds on first load.</p>
+        </div>
+
+        <!-- Server Cards Grid -->
+        <div class="server-grid" id="server-grid" hidden></div>
+      </div>
+    </section>
+
+    <!-- Feature Showcase Bento Grid -->
+    <section class="section container reveal" id="features">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Crafted for GTA VI</p>
+          <h2 class="section-title">Everything you need. Zero bloat.</h2>
+          <p class="section-desc">
+            Designed with Apple-grade clarity and Vice City warmth — from native VODKA tuning to full custom RP servers.
+          </p>
+        </div>
+      </div>
+
+      <div class="bento-grid">
+        <!-- Card 1: VODKA + Graphics (Wide) -->
+        <article class="bento-card bento-wide glass-card">
+          <div class="bento-icon icon-sunset">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="9" cy="6" r="2.2" fill="currentColor"/>
+              <circle cx="15" cy="12" r="2.2" fill="currentColor"/>
+              <circle cx="11" cy="18" r="2.2" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="bento-tag">Native Engine Control</div>
+          <h3>VODKA Integration &amp; Graphics Panel</h3>
+          <p>
+            Configure VODKA without ever opening a separate launcher. Switch between <strong>FPS Boost</strong>,
+            <strong>Balanced</strong>, and <strong>Ultra Vice</strong> presets or fine-tune Resolution, VSync,
+            Low-Latency Tearing, MFG Frame-Gen Unlocker, and FSR / XeSS / DLSS upscaling right inside Settings.
+          </p>
+          <div class="preset-pills" aria-hidden="true">
+            <span class="preset-pill">FPS Boost</span>
+            <span class="preset-pill active">Balanced</span>
+            <span class="preset-pill">Ultra Vice</span>
+            <span class="preset-pill">FSR · XeSS · DLSS</span>
+          </div>
+        </article>
+
+        <!-- Card 2: 4 Apple UI Themes -->
+        <article class="bento-card glass-card" id="themes-card">
+          <div class="bento-icon icon-violet">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M12 4a8 8 0 010 16V4z" fill="currentColor" opacity="0.35"/>
+            </svg>
+          </div>
+          <div class="bento-tag">Personalization</div>
+          <h3>4 Apple UI Themes</h3>
+          <p>
+            Switch between frosted-glass palettes built for long sessions — <strong>Vice Sunset</strong>,
+            <strong>Miami Cyan</strong>, <strong>Midnight Obsidian</strong>, and <strong>Coral Gold</strong>.
+          </p>
+          <div class="theme-swatches" role="group" aria-label="Theme palette preview">
+            <button type="button" class="swatch is-active" data-theme-preview="sunset" title="Vice Sunset">
+              <span class="swatch-dot" style="background: linear-gradient(135deg, #8B5CF6, #EC4899, #FB7185);"></span>
+              <span>Sunset</span>
+            </button>
+            <button type="button" class="swatch" data-theme-preview="cyan" title="Miami Cyan">
+              <span class="swatch-dot" style="background: linear-gradient(135deg, #22D3EE, #38BDF8, #6366F1);"></span>
+              <span>Cyan</span>
+            </button>
+            <button type="button" class="swatch" data-theme-preview="obsidian" title="Midnight Obsidian">
+              <span class="swatch-dot" style="background: linear-gradient(135deg, #1E1B2E, #475569, #94A3B8);"></span>
+              <span>Obsidian</span>
+            </button>
+            <button type="button" class="swatch" data-theme-preview="gold" title="Coral Gold">
+              <span class="swatch-dot" style="background: linear-gradient(135deg, #FB7185, #F59E0B, #FDE047);"></span>
+              <span>Coral</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Card 3: vicem:// Instant Invites -->
+        <article class="bento-card glass-card">
+          <div class="bento-icon icon-cyan">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M10 14a4 4 0 005.66 0l2.83-2.83a4 4 0 00-5.66-5.66L11.3 7.04" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M14 10a4 4 0 00-5.66 0l-2.83 2.83a4 4 0 105.66 5.66l1.53-1.53" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="bento-tag">1-Click Protocol</div>
+          <h3><code>vicem://</code> Instant Invites</h3>
+          <p>
+            Registered automatically by <code>ViceM-Setup.exe</code>. Drop a link in Discord and your friends launch straight into your server with zero IP typing.
+          </p>
+          <div class="code-chip">vicem://connect/play.vicem.gg:7788</div>
+        </article>
+
+        <!-- Card 4: Custom RP Starter Pack (Wide) -->
+        <article class="bento-card bento-wide glass-card">
+          <div class="bento-icon icon-pink">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="4" y="4" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.8"/>
+              <rect x="13" y="4" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.8"/>
+              <rect x="4" y="13" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.8"/>
+              <rect x="13" y="13" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.8"/>
+            </svg>
+          </div>
+          <div class="bento-tag">Server Ecosystem</div>
+          <h3>Custom RP Starter Pack</h3>
+          <p>
+            Host a complete roleplay or freeroam server out of the box with built-in Lua / JS / C# scripting and zero external MySQL setup.
+            Includes a custom <strong>NUI Loading Screen</strong>, <strong>Apple-style Garage</strong>, <strong>3 Starter Jobs</strong>
+            (Courier, Taxi, Street Racing), <strong>iPhone-style RP Phone</strong>, and <strong><code>/savepos</code></strong> coordinate tools.
+          </p>
+          <div class="feature-mini-list">
+            <span>Custom Loading Screen</span>
+            <span>NUI Garage</span>
+            <span>Jobs &amp; Economy</span>
+            <span>iPhone RP Phone</span>
+            <span>Web Admin Panel</span>
+          </div>
+        </article>
+
+        <!-- Card 5: Open-Source GPLv3 (Full-Width Symmetrical Row) -->
+        <article class="bento-card bento-full glass-card">
+          <div class="bento-full-left">
+            <div class="bento-icon icon-emerald">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div>
+              <div class="bento-tag">Transparent &amp; Free</div>
+              <h3>Open-Source GPLv3</h3>
+              <p>
+                100% open source on GitHub with automated Windows builds, built-in GitHub Releases auto-updater, and verified masterlist protection against fake player counts.
+              </p>
+            </div>
+          </div>
+          <div class="feature-mini-list bento-full-pills">
+            <span>GPLv3 License</span>
+            <span>GitHub Actions CI</span>
+            <span>Built-in Auto-Updater</span>
+            <span>Anti-Fake-Players Masterlist</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3-Step Quick Start (VODKA) -->
+    <section class="section container reveal" id="quickstart">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Up &amp; Running in 60 Seconds</p>
+          <h2 class="section-title">Quick Start with VODKA</h2>
+          <p class="section-desc">
+            No manual registry edits, no config file hunting. Install once and let ViceM handle the rest.
+          </p>
+        </div>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card glass-card">
+          <div class="step-num">01</div>
+          <h3>Install <code>ViceM-Setup.exe</code></h3>
+          <p>
+            Run the clean Windows installer — installs to <code>%LOCALAPPDATA%ViceM</code> with no admin prompt, adds your Desktop shortcut, and registers <code>vicem://</code> links.
+          </p>
+        </div>
+
+        <div class="step-card glass-card">
+          <div class="step-num">02</div>
+          <h3>Pick Your VODKA Folder</h3>
+          <p>
+            On first launch, the Apple-style setup wizard auto-detects your VODKA runtime folder (or lets you browse to it) and sets your in-game nickname.
+          </p>
+        </div>
+
+        <div class="step-card glass-card">
+          <div class="step-num">03</div>
+          <h3>Join or Host in One Click</h3>
+          <p>
+            Pick a server from the live browser, click a friend's <code>vicem://</code> invite link, or open <strong>Host Server</strong> to launch your own RP world with built-in resources.
+          </p>
+        </div>
+      </div>
+
+      <div class="cta-banner glass-card">
+        <div class="cta-banner-copy">
+          <h3>Ready to drop into Vice City?</h3>
+          <p>Download the latest ViceM Windows installer and connect in seconds.</p>
+        </div>
+        <div class="cta-banner-actions">
+          <a href="https://github.com/wwhosraul7-hue/ViceM/actions/workflows/build-windows.yml"
+             class="btn btn-lg btn-primary"
+             data-download-cta
+             target="_blank"
+             rel="noopener noreferrer">
+            <svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M10 3v9.5m0 0l3.5-3.5M10 12.5L6.5 9M4 15.5h12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Download ViceM Setup (.exe)</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="assets/vicem-logo.svg" alt="ViceM logo" width="24" height="24" />
+        <span><strong>ViceM</strong> · Open-Source GTA VI Multiplayer (GPLv3)</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/wwhosraul7-hue/ViceM" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+        <a href="https://github.com/wwhosraul7-hue/ViceM/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        <a href="https://vicem-masterlist.onrender.com/health" target="_blank" rel="noopener noreferrer">Masterlist Status</a>
+      </div>
+    </div>
+    <p class="footer-note">
+      ViceM is an independent open-source community project based on VI:MP and is not affiliated with or endorsed by Rockstar Games or Take-Two Interactive.
+    </p>
+  </footer>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

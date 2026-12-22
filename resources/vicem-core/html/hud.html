@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ViceM HUD</title>
+  <style>
+    :root {
+      --glass-primary: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.04));
+      --border-primary: rgba(255, 255, 255, 0.11);
+      --sheen: inset 0 1px 0 rgba(255, 255, 255, 0.20);
+      --shadow-ambient: 0 24px 64px rgba(0, 0, 0, 0.65);
+      --text-primary: #F5F5F7;
+      --text-secondary: #9898A5;
+      --cyan: #64D8FF;
+      --violet: #A78BFA;
+      --green: #30D158;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
+      color: var(--text-primary);
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hud-wrap {
+      position: fixed;
+      top: 22px;
+      right: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .hud-pill {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 11px 18px;
+      border-radius: 20px;
+      background: var(--glass-primary);
+      border: 1px solid var(--border-primary);
+      backdrop-filter: blur(36px) saturate(180%);
+      -webkit-backdrop-filter: blur(36px) saturate(180%);
+      box-shadow: var(--shadow-ambient), var(--sheen);
+    }
+
+    .item { display: flex; flex-direction: column; gap: 2px; }
+
+    .lbl {
+      font-size: 9.5px; font-weight: 600; letter-spacing: 0.13em;
+      text-transform: uppercase; color: var(--text-secondary);
+    }
+
+    .val {
+      font-size: 14px; font-weight: 650; letter-spacing: -0.015em;
+      font-variant-numeric: tabular-nums;
+    }
+    .val.cash { color: var(--green); }
+    .val.bank { color: var(--cyan); }
+    .val.job { color: var(--violet); }
+
+    .sep {
+      width: 1px; height: 24px;
+      background: rgba(255, 255, 255, 0.10);
+    }
+
+    .toasts {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 7px;
+    }
+
+    .toast {
+      padding: 9px 15px;
+      border-radius: 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--glass-primary);
+      border: 1px solid var(--border-primary);
+      backdrop-filter: blur(36px) saturate(180%);
+      -webkit-backdrop-filter: blur(36px) saturate(180%);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.50), var(--sheen);
+      animation: spatialToast 0.32s var(--spring);
+    }
+
+    .toast.ok {
+      border-color: rgba(48, 209, 88, 0.38);
+      color: #A7F3C0;
+    }
+
+    .toast.warn {
+      border-color: rgba(167, 139, 250, 0.42);
+      color: #DDD6FE;
+    }
+
+    @keyframes spatialToast {
+      from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @supports not (backdrop-filter: blur(1px)) {
+      .hud-pill, .toast { background: rgba(18, 20, 28, 0.88); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .toast { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hud-wrap">
+    <div class="hud-pill">
+      <div class="item">
+        <span class="lbl">Cash</span>
+        <span class="val cash" id="cash">$1,500</span>
+      </div>
+      <div class="sep"></div>
+      <div class="item">
+        <span class="lbl">Bank</span>
+        <span class="val bank" id="bank">$8,500</span>
+      </div>
+      <div class="sep"></div>
+      <div class="item">
+        <span class="lbl">Job</span>
+        <span class="val job" id="job">Unemployed</span>
+      </div>
+    </div>
+    <div class="toasts" id="toasts"></div>
+  </div>
+  <script>
+    const fmt = (n) => '$' + Number(n || 0).toLocaleString('en-US');
+    const cashEl = document.getElementById('cash');
+    const bankEl = document.getElementById('bank');
+    const jobEl = document.getElementById('job');
+    const toastsEl = document.getElementById('toasts');
+
+    function addToast(text, kind) {
+      const el = document.createElement('div');
+      el.className = 'toast ' + (kind || 'ok');
+      el.textContent = text;
+      toastsEl.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    window.addEventListener('message', (e) => {
+      const d = e.data || {};
+      if (d.type === 'hud:update') {
+        cashEl.textContent = fmt(d.cash);
+        bankEl.textContent = fmt(d.bank);
+        jobEl.textContent = d.job || 'Unemployed';
+      } else if (d.type === 'hud:toast') {
+        addToast(d.text, d.kind);
+      }
+    });
+
+    if (typeof GetParentResourceName === 'function') {
+      fetch(`https://${GetParentResourceName()}/hud:ready`, { method: 'POST', body: '{}' }).catch(() => {});
+    }
+  </script>
+</body>
+</html>

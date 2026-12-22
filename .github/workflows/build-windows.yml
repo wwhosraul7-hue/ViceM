@@ -13,6 +13,8 @@ on:
       - 'proto/**'
       - 'assets/**'
       - 'packaging/**'
+      - 'resources/**'
+      - 'admin-panel/**'
       - '.github/workflows/build-windows.yml'
 
 env:
@@ -200,6 +202,13 @@ jobs:
           set sv_masterUrl "https://vicem-masterlist.onrender.com/heartbeat"
           ensure chat
           ensure spawnmanager
+          # ViceM RP Starter Pack
+          ensure vicem-loading
+          ensure vicem-admin
+          ensure vicem-core
+          ensure vicem-garage
+          ensure vicem-jobs
+          ensure vicem-phone
           "@
           [IO.File]::WriteAllText("$dir/server/server.cfg", ($starterCfg -replace "`n", "`r`n"), (New-Object Text.UTF8Encoding $false))
 
@@ -208,6 +217,12 @@ jobs:
             if (Test-Path "server-data/resources/$res") {
               Copy-Item "server-data/resources/$res" "$dir/server/resources/$res" -Recurse
             }
+          }
+          if (Test-Path "resources") {
+            Copy-Item "resources/*" "$dir/server/resources/" -Recurse -Force
+          }
+          if (Test-Path "admin-panel") {
+            Copy-Item "admin-panel" "$dir/server/admin-panel" -Recurse -Force
           }
 
           # Client SHA-256 manifest required by launcher before Connect
@@ -299,9 +314,42 @@ jobs:
 
       - name: Package Linux server
         run: |
-          mkdir -p dist/vicem-server-linux-x64
+          mkdir -p dist/vicem-server-linux-x64/resources
           cp target/release/vimp-server dist/vicem-server-linux-x64/
           cp packaging/server.cfg.example LICENSE THIRD_PARTY.md dist/vicem-server-linux-x64/
+          while IFS= read -r res; do
+            res="$(echo "$res" | tr -d '\r' | xargs)"
+            [ -z "$res" ] && continue
+            case "$res" in \#*) continue ;; esac
+            if [ -d "server-data/resources/$res" ]; then
+              cp -a "server-data/resources/$res" "dist/vicem-server-linux-x64/resources/"
+            fi
+          done < packaging/server-resources.txt
+          if [ -d "resources" ]; then
+            cp -a resources/. dist/vicem-server-linux-x64/resources/
+          fi
+          if [ -d "admin-panel" ]; then
+            cp -a admin-panel dist/vicem-server-linux-x64/admin-panel
+          fi
+          cat > dist/vicem-server-linux-x64/server.cfg <<'EOF'
+          # ViceM starter server.cfg (Linux)
+          endpoint_add_udp "0.0.0.0:7788"
+          endpoint_add_tcp "0.0.0.0:7788"
+          set sv_hostname "ViceM Server"
+          set sv_maxclients 32
+          set sv_master 0
+          set sv_masterUrl "https://vicem-masterlist.onrender.com/heartbeat"
+          ensure chat
+          ensure spawnmanager
+          # ViceM RP Starter Pack
+          ensure vicem-loading
+          ensure vicem-admin
+          ensure vicem-core
+          ensure vicem-garage
+          ensure vicem-jobs
+          ensure vicem-phone
+          EOF
+          sed -i 's/^          //' dist/vicem-server-linux-x64/server.cfg
           tar -czf dist/ViceM-server-linux-x64.tar.gz -C dist vicem-server-linux-x64
 
       - uses: actions/upload-artifact@v4

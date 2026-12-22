@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ViceM — Loading</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-layer" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="vm-squircle" aria-label="ViceM Logo">
+          <svg viewBox="0 0 64 64" width="44" height="44" fill="none">
+            <defs>
+              <linearGradient id="vmSpatialGrad" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#64D8FF" stop-opacity="0.34" />
+                <stop offset="52%" stop-color="#3B82F6" stop-opacity="0.22" />
+                <stop offset="100%" stop-color="#A78BFA" stop-opacity="0.32" />
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="16" fill="url(#vmSpatialGrad)" />
+            <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
+            <path d="M13 20L22.5 44L32 20" stroke="#F5F5F7" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M32 44V20L41.5 34L51 20V44" stroke="#64D8FF" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="eyebrow">VICEM MULTIPLAYER</span>
+          <h1 id="serverName">ViceM Roleplay</h1>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <div class="pill status-pill">
+          <span class="dot"></span>
+          <span>Leonida · Vice City</span>
+        </div>
+        <button id="audioToggle" class="pill audio-btn" type="button" title="Toggle Ambient Synth">
+          <span id="audioIcon">♪</span>
+          <span id="audioLabel">Ambient Synth: Off</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="content-grid">
+      <article class="glass-card hero-card">
+        <div>
+          <div class="card-tag">WELCOME TO LEONIDA</div>
+          <h2>Next-Gen GTA VI Roleplay.<br/>Built for smooth FPS &amp; clean RP.</h2>
+          <p class="subtitle">
+            Explore Vice Beach, build your garage, run courier &amp; street racing contracts,
+            and stay connected through your in-game iOS-style RP phone.
+          </p>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-chip">
+            <span class="stat-label">ECONOMY</span>
+            <span class="stat-val">Cash &amp; Bank Sync</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-label">JOBS</span>
+            <span class="stat-val">Courier · Taxi · Race</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-label">VOICE</span>
+            <span class="stat-val">3D Proximity</span>
+          </div>
+        </div>
+      </article>
+
+      <div class="side-stack">
+        <article class="glass-card">
+          <div class="card-head">
+            <span class="card-tag">SERVER RULES</span>
+            <span class="card-badge">RP</span>
+          </div>
+          <ul class="rules-list">
+            <li><span>01</span>Stay in character and respect all players at all times.</li>
+            <li><span>02</span>No RDM, VDM, or exploiting — admins monitor logs live.</li>
+            <li><span>03</span>Use proximity voice or your RP phone for in-city comms.</li>
+            <li><span>04</span>Park vehicles cleanly at ViceM garages to keep FPS high.</li>
+          </ul>
+        </article>
+
+        <article class="glass-card">
+          <div class="card-head">
+            <span class="card-tag violet">KEYBINDS</span>
+            <span class="card-badge">CONTROLS</span>
+          </div>
+          <div class="keys-grid">
+            <div class="key-row"><kbd>M</kbd><span>Open RP Phone</span></div>
+            <div class="key-row"><kbd>E</kbd><span>Open Garage Menu</span></div>
+            <div class="key-row"><kbd>T</kbd><span>Chat &amp; Commands</span></div>
+            <div class="key-row"><kbd>N</kbd><span>Push-to-Talk Voice</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="glass-card progress-dock">
+      <div class="progress-meta">
+        <div>
+          <span class="stage-label" id="stageText">Streaming Vice City assets &amp; RP resources…</span>
+          <span class="tip-text" id="tipText">Tip: Type /savepos &lt;name&gt; as admin to map custom garages &amp; job markers.</span>
+        </div>
+        <span class="percent" id="percentText">68%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width: 68%;"></div>
+      </div>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

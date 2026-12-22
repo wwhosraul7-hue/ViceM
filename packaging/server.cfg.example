@@ -237,6 +237,14 @@ ensure pvp
 ensure admin
 #ensure hello
 
+# ViceM RP Starter Pack (bundled in resources/)
+ensure vicem-loading
+ensure vicem-admin
+ensure vicem-core
+ensure vicem-garage
+ensure vicem-jobs
+ensure vicem-phone
+
 # Convars for your own resources: set is server-only, setr is also sent to clients, sets is
 # also shown in the server list. Resources read them with GetConvar / GetConvarInt.
 #set my_setting "value"

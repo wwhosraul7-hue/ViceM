@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ViceM RP Phone</title>
+  <link rel="stylesheet" href="phone.css" />
+</head>
+<body>
+  <div class="stage" id="stage">
+    <div class="phone-frame">
+      <div class="phone-screen">
+        <div class="wallpaper"></div>
+
+        <!-- iOS Status Bar + Dynamic Island -->
+        <header class="status-bar">
+          <span class="time" id="clock">21:45</span>
+          <div class="dynamic-island">
+            <span class="di-dot"></span>
+            <span class="di-label">ViceM 5G</span>
+          </div>
+          <div class="status-icons">
+            <span>5G</span>
+            <span class="battery"><i></i></span>
+          </div>
+        </header>
+
+        <!-- Toast banner -->
+        <div class="phone-toast" id="phoneToast"></div>
+
+        <!-- HOME VIEW -->
+        <section class="view active" id="view-home">
+          <div class="hero-widget">
+            <div class="w-eyebrow">LEONIDA BANK · ID #<span id="homeId">1</span></div>
+            <div class="w-balance" id="homeBank">$8,500</div>
+            <div class="w-sub">
+              <span>Cash: <strong id="homeCash">$1,500</strong></span>
+              <span class="job-chip" id="homeJob">Vice Courier</span>
+            </div>
+          </div>
+
+          <div class="app-grid">
+            <button class="app-tile" data-app="bank">
+              <div class="app-icon ic-bank">$</div>
+              <span>Bank</span>
+            </button>
+            <button class="app-tile" data-app="messages">
+              <div class="app-icon ic-msg">💬</div>
+              <span>Messages</span>
+            </button>
+            <button class="app-tile" data-app="gps">
+              <div class="app-icon ic-gps">◎</div>
+              <span>GPS</span>
+            </button>
+            <button class="app-tile" data-app="news">
+              <div class="app-icon ic-news">★</div>
+              <span>News</span>
+            </button>
+          </div>
+
+          <div class="news-preview">
+            <div class="np-head">CITY FEED</div>
+            <p id="homeNewsSnippet">Welcome to ViceM Roleplay! Visit Vice Beach Garage (E) or start a job with /job courier.</p>
+          </div>
+        </section>
+
+        <!-- BANK APP -->
+        <section class="view" id="view-bank">
+          <div class="app-head">
+            <button class="back-btn" data-app="home">‹ Home</button>
+            <h2>Leonida Bank</h2>
+          </div>
+          <div class="bank-card">
+            <div class="bc-top"><span>VICEM PLATINUM</span><span>DEBIT</span></div>
+            <div class="bc-bal" id="bankBal">$8,500</div>
+            <div class="bc-foot"><span id="bankOwner">Raul</span><span>Cash: <strong id="bankCash">$1,500</strong></span></div>
+          </div>
+          <form class="form-card" id="transferForm">
+            <label>Quick Transfer</label>
+            <input type="number" id="txTarget" placeholder="Recipient Player ID (e.g. 2)" min="1" required />
+            <input type="number" id="txAmount" placeholder="Amount ($)" min="1" required />
+            <button class="cta-btn" type="submit">Send Wire Transfer</button>
+          </form>
+        </section>
+
+        <!-- MESSAGES APP -->
+        <section class="view" id="view-messages">
+          <div class="app-head">
+            <button class="back-btn" data-app="home">‹ Home</button>
+            <h2>Messages</h2>
+          </div>
+          <div class="msg-list" id="msgList"></div>
+          <form class="msg-compose" id="msgForm">
+            <input type="number" id="msgTarget" placeholder="ID" min="1" required style="width:62px;" />
+            <input type="text" id="msgText" placeholder="iMessage to player…" required />
+            <button type="submit">↑</button>
+          </form>
+        </section>
+
+        <!-- GPS APP -->
+        <section class="view" id="view-gps">
+          <div class="app-head">
+            <button class="back-btn" data-app="home">‹ Home</button>
+            <h2>ViceM GPS</h2>
+          </div>
+          <div class="gps-list" id="gpsList"></div>
+        </section>
+
+        <!-- NEWS APP -->
+        <section class="view" id="view-news">
+          <div class="app-head">
+            <button class="back-btn" data-app="home">‹ Home</button>
+            <h2>City News</h2>
+          </div>
+          <div class="news-list" id="newsList"></div>
+        </section>
+
+        <!-- Bottom Dock / Home Indicator -->
+        <footer class="dock-bar">
+          <button class="dock-btn" data-app="home" title="Home">⌂</button>
+          <button class="dock-btn" data-app="bank" title="Bank">$</button>
+          <button class="dock-btn" data-app="messages" title="Messages">💬</button>
+          <button class="dock-btn" data-app="gps" title="GPS">◎</button>
+        </footer>
+        <div class="home-indicator" id="closePhone" title="Close Phone (M / ESC)"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="phone.js"></script>
+</body>
+</html>
