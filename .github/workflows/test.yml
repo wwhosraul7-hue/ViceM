@@ -1,0 +1,360 @@
+# The tests of a pull request: the crates that build on Linux, the client's report of the game's files (plain C++),
+# and the launcher's own tests on Windows (how it finds each game layer: larp, VODKA, VIctory...).
+# It publishes nothing and reads no secret. A release still runs every test itself (release.yml).
+# It also runs on a push to develop: only those runs save the caches (Rust's built dependencies, the ViceHook SDK),
+# because a pull request can read the caches of its base branch but not those of another pull request. A pull request
+# only reads them, so dozens of pull requests do not push each other's caches out of the repository's 10 GB.
+name: Tests
+
+on:
+  pull_request:
+    branches: [develop, main]
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+  push:
+    branches: [develop]
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: proto, server, bot (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      # Falls back to the newest cache of this job when Cargo.lock changed (every version bump changes it).
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: tests-linux
+          save-if: ${{ github.event_name == 'push' }}
+
+      # The server's tests read the example server in server-data/ (the submodule above).
+      - name: cargo test
+        run: cargo test --release --locked -p vimp-proto -p vimp-server -p vimp-bot
+
+      # docs/SYNC-STATUS.md is vimp.app/status: a row it cannot read stops the deploy of the whole site.
+      - name: The sync status list reads
+        run: python3 tools/sync_tag.py --check
+
+      - name: LuaLS SDK metadata and side-specific checks
+        run: |
+          python3 tools/gen_luals_sdk.py --check
+          version=3.19.2
+          file="lua-language-server-${version}-linux-x64.tar.gz"
+          release_url="https://github.com/LuaLS/lua-language-server/releases/download/${version}/${file}"
+          curl --fail --silent --show-error --location --retry 3 "$release_url" -o "$RUNNER_TEMP/$file"
+          printf '%s  %s\n' '93ad326b10f6c00911dd8c450fa098332dbd8f9f45d1052f5636a2d54479b947' "$RUNNER_TEMP/$file" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/luals"
+          tar -xzf "$RUNNER_TEMP/$file" -C "$RUNNER_TEMP/luals"
+          python3 tools/test_luals_sdk.py --lua-language-server "$RUNNER_TEMP/luals/bin/lua-language-server"
+
+      - name: Status coverage tooling (offline)
+        run: |
+          python3 -m unittest discover -s tools/status-suite -v
+          python3 tools/status-suite/coverage_runner.py --matrix tools/status-suite/status-matrix.json validate
+          python3 tools/status-suite/build_matrix.py --inventory tools/status-suite/status-inventory.json --checks tools/status-suite/observer-criteria.json > "$RUNNER_TEMP/status-matrix.json"
+          cmp tools/status-suite/status-matrix.json "$RUNNER_TEMP/status-matrix.json"
+
+      - name: Standalone status suite (private loopback)
+        run: |
+          cargo build --release --locked -p vimp-server -p vimp-bot
+          python3 testdata/status-suite/tests/synctest_loopback.py target/release/vimp-server target/release/vimp-bot
+          python3 testdata/status-suite/tests/synctest_world_loopback.py target/release/vimp-server target/release/vimp-bot
+
+      # The release's Linux server archive (tools/package-server.sh), packed and started for a few seconds with its own
+      # start.sh and server.cfg. The C# host is a stand-in here: the release builds the real one.
+      - name: The Linux server archive starts
+        run: |
+          cargo build --release --locked -p vimp-server
+          mkdir -p "$RUNNER_TEMP/cs" && touch "$RUNNER_TEMP/cs/CitizenFX.Core.Server.dll"
+          bash tools/package-server.sh 0.0.0-test x64 target/release/vimp-server "$RUNNER_TEMP/cs" "$RUNNER_TEMP/dist"
+          tar xzf "$RUNNER_TEMP/dist/VI-MP-server-v0.0.0-test-linux-x64.tar.gz" -C "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/VI-MP-server-v0.0.0-test-linux-x64"
+          timeout 8 ./start.sh < /dev/null > out.txt 2>&1 || true
+          cat out.txt
+          grep -q 'VI:MP server' out.txt && grep -q 'started admin' out.txt
+
+      # client/integrity.h is plain C++ above its Windows part: where each layer's files are placed in the report.
+      - name: The client's report of the game's files
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -o "$RUNNER_TEMP/integrity_test" client/integrity_test.cpp
+          "$RUNNER_TEMP/integrity_test"
+
+      - name: Server endpoint formatting (offline)
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -o "$RUNNER_TEMP/server_endpoint_test" client/server_endpoint_test.cpp
+          "$RUNNER_TEMP/server_endpoint_test"
+
+      - name: NUI resizing (offline)
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -o "$RUNNER_TEMP/nui_surface_generation_test" client/nui_surface_generation_test.cpp
+          "$RUNNER_TEMP/nui_surface_generation_test"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: NUI callback bridge (offline)
+        run: node --test tools/test-nui-callbacks.mjs
+
+      - name: Local NUI preview (offline)
+        run: |
+          python3 -B -m unittest discover -s tools/nui-preview -v
+          node --test tools/nui-preview/bridge.test.cjs
+
+      - name: Confirmed scenario selection (offline)
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -o "$RUNNER_TEMP/activity_choice_test" client/activity_choice_test.cpp
+          "$RUNNER_TEMP/activity_choice_test"
+          g++ -std=c++17 -Wall -Wextra -Werror -o "$RUNNER_TEMP/handheld_test" client/handheld_test.cpp
+          "$RUNNER_TEMP/handheld_test"
+
+      - name: Resource vehicle request lifecycle (offline)
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -o "$RUNNER_TEMP/scriptvehiclejobs_test" client/scriptvehiclejobs_test.cpp
+          "$RUNNER_TEMP/scriptvehiclejobs_test"
+
+      - name: Authored map validation and offline preview
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -o "$RUNNER_TEMP/mapper_test" client/mapper_test.cpp
+          "$RUNNER_TEMP/mapper_test"
+          g++ -std=c++17 -Wall -Wextra -Werror -o "$RUNNER_TEMP/map_preview" tools/map_preview.cpp
+          python3 tools/test_map_preview.py "$RUNNER_TEMP/map_preview"
+
+      - name: The player's reliable first pose and lane timing
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -o "$RUNNER_TEMP/player_baseline_test" client/player_baseline_test.cpp
+          "$RUNNER_TEMP/player_baseline_test"
+
+      # client/sessionseal.h is plain C++: the session key that keeps the file key off the wire (proto/src/session.rs).
+      - name: The client's session key
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -o "$RUNNER_TEMP/sessionseal_test" client/sessionseal_test.cpp
+          "$RUNNER_TEMP/sessionseal_test"
+
+  # The release also builds the server for arm64 (release.yml, linux-server): built and tested here too, so a change
+  # that only breaks there (x86-only code, as GLM's SSE2 was in 0.3.5-beta.1) shows up before a release.
+  linux-arm64:
+    name: server (Linux arm64)
+    runs-on: ubuntu-22.04-arm
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Rust toolchain
+        run: |
+          if ! command -v rustup > /dev/null; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+            export PATH="$HOME/.cargo/bin:$PATH"
+          fi
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      # Falls back to the newest cache of this job when Cargo.lock changed (every version bump changes it).
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: tests-linux-arm64
+          save-if: ${{ github.event_name == 'push' }}
+
+      - name: cargo test
+        run: cargo test --release --locked -p vimp-proto -p vimp-server
+
+  launcher:
+    name: launcher (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      # Falls back to the newest cache of this job when Cargo.lock changed (every version bump changes it).
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: tests-windows
+          save-if: ${{ github.event_name == 'push' }}
+
+      - name: ViceHook patch reuse (offline)
+        run: ./tools/test-vicehook-patches.ps1
+
+      - name: cargo test
+        run: cargo test --release --locked -p vimp -p vimp-proto
+
+      - name: Game view and WebRTC browser tests
+        run: node --test cli/tests/game_view.mjs cli/tests/game_view_rtc.mjs
+
+  player-client:
+    name: player sync client (Windows, no game)
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      VICEHOOK_REPO: https://github.com/ACDevkit/vicehook
+      VICEHOOK_COMMIT: ca2620d665cec897908921f0de695bd77e7951a2
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check for native client and script runtime changes
+        id: scope
+        run: |
+          $paths = @(
+            'client/', 'proto/', 'dotnet/', 'third_party/cfxlua/', 'third_party/vicehook-patches/',
+            'server/src/script.rs', 'server/src/prelude.lua', 'server/src/prelude_compat.lua',
+            'server/src/prelude_runtimes.lua', 'server/src/js_api.js', 'server/src/js_host.js',
+            'tools/fetch-opus.ps1', 'tools/fetch-v8.ps1', '.github/workflows/test.yml', '.github/workflows/release.yml'
+          )
+          $event = Get-Content $env:GITHUB_EVENT_PATH -Raw | ConvertFrom-Json
+          $base = if ($env:GITHUB_EVENT_NAME -eq 'pull_request') { $event.pull_request.base.sha } else { $event.before }
+          if (-not $base) { throw 'Cannot determine the comparison base' }
+          $changed = 'true'
+          if ($base -notmatch '^0+$') {
+            git cat-file -e "$base^{commit}" 2>$null
+            if ($LASTEXITCODE -eq 0) {
+              $files = @(git diff --name-only $base HEAD -- @paths)
+              if ($LASTEXITCODE) { throw 'Cannot compare the changes to their base' }
+              $changed = if ($files.Count) { 'true' } else { 'false' }
+            } else {
+              Write-Host 'Comparison base is unavailable; building the client and script runtimes'
+            }
+          }
+          "changed=$changed" >> $env:GITHUB_OUTPUT
+
+      - name: Fetch libopus
+        if: steps.scope.outputs.changed == 'true'
+        run: ./tools/fetch-opus.ps1
+
+      # The built SDK is the same until the pinned commit or a patch changes: what the client needs from it (sdk/inc
+      # and build/Release) is kept in the cache, saved by the runs on develop.
+      - name: Restore the ViceHook SDK
+        id: vicehook-cache
+        if: steps.scope.outputs.changed == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ runner.temp }}/vicehook/sdk
+            ${{ runner.temp }}/vicehook/build/Release
+            ${{ runner.temp }}/vicehook/build/_deps/minhook-src/include
+          key: vicehook-tests-${{ env.VICEHOOK_COMMIT }}-${{ hashFiles('third_party/vicehook-patches/*.patch') }}
+
+      # Match the release build, so the optional scripting runtimes cannot break a release unnoticed.
+      - name: Set up the .NET SDK
+        if: steps.scope.outputs.changed == 'true'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Fetch V8
+        if: steps.scope.outputs.changed == 'true'
+        run: ./tools/fetch-v8.ps1
+
+      - name: Build the server C# host
+        if: steps.scope.outputs.changed == 'true'
+        run: |
+          dotnet build dotnet/CitizenFX.Core.Server -c Release -nologo -v q -o build/server-cs
+          if ($LASTEXITCODE) { throw 'The server C# host build failed' }
+          if (-not (Test-Path build/server-cs/CitizenFX.Core.Server.dll -PathType Leaf)) {
+            throw 'The server C# host was not built'
+          }
+
+      - name: Build the pinned ViceHook SDK
+        if: steps.scope.outputs.changed == 'true'
+        run: |
+          $vh = Join-Path $env:RUNNER_TEMP 'vicehook'
+          "VICEHOOK_DIR=$vh" >> $env:GITHUB_ENV
+          if ('${{ steps.vicehook-cache.outputs.cache-hit }}' -eq 'true') {
+            Write-Host 'ViceHook SDK restored from the cache'
+            exit 0
+          }
+          git -c init.defaultBranch=main init -q $vh
+          git -C $vh config core.autocrlf false
+          git -C $vh fetch -q --depth 1 $env:VICEHOOK_REPO $env:VICEHOOK_COMMIT
+          if ($LASTEXITCODE) { throw 'ViceHook fetch failed' }
+          git -C $vh checkout -q FETCH_HEAD
+          if ($LASTEXITCODE) { throw 'ViceHook checkout failed' }
+          Get-ChildItem third_party/vicehook-patches/*.patch | Sort-Object Name | ForEach-Object {
+            git -C $vh apply --whitespace=nowarn $_.FullName
+            if ($LASTEXITCODE) { throw "ViceHook patch $($_.Name) failed" }
+          }
+          cmake -S $vh -B "$vh/build" -A x64
+          if ($LASTEXITCODE) { throw 'ViceHook configure failed' }
+          cmake --build "$vh/build" --config Release --parallel --target ViceHook overlaytest
+          if ($LASTEXITCODE) { throw 'ViceHook build failed' }
+
+      - name: Save the ViceHook SDK
+        if: steps.scope.outputs.changed == 'true' && github.event_name == 'push' && steps.vicehook-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ${{ runner.temp }}/vicehook/sdk
+            ${{ runner.temp }}/vicehook/build/Release
+            ${{ runner.temp }}/vicehook/build/_deps/minhook-src/include
+          key: ${{ steps.vicehook-cache.outputs.cache-primary-key }}
+
+      - name: Compile the client with JavaScript and C# and run portable sync tests
+        if: steps.scope.outputs.changed == 'true'
+        env:
+          CL: /MP
+        run: |
+          cmake -S client -B build/client -A x64 "-DVICEHOOK_DIR=$env:VICEHOOK_DIR" -DVIMP_JS=ON -DVIMP_CSHARP=ON
+          if ($LASTEXITCODE) { throw 'VI:MP client configure failed' }
+          $tests = @('aim_test', 'burst_test', 'combat_test', 'crashlog_test', 'deformation_test', 'freeroam_handoff_test', 'handheld_runtime_off_test', 'handheld_runtime_on_test', 'interp_test', 'jitter_test', 'localplate_test', 'map_catalog_test', 'mapper_test', 'nui_profile_test', 'nui_surface_generation_test', 'platesync_test', 'profiler_test', 'scriptpeds_test', 'syscursor_test', 'voice_local_test')
+          # Both targets build the same C# client project after linking; keep those builds separate.
+          cmake --build build/client --config Release --parallel --target vimp
+          if ($LASTEXITCODE) { throw 'VI:MP build failed' }
+          cmake --build build/client --config Release --parallel --target scripts_test map_preview @tests
+          if ($LASTEXITCODE) { throw 'VI:MP tests build failed' }
+          # The client's C# assembly is built by vimp's CMake post-build step, as in release.yml.
+          if (-not (Test-Path build/client/Release/cs/CitizenFX.Core.Client.dll -PathType Leaf)) {
+            throw 'The client C# API was not built'
+          }
+          if (-not (Test-Path build/client/Release/v8/v8.dll -PathType Leaf)) {
+            throw 'The V8 runtime was not staged'
+          }
+          foreach ($test in $tests) {
+            & "build/client/Release/${test}.exe"
+            if ($LASTEXITCODE) { throw "$test failed" }
+          }
+          python tools/test_map_preview.py "build/client/Release/map_preview.exe"
+          if ($LASTEXITCODE) { throw 'Authored map preview test failed' }
+          & "build/client/Release/scripts_test.exe" --language-test
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "build/client/Release/scripts_test.exe" --session-test
+          if ($LASTEXITCODE) { throw "Client session API test failed" }
+          & "build/client/Release/scripts_test.exe" --voice-api-test
+          if ($LASTEXITCODE) { throw "Client voice API test failed" }
+          & "build/client/Release/scripts_test.exe" --plate-test
+          if ($LASTEXITCODE) { throw "Vehicle plate API test failed" }
+          & "build/client/Release/scripts_test.exe" --ped-test
+          if ($LASTEXITCODE) { throw "Client ped API test failed" }
+          & "build/client/Release/scripts_test.exe" --blip-name-test
+          if ($LASTEXITCODE) { throw "Client blip name API test failed" }
+          & "build/client/Release/scripts_test.exe" --network-test
+          if ($LASTEXITCODE) { throw "Client network API test failed" }
+          & "build/client/Release/scripts_test.exe" --vehicle-jobs-test
+          if ($LASTEXITCODE) { throw "Client vehicle job lifecycle test failed" }
+
+      - name: Test bounded NUI device-loss diagnostics (no game)
+        if: steps.scope.outputs.changed == 'true'
+        run: |
+          cmake --build build/client --config Release --parallel --target nui_device_diag_test
+          if ($LASTEXITCODE) { throw 'NUI device-loss diagnostic build failed' }
+          & "build/client/Release/nui_device_diag_test.exe"
+          if ($LASTEXITCODE) { throw 'NUI device-loss diagnostics failed' }

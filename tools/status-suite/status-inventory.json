@@ -1,0 +1,1335 @@
+{
+  "source": {
+    "url": "https://vimp.app/status",
+    "revision": "59db5663a3ef604619e60817400d1f6d786ca6c6",
+    "path": "docs/SYNC-STATUS.md",
+    "source_url": "https://github.com/VI-MP/VI-MP/blob/59db5663a3ef604619e60817400d1f6d786ca6c6/docs/SYNC-STATUS.md"
+  },
+  "published_summary": {
+    "total": 162,
+    "area_count": 14,
+    "by_area": {
+      "On foot": 17,
+      "Look, gear and small actions": 14,
+      "Weapons and combat": 19,
+      "Getting in and driving": 14,
+      "Vehicle state and damage": 18,
+      "Kinds of vehicle": 8,
+      "Collisions between what two games control": 8,
+      "People made by a player's game (NPCs)": 15,
+      "Traffic": 7,
+      "The world": 13,
+      "Wanted level and police": 4,
+      "Players together": 7,
+      "Death, respawn, joining and leaving": 8,
+      "Network conditions (everything above, under them)": 10
+    },
+    "by_status": {
+      "done": 50,
+      "partial": 38,
+      "missing": 21,
+      "untested": 43,
+      "off": 10
+    },
+    "pct": 66.04938271604938,
+    "pct_default": 61.41975308641975
+  },
+  "cases": [
+    {
+      "id": "F1",
+      "area": "On foot",
+      "title": "Standing still, turning on the spot",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "F2",
+      "area": "On foot",
+      "title": "Walking, jogging, running, sprinting and the changes between them",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "F3",
+      "area": "On foot",
+      "title": "Sudden stops, 180° turns, strafing",
+      "published_status": "done",
+      "published_pct": 95,
+      "notes": "The copy stops within about 5 cm of its player and turns without snapping"
+    },
+    {
+      "id": "F4",
+      "area": "On foot",
+      "title": "Stairs, slopes, rough ground",
+      "published_status": "partial",
+      "published_pct": 50,
+      "notes": "The height is taken as it arrives"
+    },
+    {
+      "id": "F5",
+      "area": "On foot",
+      "title": "Crouching, stealth",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": "Seen in the game. Since 0.3.5-beta.6 a truck's cab or a punch no longer leaves the copy crouched, and running crouched stays crouched (#252, #263)"
+    },
+    {
+      "id": "F6",
+      "area": "On foot",
+      "title": "Lying down, crawling (if the game has it)",
+      "published_status": "missing",
+      "published_pct": 0,
+      "notes": ""
+    },
+    {
+      "id": "F7",
+      "area": "On foot",
+      "title": "Jumping (standing, running)",
+      "published_status": "partial",
+      "published_pct": 80,
+      "notes": "A running jump is right; a standing jump is now aimed at the spot its player took off from (it moved 1.6-3 m forward), not yet checked in the game"
+    },
+    {
+      "id": "F8",
+      "area": "On foot",
+      "title": "Vaulting a fence, climbing a wall, a ladder",
+      "published_status": "done",
+      "published_pct": 80,
+      "notes": "Walls and fences seen in the game; ladders not yet checked"
+    },
+    {
+      "id": "F9",
+      "area": "On foot",
+      "title": "Falling, landing, rolling",
+      "published_status": "untested",
+      "published_pct": 65,
+      "notes": "The copy falls on its own with its player's speed and lands with the game's animation; when it has to be put back at its pose (falling 3 m off, landing 1.5 m off) it is drawn in its new pose in the same frame (#317)"
+    },
+    {
+      "id": "F10",
+      "area": "On foot",
+      "title": "Ragdoll (run over, explosion, tripping)",
+      "published_status": "partial",
+      "published_pct": 70,
+      "notes": "The copy falls and gets up with its player; only short ragdolls checked. It now goes down where its player does and is thrown with its player's speed (#318), not yet checked in the game"
+    },
+    {
+      "id": "F11",
+      "area": "On foot",
+      "title": "Swimming, diving, under water",
+      "published_status": "untested",
+      "published_pct": 75,
+      "notes": "The copy dives to its player's depth and floats back up"
+    },
+    {
+      "id": "F12",
+      "area": "On foot",
+      "title": "Free fall, parachute",
+      "published_status": "untested",
+      "published_pct": 85,
+      "notes": "Free fall and the open chute on the copy"
+    },
+    {
+      "id": "F13",
+      "area": "On foot",
+      "title": "Taking cover, moving in cover, blind fire",
+      "published_status": "untested",
+      "published_pct": 50,
+      "notes": "The copy takes cover where its player did and fires from it"
+    },
+    {
+      "id": "F14",
+      "area": "On foot",
+      "title": "Walking hurt (low health)",
+      "published_status": "partial",
+      "published_pct": 60,
+      "notes": "The copy limps under 30 % health"
+    },
+    {
+      "id": "F15",
+      "area": "On foot",
+      "title": "Teleports (scripts, respawn, `/tp`)",
+      "published_status": "untested",
+      "published_pct": 85,
+      "notes": "The copy is placed there without drawing the way, with its AI and animation brought up to date in the same frame (`FORCE_PED_AI_AND_ANIMATION_UPDATE`, #315)"
+    },
+    {
+      "id": "F16",
+      "area": "On foot",
+      "title": "Going in and out of an interior",
+      "published_status": "missing",
+      "published_pct": 0,
+      "notes": ""
+    },
+    {
+      "id": "F17",
+      "area": "On foot",
+      "title": "Walking on something that moves (a train roof, a boat deck, a pickup's bed)",
+      "published_status": "missing",
+      "published_pct": 0,
+      "notes": ""
+    },
+    {
+      "id": "L1",
+      "area": "Look, gear and small actions",
+      "title": "Model (character, an NPC model set by a script)",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "L2",
+      "area": "Look, gear and small actions",
+      "title": "Clothes, changing clothes",
+      "published_status": "done",
+      "published_pct": 90,
+      "notes": "A resource's outfit pieces reach every player, in their own styles (#240)"
+    },
+    {
+      "id": "L3",
+      "area": "Look, gear and small actions",
+      "title": "Hats, glasses, masks, props in the hand, hair",
+      "published_status": "partial",
+      "published_pct": 40,
+      "notes": "Hats and glasses travel with the outfit; props in the hand do not"
+    },
+    {
+      "id": "L4",
+      "area": "Look, gear and small actions",
+      "title": "Tattoos, hair colour, face, body shape",
+      "published_status": "partial",
+      "published_pct": 20,
+      "notes": "Body shape and height through a resource, on any ped (`SetPedBodyShape`, #299), not yet checked in the game; tattoos, hair colour and face are not shared"
+    },
+    {
+      "id": "L5",
+      "area": "Look, gear and small actions",
+      "title": "Weapon in the hand, switching weapons",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": "A new weapon is sent once it has lasted 200 ms, so a passenger's game flipping it every frame is not seen"
+    },
+    {
+      "id": "L6",
+      "area": "Look, gear and small actions",
+      "title": "Weapons carried on the body",
+      "published_status": "untested",
+      "published_pct": 90,
+      "notes": ""
+    },
+    {
+      "id": "L7",
+      "area": "Look, gear and small actions",
+      "title": "Flashlight on, fishing rod, binoculars",
+      "published_status": "untested",
+      "published_pct": 90,
+      "notes": ""
+    },
+    {
+      "id": "L8",
+      "area": "Look, gear and small actions",
+      "title": "Pointing",
+      "published_status": "untested",
+      "published_pct": 90,
+      "notes": ""
+    },
+    {
+      "id": "L9",
+      "area": "Look, gear and small actions",
+      "title": "Emotes and scenarios (sitting on a bench, leaning, smoking)",
+      "published_status": "partial",
+      "published_pct": 60,
+      "notes": "Scenarios started by a resource are seen; those the game offers now go with their type (#326), not yet checked in the game"
+    },
+    {
+      "id": "L10",
+      "area": "Look, gear and small actions",
+      "title": "Phone in the hand, calls, camera",
+      "published_status": "missing",
+      "published_pct": 0,
+      "notes": ""
+    },
+    {
+      "id": "L11",
+      "area": "Look, gear and small actions",
+      "title": "Talking on voice chat",
+      "published_status": "untested",
+      "published_pct": 80,
+      "notes": "Voice works; the copy of a player who talks gets the game's talking face (`moodtalking`)"
+    },
+    {
+      "id": "L12",
+      "area": "Look, gear and small actions",
+      "title": "Head and eyes looking at a point",
+      "published_status": "done",
+      "published_pct": 90,
+      "notes": "The copy's head follows its player's camera"
+    },
+    {
+      "id": "L13",
+      "area": "Look, gear and small actions",
+      "title": "Carrying a body or a person",
+      "published_status": "untested",
+      "published_pct": 90,
+      "notes": ""
+    },
+    {
+      "id": "L14",
+      "area": "Look, gear and small actions",
+      "title": "Wet, dirty or bloody clothes",
+      "published_status": "partial",
+      "published_pct": 50,
+      "notes": "Wet and bloody clothes reach the copy, not yet checked in the game; dirt does not"
+    },
+    {
+      "id": "C1",
+      "area": "Weapons and combat",
+      "title": "Aiming (weapon up, where to)",
+      "published_status": "done",
+      "published_pct": 80,
+      "notes": "Sent 10 times a second (`vimp_aim_hz`, 5 before #320) and drawn 80 ms ahead along the sweep; a fast sweep is no longer seen in 200 ms steps, not yet checked in the game"
+    },
+    {
+      "id": "C2",
+      "area": "Weapons and combat",
+      "title": "Firing (every shot)",
+      "published_status": "done",
+      "published_pct": 90,
+      "notes": "A standing copy fires its own weapon (firing animation and muzzle flash), and its ammo no longer runs out in a long fight (#324); not yet checked in the game"
+    },
+    {
+      "id": "C3",
+      "area": "Weapons and combat",
+      "title": "Automatic fire",
+      "published_status": "partial",
+      "published_pct": 60,
+      "notes": "A SHOOT goes out at most 8 times a second and now says how many shots it stands for; the copy fires the rest as bullets from its muzzle, at its player's rate, each where its player aims at that moment (#321). Not yet checked in the game"
+    },
+    {
+      "id": "C4",
+      "area": "Weapons and combat",
+      "title": "A shot hits a player",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "C5",
+      "area": "Weapons and combat",
+      "title": "Hit reactions (flinch, stagger, fall)",
+      "published_status": "untested",
+      "published_pct": 75,
+      "notes": "The copy flinches and steps back from the hit"
+    },
+    {
+      "id": "C6",
+      "area": "Weapons and combat",
+      "title": "Headshots, death",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "C7",
+      "area": "Weapons and combat",
+      "title": "Melee: punch, kick, knife, takedown",
+      "published_status": "partial",
+      "published_pct": 45,
+      "notes": "The phases travel, and now each move the player starts (the game's melee action hash); the copy is told to play the same move, which in a 17-12 test took with 2 of 14 moves. Not yet checked between two players"
+    },
+    {
+      "id": "C8",
+      "area": "Weapons and combat",
+      "title": "Reloading",
+      "published_status": "untested",
+      "published_pct": 90,
+      "notes": "The copy reloads after the last shots it is shown firing, and a standing copy's aim orders wait while it reloads (#322), and its clip is emptied first so the game has a reload to play (#323); the log says whether it reloaded"
+    },
+    {
+      "id": "C9",
+      "area": "Weapons and combat",
+      "title": "Throwing a grenade, molotov or sticky bomb",
+      "published_status": "partial",
+      "published_pct": 30,
+      "notes": "The explosion is seen; the thrown object now flies on its curve and rests where it lands, not yet checked in the game; the copy does not play the throw"
+    },
+    {
+      "id": "C10",
+      "area": "Weapons and combat",
+      "title": "Rockets, RPGs, missiles",
+      "published_status": "partial",
+      "published_pct": 30,
+      "notes": "As C9: the rocket flies from where it was fired, not yet checked in the game"
+    },
+    {
+      "id": "C11",
+      "area": "Weapons and combat",
+      "title": "Drive-by (shooting from a car)",
+      "published_status": "done",
+      "published_pct": 90,
+      "notes": "The copy leans out armed; its shots leave its muzzle"
+    },
+    {
+      "id": "C12",
+      "area": "Weapons and combat",
+      "title": "Shooting a vehicle (tyres, windows, engine, tank)",
+      "published_status": "partial",
+      "published_pct": 30,
+      "notes": "Only what the owner sees"
+    },
+    {
+      "id": "C13",
+      "area": "Weapons and combat",
+      "title": "Shooting or hitting a shared NPC",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "C14",
+      "area": "Weapons and combat",
+      "title": "Running a player over",
+      "published_status": "untested",
+      "published_pct": 70,
+      "notes": "Damage works; the car is now drawn in the present"
+    },
+    {
+      "id": "C15",
+      "area": "Weapons and combat",
+      "title": "Weapons dropped and picked up",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "C16",
+      "area": "Weapons and combat",
+      "title": "Body armour, broken armour",
+      "published_status": "untested",
+      "published_pct": 70,
+      "notes": "Armour takes another player's hits before health; a broken vest is not shown"
+    },
+    {
+      "id": "C17",
+      "area": "Weapons and combat",
+      "title": "Tasers, weapons that knock down",
+      "published_status": "missing",
+      "published_pct": 0,
+      "notes": ""
+    },
+    {
+      "id": "C18",
+      "area": "Weapons and combat",
+      "title": "Friendly fire, passive mode, teams",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "C19",
+      "area": "Weapons and combat",
+      "title": "Bullet impacts on the world (marks, glass)",
+      "published_status": "partial",
+      "published_pct": 60,
+      "notes": "The copy's harmless bullet makes them"
+    },
+    {
+      "id": "V1",
+      "area": "Getting in and driving",
+      "title": "Walking to a car and getting in (driver, passenger)",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "V2",
+      "area": "Getting in and driving",
+      "title": "Two players race for the same seat",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": "The server ignores a claim on a seat someone else holds (#244)"
+    },
+    {
+      "id": "V3",
+      "area": "Getting in and driving",
+      "title": "Pulling a driver out (jacking)",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": "Since 0.3.5-beta.7 the owner can get back into a jacked car once the thief gets out (#274)"
+    },
+    {
+      "id": "V4",
+      "area": "Getting in and driving",
+      "title": "Getting out, jumping out of a moving car",
+      "published_status": "partial",
+      "published_pct": 70,
+      "notes": "Getting out works. A copy whose car still goes faster than 4 m/s jumps out (#316), not yet checked in the game"
+    },
+    {
+      "id": "V5",
+      "area": "Getting in and driving",
+      "title": "Driving: straights, bends, drifts, handbrake, burnouts",
+      "published_status": "untested",
+      "published_pct": 80,
+      "notes": "The car is drawn in the present, predicted along its bend, with corrections eased in. Since 0.3.5-beta.7 the copy also gets its driver's steering, throttle, brake and handbrake, so its front wheels turn as theirs (#270)"
+    },
+    {
+      "id": "V6",
+      "area": "Getting in and driving",
+      "title": "Passing another player fast",
+      "published_status": "untested",
+      "published_pct": 75,
+      "notes": "Simulated: from 3.5 m behind to 0.04 m at 120 ms of lag"
+    },
+    {
+      "id": "V7",
+      "area": "Getting in and driving",
+      "title": "Passengers in a player's car",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "V8",
+      "area": "Getting in and driving",
+      "title": "A passenger leaning out and shooting",
+      "published_status": "done",
+      "published_pct": 85,
+      "notes": ""
+    },
+    {
+      "id": "V9",
+      "area": "Getting in and driving",
+      "title": "The driver gets out and the car rolls on",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "V10",
+      "area": "Getting in and driving",
+      "title": "A car left parked",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "V11",
+      "area": "Getting in and driving",
+      "title": "The owner leaves the server while driving",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "V12",
+      "area": "Getting in and driving",
+      "title": "Two players in a car, the driver with lag",
+      "published_status": "partial",
+      "published_pct": 50,
+      "notes": "To be checked"
+    },
+    {
+      "id": "V13",
+      "area": "Getting in and driving",
+      "title": "Towing, hooking and unhooking a trailer",
+      "published_status": "missing",
+      "published_pct": 0,
+      "notes": ""
+    },
+    {
+      "id": "V14",
+      "area": "Getting in and driving",
+      "title": "Pushing a stopped car by hand or with another car",
+      "published_status": "missing",
+      "published_pct": 0,
+      "notes": ""
+    },
+    {
+      "id": "D1",
+      "area": "Vehicle state and damage",
+      "title": "Model, paint, parts, liveries",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "D2",
+      "area": "Vehicle state and damage",
+      "title": "Doors, hood and trunk open or shut",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "D3",
+      "area": "Vehicle state and damage",
+      "title": "Doors locked and unlocked",
+      "published_status": "untested",
+      "published_pct": 75,
+      "notes": ""
+    },
+    {
+      "id": "D4",
+      "area": "Vehicle state and damage",
+      "title": "Headlights, high beams",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "D5",
+      "area": "Vehicle state and damage",
+      "title": "Indicators, hazard lights",
+      "published_status": "untested",
+      "published_pct": 75,
+      "notes": "The copy lights the right side since 0.3.5-beta.3"
+    },
+    {
+      "id": "D6",
+      "area": "Vehicle state and damage",
+      "title": "Horn",
+      "published_status": "untested",
+      "published_pct": 70,
+      "notes": "The copy sounds its horn while its driver presses it"
+    },
+    {
+      "id": "D7",
+      "area": "Vehicle state and damage",
+      "title": "Siren lights and sound",
+      "published_status": "untested",
+      "published_pct": 75,
+      "notes": "The copy's siren as its driver's: off, lights alone, lights and sound"
+    },
+    {
+      "id": "D8",
+      "area": "Vehicle state and damage",
+      "title": "Engine on and off",
+      "published_status": "untested",
+      "published_pct": 75,
+      "notes": ""
+    },
+    {
+      "id": "D9",
+      "area": "Vehicle state and damage",
+      "title": "Radio station",
+      "published_status": "untested",
+      "published_pct": 75,
+      "notes": ""
+    },
+    {
+      "id": "D10",
+      "area": "Vehicle state and damage",
+      "title": "Body and engine health, smoke, fire under the hood",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "D11",
+      "area": "Vehicle state and damage",
+      "title": "Dents, bumpers and panels falling off",
+      "published_status": "untested",
+      "published_pct": 75,
+      "notes": ""
+    },
+    {
+      "id": "D12",
+      "area": "Vehicle state and damage",
+      "title": "Burst tyres, broken windows",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "D13",
+      "area": "Vehicle state and damage",
+      "title": "The car blows up",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "D14",
+      "area": "Vehicle state and damage",
+      "title": "A car on fire",
+      "published_status": "untested",
+      "published_pct": 70,
+      "notes": "The copy burns while its driver's car does"
+    },
+    {
+      "id": "D15",
+      "area": "Vehicle state and damage",
+      "title": "Convertible roof up or down",
+      "published_status": "untested",
+      "published_pct": 70,
+      "notes": "The copy lowers and raises its roof with its driver"
+    },
+    {
+      "id": "D16",
+      "area": "Vehicle state and damage",
+      "title": "Car alarm",
+      "published_status": "untested",
+      "published_pct": 75,
+      "notes": ""
+    },
+    {
+      "id": "D17",
+      "area": "Vehicle state and damage",
+      "title": "Dirt, a washed car",
+      "published_status": "untested",
+      "published_pct": 75,
+      "notes": "The copy takes its driver's dirt, in 16 steps"
+    },
+    {
+      "id": "D18",
+      "area": "Vehicle state and damage",
+      "title": "Fuel, battery (if the game has them)",
+      "published_status": "missing",
+      "published_pct": 0,
+      "notes": ""
+    },
+    {
+      "id": "K1",
+      "area": "Kinds of vehicle",
+      "title": "Motorbikes and bicycles: lean, wheelies, stoppies, pedalling",
+      "published_status": "untested",
+      "published_pct": 75,
+      "notes": ""
+    },
+    {
+      "id": "K2",
+      "area": "Kinds of vehicle",
+      "title": "Boats: wake, pitching on the waves, running aground",
+      "published_status": "untested",
+      "published_pct": 75,
+      "notes": ""
+    },
+    {
+      "id": "K3",
+      "area": "Kinds of vehicle",
+      "title": "Jet skis, hovercraft, airboats",
+      "published_status": "untested",
+      "published_pct": 75,
+      "notes": ""
+    },
+    {
+      "id": "K4",
+      "area": "Kinds of vehicle",
+      "title": "Helicopters: rotor, landing, hovering",
+      "published_status": "untested",
+      "published_pct": 75,
+      "notes": ""
+    },
+    {
+      "id": "K5",
+      "area": "Kinds of vehicle",
+      "title": "Planes: take-off, landing gear, flaps, landing",
+      "published_status": "untested",
+      "published_pct": 75,
+      "notes": ""
+    },
+    {
+      "id": "K6",
+      "area": "Kinds of vehicle",
+      "title": "Jumping out of a plane, parachute",
+      "published_status": "untested",
+      "published_pct": 75,
+      "notes": ""
+    },
+    {
+      "id": "K7",
+      "area": "Kinds of vehicle",
+      "title": "Trains, trams",
+      "published_status": "missing",
+      "published_pct": 0,
+      "notes": ""
+    },
+    {
+      "id": "K8",
+      "area": "Kinds of vehicle",
+      "title": "Lowriders, hydraulics, special vehicles",
+      "published_status": "missing",
+      "published_pct": 0,
+      "notes": ""
+    },
+    {
+      "id": "X1",
+      "area": "Collisions between what two games control",
+      "title": "Two cars driven by players crash",
+      "published_status": "partial",
+      "published_pct": 50,
+      "notes": "Each game hits the other's copy, now drawn in the present"
+    },
+    {
+      "id": "X2",
+      "area": "Collisions between what two games control",
+      "title": "A car hits another player's parked car",
+      "published_status": "missing",
+      "published_pct": 0,
+      "notes": "The parked car does not move in its owner's game"
+    },
+    {
+      "id": "X3",
+      "area": "Collisions between what two games control",
+      "title": "A car hits a player on foot",
+      "published_status": "partial",
+      "published_pct": 50,
+      "notes": "Damage works; the point of contact is off"
+    },
+    {
+      "id": "X4",
+      "area": "Collisions between what two games control",
+      "title": "A car hits a shared NPC",
+      "published_status": "partial",
+      "published_pct": 60,
+      "notes": "Damage works; the ragdoll in part"
+    },
+    {
+      "id": "X5",
+      "area": "Collisions between what two games control",
+      "title": "A player pushes another",
+      "published_status": "partial",
+      "published_pct": 40,
+      "notes": ""
+    },
+    {
+      "id": "X6",
+      "area": "Collisions between what two games control",
+      "title": "A player standing on another player's car",
+      "published_status": "missing",
+      "published_pct": 0,
+      "notes": ""
+    },
+    {
+      "id": "X7",
+      "area": "Collisions between what two games control",
+      "title": "A car pushes a loose object (a cone, a dumpster)",
+      "published_status": "partial",
+      "published_pct": 40,
+      "notes": "Only whether it is broken travels"
+    },
+    {
+      "id": "X8",
+      "area": "Collisions between what two games control",
+      "title": "An explosion throws cars and people",
+      "published_status": "partial",
+      "published_pct": 40,
+      "notes": "Explosion damage is off by default"
+    },
+    {
+      "id": "N1",
+      "area": "People made by a player's game (NPCs)",
+      "title": "Pedestrians walking near a player",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": "Up to 24"
+    },
+    {
+      "id": "N2",
+      "area": "People made by a player's game (NPCs)",
+      "title": "Two players on the same street, both games made people",
+      "published_status": "untested",
+      "published_pct": 70,
+      "notes": "One game makes the people where two players meet (the lower id); the other removes its own and shows those copies, so nobody sees them twice"
+    },
+    {
+      "id": "N3",
+      "area": "People made by a player's game (NPCs)",
+      "title": "The owner walks away or leaves",
+      "published_status": "off",
+      "published_pct": 75,
+      "notes": ""
+    },
+    {
+      "id": "N4",
+      "area": "People made by a player's game (NPCs)",
+      "title": "An NPC in a scenario (sitting, smoking, on the phone)",
+      "published_status": "off",
+      "published_pct": 75,
+      "notes": ""
+    },
+    {
+      "id": "N5",
+      "area": "People made by a player's game (NPCs)",
+      "title": "An NPC reacts to a player (flinch, hands up, flee, cower)",
+      "published_status": "off",
+      "published_pct": 75,
+      "notes": ""
+    },
+    {
+      "id": "N6",
+      "area": "People made by a player's game (NPCs)",
+      "title": "A player shoots or hits an NPC",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "N7",
+      "area": "People made by a player's game (NPCs)",
+      "title": "An NPC's body",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "N8",
+      "area": "People made by a player's game (NPCs)",
+      "title": "An NPC in a vehicle (driver, passenger)",
+      "published_status": "off",
+      "published_pct": 75,
+      "notes": ""
+    },
+    {
+      "id": "N9",
+      "area": "People made by a player's game (NPCs)",
+      "title": "Armed NPCs, gang fights, NPCs shooting",
+      "published_status": "off",
+      "published_pct": 75,
+      "notes": ""
+    },
+    {
+      "id": "N10",
+      "area": "People made by a player's game (NPCs)",
+      "title": "Police on foot chasing or arresting",
+      "published_status": "off",
+      "published_pct": 75,
+      "notes": ""
+    },
+    {
+      "id": "N11",
+      "area": "People made by a player's game (NPCs)",
+      "title": "NPCs talking (ambient lines)",
+      "published_status": "missing",
+      "published_pct": 0,
+      "notes": ""
+    },
+    {
+      "id": "N12",
+      "area": "People made by a player's game (NPCs)",
+      "title": "Animals (dogs, birds, alligators...)",
+      "published_status": "partial",
+      "published_pct": 30,
+      "notes": "Only when they come as people"
+    },
+    {
+      "id": "N13",
+      "area": "People made by a player's game (NPCs)",
+      "title": "Shopkeepers, robbery victims",
+      "published_status": "off",
+      "published_pct": 75,
+      "notes": ""
+    },
+    {
+      "id": "N14",
+      "area": "People made by a player's game (NPCs)",
+      "title": "An NPC fights a player hand to hand",
+      "published_status": "partial",
+      "published_pct": 40,
+      "notes": ""
+    },
+    {
+      "id": "N15",
+      "area": "People made by a player's game (NPCs)",
+      "title": "An NPC carried or dragged by a player",
+      "published_status": "off",
+      "published_pct": 75,
+      "notes": ""
+    },
+    {
+      "id": "T1",
+      "area": "Traffic",
+      "title": "Moving traffic near a player",
+      "published_status": "untested",
+      "published_pct": 75,
+      "notes": "Up to 12 cars within 150 m; the driver rides along when it is among the people shared"
+    },
+    {
+      "id": "T2",
+      "area": "Traffic",
+      "title": "Parked cars",
+      "published_status": "untested",
+      "published_pct": 75,
+      "notes": "Up to 16"
+    },
+    {
+      "id": "T3",
+      "area": "Traffic",
+      "title": "A player takes a car from the traffic (pulls the NPC driver out)",
+      "published_status": "partial",
+      "published_pct": 50,
+      "notes": "Shown once: the car becomes that player's, no longer traffic"
+    },
+    {
+      "id": "T4",
+      "area": "Traffic",
+      "title": "Traffic reacts to a player (horn, swerve, brake, crash)",
+      "published_status": "partial",
+      "published_pct": 50,
+      "notes": "Seen through the cars' poses"
+    },
+    {
+      "id": "T5",
+      "area": "Traffic",
+      "title": "Traffic lights",
+      "published_status": "missing",
+      "published_pct": 0,
+      "notes": ""
+    },
+    {
+      "id": "T6",
+      "area": "Traffic",
+      "title": "Police, ambulances, fire trucks answering a call",
+      "published_status": "off",
+      "published_pct": 75,
+      "notes": ""
+    },
+    {
+      "id": "T7",
+      "area": "Traffic",
+      "title": "The traffic of two games overlaps",
+      "published_status": "untested",
+      "published_pct": 70,
+      "notes": "One game makes the cars where two players meet (the lower id); the other removes its own and shows those copies"
+    },
+    {
+      "id": "W1",
+      "area": "The world",
+      "title": "Explosions (any cause)",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "W2",
+      "area": "The world",
+      "title": "Spreading fire (molotov, petrol, a burning car)",
+      "published_status": "missing",
+      "published_pct": 0,
+      "notes": ""
+    },
+    {
+      "id": "W3",
+      "area": "The world",
+      "title": "Particle effects from scripts (smoke, sparks, flares)",
+      "published_status": "missing",
+      "published_pct": 0,
+      "notes": ""
+    },
+    {
+      "id": "W4",
+      "area": "The world",
+      "title": "Breakable objects (street lights, hydrants, fences, glass)",
+      "published_status": "untested",
+      "published_pct": 75,
+      "notes": "Only what the game says is broken; broken again when it streams back in"
+    },
+    {
+      "id": "W5",
+      "area": "The world",
+      "title": "Water from a broken hydrant, gas leaks",
+      "published_status": "untested",
+      "published_pct": 75,
+      "notes": ""
+    },
+    {
+      "id": "W6",
+      "area": "The world",
+      "title": "Loose objects knocked over (dumpsters, cones, boxes)",
+      "published_status": "missing",
+      "published_pct": 0,
+      "notes": "Only whether they are broken"
+    },
+    {
+      "id": "W7",
+      "area": "The world",
+      "title": "Doors (houses, shops, gates, garages) open, shut or locked",
+      "published_status": "missing",
+      "published_pct": 0,
+      "notes": "Not built: per rage.tools, the game's door registry faulted when scanned and the door natives were not run"
+    },
+    {
+      "id": "W8",
+      "area": "The world",
+      "title": "Pickups (money, health, ammo, weapons on the map)",
+      "published_status": "partial",
+      "published_pct": 40,
+      "notes": "Only dropped weapons"
+    },
+    {
+      "id": "W9",
+      "area": "The world",
+      "title": "Time of day and weather",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": "Set by the server"
+    },
+    {
+      "id": "W10",
+      "area": "The world",
+      "title": "Blood, bullet holes, tyre marks",
+      "published_status": "partial",
+      "published_pct": 40,
+      "notes": "Bullet impacts only"
+    },
+    {
+      "id": "W11",
+      "area": "The world",
+      "title": "A player's sounds (whistle, shout, alarm)",
+      "published_status": "partial",
+      "published_pct": 20,
+      "notes": ""
+    },
+    {
+      "id": "W12",
+      "area": "The world",
+      "title": "Shops, ATMs, robbed tills",
+      "published_status": "untested",
+      "published_pct": 75,
+      "notes": ""
+    },
+    {
+      "id": "W13",
+      "area": "The world",
+      "title": "Entities made by scripts (props, cars, people from resources)",
+      "published_status": "partial",
+      "published_pct": 60,
+      "notes": "Cars and people. The props of a resource's map file are placed by every game, from the same file (#176); a prop made with `CreateObject` stays in its own game"
+    },
+    {
+      "id": "P1",
+      "area": "Wanted level and police",
+      "title": "A player gets wanted stars",
+      "published_status": "untested",
+      "published_pct": 75,
+      "notes": ""
+    },
+    {
+      "id": "P2",
+      "area": "Wanted level and police",
+      "title": "The police chase a player through another player's area",
+      "published_status": "off",
+      "published_pct": 75,
+      "notes": ""
+    },
+    {
+      "id": "P3",
+      "area": "Wanted level and police",
+      "title": "A player commits a crime seen by another game's NPCs",
+      "published_status": "missing",
+      "published_pct": 0,
+      "notes": ""
+    },
+    {
+      "id": "P4",
+      "area": "Wanted level and police",
+      "title": "Stars cleared, escaped, arrested",
+      "published_status": "partial",
+      "published_pct": 40,
+      "notes": ""
+    },
+    {
+      "id": "I1",
+      "area": "Players together",
+      "title": "Greeting, high five, handshake (paired animations)",
+      "published_status": "missing",
+      "published_pct": 0,
+      "notes": ""
+    },
+    {
+      "id": "I2",
+      "area": "Players together",
+      "title": "Giving an item or money",
+      "published_status": "missing",
+      "published_pct": 0,
+      "notes": "Scripts can"
+    },
+    {
+      "id": "I3",
+      "area": "Players together",
+      "title": "Getting into the same car",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "I4",
+      "area": "Players together",
+      "title": "Carrying or dragging another player",
+      "published_status": "partial",
+      "published_pct": 40,
+      "notes": "Carrying works for bodies"
+    },
+    {
+      "id": "I5",
+      "area": "Players together",
+      "title": "Spectating a player",
+      "published_status": "partial",
+      "published_pct": 40,
+      "notes": "Through scripts"
+    },
+    {
+      "id": "I6",
+      "area": "Players together",
+      "title": "Proximity voice, in the car, by radio",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "I7",
+      "area": "Players together",
+      "title": "Chat bubbles, names, map blips",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "R1",
+      "area": "Death, respawn, joining and leaving",
+      "title": "A player dies (any cause)",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "R2",
+      "area": "Death, respawn, joining and leaving",
+      "title": "Dying in a car, on a bike, in the water, in the air",
+      "published_status": "partial",
+      "published_pct": 50,
+      "notes": ""
+    },
+    {
+      "id": "R3",
+      "area": "Death, respawn, joining and leaving",
+      "title": "Respawning somewhere else",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "R4",
+      "area": "Death, respawn, joining and leaving",
+      "title": "Kill feed",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "R5",
+      "area": "Death, respawn, joining and leaving",
+      "title": "A player joins near me",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "R6",
+      "area": "Death, respawn, joining and leaving",
+      "title": "A player comes into range (300 m) or leaves it (350 m)",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "R7",
+      "area": "Death, respawn, joining and leaving",
+      "title": "A player leaves or loses the connection",
+      "published_status": "done",
+      "published_pct": 90,
+      "notes": ""
+    },
+    {
+      "id": "R8",
+      "area": "Death, respawn, joining and leaving",
+      "title": "A player alt-tabs or pauses",
+      "published_status": "partial",
+      "published_pct": 50,
+      "notes": ""
+    },
+    {
+      "id": "Q1",
+      "area": "Network conditions (everything above, under them)",
+      "title": "A steady 30–80 ms",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "Q2",
+      "area": "Network conditions (everything above, under them)",
+      "title": "150–300 ms",
+      "published_status": "partial",
+      "published_pct": 50,
+      "notes": ""
+    },
+    {
+      "id": "Q3",
+      "area": "Network conditions (everything above, under them)",
+      "title": "Jitter (10–150 ms swings)",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": "The delay adapts to the line"
+    },
+    {
+      "id": "Q4",
+      "area": "Network conditions (everything above, under them)",
+      "title": "5–30 % packet loss",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": "Tested at 30 % in simulation"
+    },
+    {
+      "id": "Q5",
+      "area": "Network conditions (everything above, under them)",
+      "title": "A spike: 1–3 s with nothing",
+      "published_status": "untested",
+      "published_pct": 80,
+      "notes": "A player stops in 150 ms; a car carries on briefly, brakes, then is eased back"
+    },
+    {
+      "id": "Q6",
+      "area": "Network conditions (everything above, under them)",
+      "title": "The sender's frame rate drops (20 fps)",
+      "published_status": "partial",
+      "published_pct": 50,
+      "notes": ""
+    },
+    {
+      "id": "Q7",
+      "area": "Network conditions (everything above, under them)",
+      "title": "The receiver's frame rate drops",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": ""
+    },
+    {
+      "id": "Q8",
+      "area": "Network conditions (everything above, under them)",
+      "title": "Two players in a car with very different pings",
+      "published_status": "partial",
+      "published_pct": 50,
+      "notes": ""
+    },
+    {
+      "id": "Q9",
+      "area": "Network conditions (everything above, under them)",
+      "title": "Many players (32–64) and NPCs in one place",
+      "published_status": "untested",
+      "published_pct": 85,
+      "notes": "Farther players are sent less often"
+    },
+    {
+      "id": "Q10",
+      "area": "Network conditions (everything above, under them)",
+      "title": "An older client or server",
+      "published_status": "done",
+      "published_pct": 100,
+      "notes": "Older clients and servers keep working (AGENTS.md)"
+    }
+  ]
+}

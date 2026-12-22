@@ -1,0 +1,285 @@
+name: Build ViceM (Windows + Linux Server)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'cli/**'
+      - 'client/**'
+      - 'launcher/**'
+      - 'design/**'
+      - 'server/**'
+      - 'proto/**'
+      - '.github/workflows/build-windows.yml'
+
+env:
+  VICEHOOK_REPO: https://github.com/ACDevkit/vicehook
+  VICEHOOK_COMMIT: ca2620d665cec897908921f0de695bd77e7951a2
+
+jobs:
+  windows-rust:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: vicem-windows-rust
+
+      - name: Build Rust (vimp.exe, vimp-server.exe, vimp-bot.exe)
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static --remap-path-prefix=${{ github.workspace }}=vicem
+        run: |
+          cargo build --release --locked
+          if ($LASTEXITCODE) { throw 'cargo build failed' }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-rust
+          path: |
+            target/release/vimp.exe
+            target/release/vimp-server.exe
+            target/release/vimp-bot.exe
+          if-no-files-found: error
+
+  windows-client:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Cache libopus
+        uses: actions/cache@v4
+        with:
+          path: third_party/opus
+          key: opus-1.5.2
+
+      - name: Fetch libopus
+        run: ./tools/fetch-opus.ps1
+
+      - name: Fetch V8
+        run: ./tools/fetch-v8.ps1
+
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Cache ViceHook
+        id: vicehook-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/vicehook/sdk
+            ${{ runner.temp }}/vicehook/build/Release
+            ${{ runner.temp }}/vicehook/build/_deps/minhook-src/include
+            ${{ runner.temp }}/vicehook/build/_deps/**/LICENSE.txt
+            ${{ runner.temp }}/vicehook/LICENSE
+            ${{ runner.temp }}/vicehook/NOTICE.md
+          key: vicehook-vicem-${{ env.VICEHOOK_COMMIT }}-${{ hashFiles('third_party/vicehook-patches/*.patch') }}
+
+      - name: Build ViceHook & ViceHookLoader
+        run: |
+          $vh = Join-Path $env:RUNNER_TEMP 'vicehook'
+          "VICEHOOK_DIR=$vh" >> $env:GITHUB_ENV
+          if ('${{ steps.vicehook-cache.outputs.cache-hit }}' -eq 'true') {
+            Write-Host 'ViceHook restored from cache'
+            exit 0
+          }
+          git -c init.defaultBranch=main init -q $vh
+          git -C $vh config core.autocrlf false
+          git -C $vh fetch -q --depth 1 $env:VICEHOOK_REPO $env:VICEHOOK_COMMIT
+          git -C $vh checkout -q FETCH_HEAD
+          Get-ChildItem third_party/vicehook-patches/*.patch | Sort-Object Name | ForEach-Object {
+            git -C $vh apply --whitespace=nowarn $_.FullName
+            if ($LASTEXITCODE) { throw "patch $($_.Name) failed" }
+          }
+          cmake -S $vh -B "$vh/build" -A x64
+          if ($LASTEXITCODE) { throw 'ViceHook configure failed' }
+          cmake --build "$vh/build" --config Release --parallel --target ViceHook ViceHookLoader
+          if ($LASTEXITCODE) { throw 'ViceHook build failed' }
+
+      - name: Build vimp.asi & C# API
+        env:
+          CL: /MP
+        run: |
+          cmake -S client -B build/client -A x64 "-DVICEHOOK_DIR=$env:VICEHOOK_DIR" -DVIMP_JS=ON -DVIMP_CSHARP=ON
+          if ($LASTEXITCODE) { throw 'vimp.asi configure failed' }
+          cmake --build build/client --config Release --parallel --target vimp vimp_stream
+          if ($LASTEXITCODE) { throw 'vimp.asi build failed' }
+          dotnet build dotnet/CitizenFX.Core.Server -c Release -nologo -v q -o target/release/cs
+          if ($LASTEXITCODE) { throw 'CitizenFX.Core.Server build failed' }
+
+      - name: Gather client artifacts
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'client-out'
+          New-Item -ItemType Directory -Force "$out/client", "$out/server-cs", "$out/vicehook/build/Release" | Out-Null
+          Copy-Item build/client/Release/vimp.asi, build/client/Release/vimp_stream.dll, build/client/Release/cs "$out/client" -Recurse
+          Copy-Item target/release/cs/* "$out/server-cs" -Recurse
+          Copy-Item "$env:VICEHOOK_DIR/LICENSE", "$env:VICEHOOK_DIR/NOTICE.md" "$out/vicehook"
+          Copy-Item "$env:VICEHOOK_DIR/build/Release/ViceHook.dll", "$env:VICEHOOK_DIR/build/Release/xinput1_4.dll" "$out/vicehook/build/Release"
+          "CLIENT_OUT=$out" >> $env:GITHUB_ENV
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-client
+          path: ${{ env.CLIENT_OUT }}
+          if-no-files-found: error
+
+  package-windows:
+    needs: [windows-rust, windows-client]
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-rust
+          path: stage/rust
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-client
+          path: stage/client
+
+      - name: Assemble ViceM-windows-x64.zip
+        run: |
+          $dir = "dist/ViceM"
+          New-Item -ItemType Directory -Force $dir, "$dir/loader", "$dir/cs", "$dir/server/resources", "$dir/licenses" | Out-Null
+
+          # Core binaries
+          Copy-Item stage/rust/vimp.exe, stage/rust/vimp-server.exe, stage/rust/vimp-bot.exe $dir
+          Copy-Item stage/client/client/vimp.asi, stage/client/client/vimp_stream.dll $dir
+          Copy-Item stage/client/vicehook/build/Release/ViceHook.dll $dir
+          Copy-Item stage/client/vicehook/build/Release/xinput1_4.dll "$dir/loader"
+          Copy-Item stage/client/client/cs/* "$dir/cs" -Recurse
+          Copy-Item stage/client/server-cs/CitizenFX.Core.Server.* "$dir/cs"
+          Copy-Item assets/base-save "$dir/base-save" -Recurse
+
+          # Starter server.cfg + default resources
+          Copy-Item packaging/server.cfg.example "$dir/server.cfg.example"
+          Copy-Item client/vimp.ini.example "$dir/vimp.ini.example"
+          Copy-Item LICENSE, THIRD_PARTY.md $dir
+          Copy-Item stage/client/vicehook/LICENSE "$dir/licenses/LICENSE-ViceHook.txt"
+          Copy-Item stage/client/vicehook/NOTICE.md "$dir/licenses/NOTICE-ViceHook.md"
+
+          $starterCfg = @"
+          # ViceM starter server.cfg
+          endpoint_add_udp "0.0.0.0:7788"
+          endpoint_add_tcp "0.0.0.0:7788"
+          set sv_hostname "ViceM Server"
+          set sv_maxclients 32
+          # Set sv_master 1 and point sv_masterUrl to your ViceM masterlist:
+          set sv_master 0
+          # set sv_masterUrl "https://your-vicem-masterlist.onrender.com/heartbeat"
+          ensure chat
+          ensure spawnmanager
+          "@
+          [IO.File]::WriteAllText("$dir/server/server.cfg", ($starterCfg -replace "`n", "`r`n"), (New-Object Text.UTF8Encoding $false))
+
+          $resources = @(Get-Content packaging/server-resources.txt | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not $_.StartsWith('#') })
+          foreach ($res in $resources) {
+            if (Test-Path "server-data/resources/$res") {
+              Copy-Item "server-data/resources/$res" "$dir/server/resources/$res" -Recurse
+            }
+          }
+
+          # Client SHA-256 manifest required by launcher before Connect
+          $digest = @('# ViceM: SHA-256 of client files beside vimp.exe. Checked before Connect; do not edit.')
+          foreach ($rel in @('vimp.asi', 'ViceHook.dll', 'vimp_stream.dll')) {
+            $digest += "$((Get-FileHash (Join-Path $dir $rel) -Algorithm SHA256).Hash.ToLower())`t$rel"
+          }
+          $digest += "$((Get-FileHash (Join-Path $dir 'loader/xinput1_4.dll') -Algorithm SHA256).Hash.ToLower())`tloader/xinput1_4.dll"
+          [IO.File]::WriteAllLines((Join-Path $dir 'client.sha256'), $digest)
+
+          # Quick-start guide
+          $startTxt = @"
+          ViceM — GTA VI Multiplayer Launcher & Server (based on VI:MP, GPLv3)
+          ====================================================================
+
+          1. LAUNCHER + VODKA:
+             - Extract this entire folder somewhere permanent (e.g. C:\ViceM\).
+             - Keep all files together (vimp.exe, vimp.asi, ViceHook.dll, loader\, base-save\, client.sha256).
+             - Make sure you opened GTA VI at least once through VODKA so VODKA creates its data folder.
+             - Run vimp.exe -> Settings -> pick your VODKA folder (the folder containing vodka.exe).
+             - Pick a server or use Direct Connect (or Host server to play right away).
+
+          2. DEDICATED SERVER:
+             - Edit server\server.cfg (set sv_hostname, sv_maxclients, sv_master 1, sv_masterUrl).
+             - Run: vimp-server.exe --cfg server\server.cfg --bind 0.0.0.0:7788
+             - Open UDP and TCP port 7788 in Windows Firewall / router.
+
+          3. CUSTOM MASTERLIST:
+             - Deploy masterlist/ from the repo (Node.js / Render / Docker).
+             - In config.ini (under [vimp]), add:
+                 masterlist = https://your-masterlist-url/servers
+               (or set env var VICEM_MASTERLIST_URL).
+          "@
+          [IO.File]::WriteAllText("$dir/README-START.txt", ($startTxt -replace "`n", "`r`n"), (New-Object Text.UTF8Encoding $false))
+
+          Push-Location dist
+          tar.exe -a -c -f ViceM-windows-x64.zip ViceM
+          if ($LASTEXITCODE) { throw 'tar zip failed' }
+          Pop-Location
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ViceM-windows-x64
+          path: dist/ViceM-windows-x64.zip
+          if-no-files-found: error
+
+  linux-server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: vicem-linux-server
+
+      - name: Build vimp-server (Linux x64)
+        run: cargo build --release --locked -p vimp-server
+
+      - name: Package Linux server
+        run: |
+          mkdir -p dist/vicem-server-linux-x64
+          cp target/release/vimp-server dist/vicem-server-linux-x64/
+          cp packaging/server.cfg.example LICENSE THIRD_PARTY.md dist/vicem-server-linux-x64/
+          tar -czf dist/ViceM-server-linux-x64.tar.gz -C dist vicem-server-linux-x64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ViceM-server-linux-x64
+          path: dist/ViceM-server-linux-x64.tar.gz
+          if-no-files-found: error

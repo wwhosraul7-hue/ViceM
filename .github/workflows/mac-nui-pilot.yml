@@ -1,0 +1,27 @@
+name: Native macOS NUI pilot
+
+on:
+  pull_request:
+    branches: [develop, main]
+    paths:
+      - 'launcher/macos/nui-pilot/**'
+      - '.github/workflows/mac-nui-pilot.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-nui-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native-policy:
+    name: macOS NUI compile and policy (no game)
+    runs-on: macos-26
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile both hosts and test window policy
+        run: bash launcher/macos/nui-pilot/check.sh --compile-and-policy

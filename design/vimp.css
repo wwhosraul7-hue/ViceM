@@ -1,0 +1,99 @@
+/* ViceM identity tokens — Apple UI × GTA 6 Vice City Sunset (based on VI:MP). */
+@font-face { font-family: "Barlow Condensed"; font-weight: 500; src: url("../assets/fonts/BarlowCondensed-Medium.ttf"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; src: url("../assets/fonts/BarlowCondensed-SemiBold.ttf"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; src: url("../assets/fonts/BarlowCondensed-Bold.ttf"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 800; src: url("../assets/fonts/BarlowCondensed-ExtraBold.ttf"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 800; font-style: italic; src: url("../assets/fonts/BarlowCondensed-ExtraBoldItalic.ttf"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 900; src: url("../assets/fonts/BarlowCondensed-Black.ttf"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 900; font-style: italic; src: url("../assets/fonts/BarlowCondensed-BlackItalic.ttf"); }
+@font-face { font-family: "Barlow"; font-weight: 400; src: url("../assets/fonts/Barlow-Regular.ttf"); }
+@font-face { font-family: "Barlow"; font-weight: 500; src: url("../assets/fonts/Barlow-Medium.ttf"); }
+@font-face { font-family: "Barlow"; font-weight: 600; src: url("../assets/fonts/Barlow-SemiBold.ttf"); }
+@font-face { font-family: "Barlow"; font-weight: 700; src: url("../assets/fonts/Barlow-Bold.ttf"); }
+@font-face { font-family: "Mr Dafoe"; src: url("../assets/fonts/MrDafoe-Regular.ttf"); }
+
+:root {
+  /* Deep nocturnal glass surfaces */
+  --night-0: #090712;
+  --night-1: #110d20;
+  --night-2: #19142e;
+  --night-3: #241d40;
+  --line: rgba(255, 255, 255, 0.08);
+  /* GTA 6 Vice City sunset accents: violet, Miami pink, warm peach/coral, twilight cyan */
+  --violet: #8b5cf6;
+  --purple: #a855f7;
+  --flamingo: #ec4899;
+  --sunset: #fb7185;
+  --peach: #f59e0b;
+  --aqua: #38bdf8;
+  --sun: #fcd34d;
+  /* Text */
+  --sand: #f8f7fc;
+  --mist: #a7a3bd;
+  --mist-2: #6f6a86;
+  /* States */
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  /* Apple-style typography & spring curves */
+  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Barlow", "Segoe UI", sans-serif;
+  --body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Barlow", "Segoe UI", sans-serif;
+  --script: "Mr Dafoe", cursive;
+  --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --glass-bg: rgba(18, 14, 34, 0.62);
+  --glass-elev: rgba(28, 22, 50, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-border-hi: rgba(255, 255, 255, 0.16);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--night-0);
+  color: var(--sand);
+  font-family: var(--body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Wordmark */
+.vimp {
+  font-family: "Barlow Condensed", var(--display);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.01em;
+  line-height: 0.85;
+  display: inline-flex;
+  align-items: center;
+  color: var(--sand);
+  white-space: nowrap;
+}
+.vimp .dp {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.16em;
+  margin: 0 0.085em 0 0.075em;
+  transform: skewX(-10deg);
+  height: 0.72em;
+}
+.vimp .dp i { display: block; width: 0.17em; height: 0.17em; border-radius: 2px; }
+.vimp .dp i:first-child { background: var(--flamingo); }
+.vimp .dp i:last-child { background: var(--violet); }
+.vimp.mono .dp i { background: currentColor; }
+.vimp .vi.sun {
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  padding-right: 0.06em;
+  margin-right: -0.06em;
+  background-image: linear-gradient(135deg, #fcd34d 0%, #fb7185 38%, #ec4899 68%, #a855f7 100%);
+}
+
+.stripe { display: flex; height: 3px; border-radius: 999px; overflow: hidden; }
+.stripe i { display: block; height: 100%; }
+.stripe i:nth-child(1) { background: linear-gradient(90deg, var(--violet), var(--flamingo)); flex: 5; }
+.stripe i:nth-child(2) { background: linear-gradient(90deg, var(--sunset), var(--peach)); flex: 2; }
+.stripe i:nth-child(3) { background: var(--aqua); flex: 1; }
+
+.caps { font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+.num { font-family: var(--body); font-weight: 600; font-variant-numeric: tabular-nums; }

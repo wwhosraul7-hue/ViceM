@@ -1,0 +1,8 @@
+{
+  "runtime.version": "Lua 5.4",
+  "workspace.checkThirdParty": false,
+  "workspace.library": [
+    "../../../sdk/luals/shared",
+    "../../../sdk/luals/client"
+  ]
+}

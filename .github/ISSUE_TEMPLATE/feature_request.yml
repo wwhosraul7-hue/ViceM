@@ -1,0 +1,34 @@
+name: Idea or feature request
+description: Something VI:MP should do, or do better
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who is it for?
+      options:
+        - Players
+        - Server owners
+        - Resource developers
+        - Contributors to VI:MP
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do that you cannot do today?
+      description: The problem first. An example of a real server or script that needs it helps.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could it work?
+      description: Optional. If FiveM, alt:V or another multiplayer already does it, say how.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Can you help?
+      options:
+        - label: I could send a pull request for this
+        - label: I could test it in the game

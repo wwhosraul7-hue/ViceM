@@ -1,0 +1,7 @@
+{
+  "folders": [
+    { "name": "Client scripts", "path": "client" },
+    { "name": "Server scripts", "path": "server" },
+    { "name": "Shared scripts", "path": "shared" }
+  ]
+}

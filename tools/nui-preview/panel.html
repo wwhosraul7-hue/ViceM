@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VI:MP NUI Preview</title>
+<style>
+  *{box-sizing:border-box}body{margin:0;background:#191523;color:#faf4eb;font:15px system-ui}
+  body{display:grid;grid-template-rows:auto minmax(180px,1fr) auto;height:100dvh}
+  header,aside{padding:12px 18px;background:#100d19}
+  header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:2px solid #fd4984}
+  h1{font-size:17px;margin:0}small{color:#c0b5cc}
+  label{margin-left:auto}select,button{font:inherit;color:inherit;background:#262039;border:1px solid #655777;border-radius:5px;padding:7px 10px}
+  button:disabled{opacity:.55}button:focus-visible,select:focus-visible{outline:2px solid #44dacf}
+  iframe{border:0;width:100%;height:100%;background:repeating-conic-gradient(#292133 0 25%,#32283d 0 50%) 0 / 40px 40px}
+  aside{max-height:180px;overflow:auto}ul{margin:4px 0 0;padding-left:18px}
+</style>
+<header>
+  <h1>VI:MP NUI Preview</h1><small>Local mock. No game connection.</small>
+  <label for="messages">Fixture message</label><select id="messages"></select>
+  <button id="send" type="button" disabled>Send</button>
+  <button id="reload" type="button">Reload page</button>
+</header>
+<iframe id="view" title="Resource preview" sandbox="allow-scripts allow-same-origin"></iframe>
+<aside><strong>Mock callback activity</strong><ul id="log" aria-live="polite"></ul></aside>
+<script src="/__vimp_preview/config.js"></script>
+<script src="/__vimp_preview/panel.js"></script>
+</html>

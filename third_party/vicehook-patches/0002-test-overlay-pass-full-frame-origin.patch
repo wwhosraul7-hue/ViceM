@@ -1,0 +1,9 @@
+diff --git a/tests/overlaytest.cpp b/tests/overlaytest.cpp
+index 3ba4a51..fd07eb0 100644
+--- a/tests/overlaytest.cpp
++++ b/tests/overlaytest.cpp
+@@ -57,3 +57,3 @@ int wmain(int argc, wchar_t** argv) {
+     rt->BeginDraw();
+-    paint(rt, dw, wic, g_building, w, h);
++    paint(rt, dw, wic, g_building, w, h, 0, 0);
+     HRESULT hr = rt->EndDraw();

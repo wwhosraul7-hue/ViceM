@@ -1,0 +1,58 @@
+circle 100 200 10 : 100 200 -500 in
+circle 100 200 10 : 106 208 9000 in
+circle 100 200 10 : 106 208.1 0 out
+circle 100 200 10 : 109 209 0 out
+circle 100 200 0 : bad
+circle 100 200 -1 : bad
+circle 100 200 nan : bad
+circle inf 200 5 : bad
+circle 100 1e39 5 : bad
+circle 100 200 : bad
+circle 100 200 10 4 : bad
+sphere 0 0 0 5 : 3 4 0 in
+sphere 0 0 0 5 : 0 0 5 in
+sphere 0 0 0 5 : 3 4 1 out
+sphere 0 0 0 5 : 4 4 4 out
+sphere 0 0 0 5 : nan 0 0 out
+sphere 0 0 0 5 : inf 0 0 out
+sphere 0 0 0 5 : 3e38 3e38 3e38 out
+sphere 0 0 0 3e38 : 100000 -100000 500 in
+sphere 0 0 0 0 : bad
+cuboid 10 20 30 4 6 8 : 12 23 34 in
+cuboid 10 20 30 4 6 8 : 8 17 26 in
+cuboid 10 20 30 4 6 8 : 12.1 20 30 out
+cuboid 10 20 30 4 6 8 : 10 23.1 30 out
+cuboid 10 20 30 4 6 8 : 10 20 34.1 out
+cuboid 10 20 30 4 6 0 : bad
+cuboid 10 20 30 4 -6 8 : bad
+cylinder 0 0 50 10 4 : 6 8 52 in
+cylinder 0 0 50 10 4 : 6 8 48 in
+cylinder 0 0 50 10 4 : 0 0 52.1 out
+cylinder 0 0 50 10 4 : 0 0 47.9 out
+cylinder 0 0 50 10 4 : 8 8 50 out
+cylinder 0 0 50 0 4 : bad
+rectangle 0 0 5 2 10 0 : 0.9 4.9 -300 in
+rectangle 0 0 5 2 10 0 : 4.9 0.9 5 out
+rectangle 0 0 5 2 10 1.5707963267948966 : 4.9 0.9 800 in
+rectangle 0 0 5 2 10 1.5707963267948966 : 0.9 4.9 5 out
+rectangle 0 0 5 2 10 0.7853981633974483 : -3 3 5 in
+rectangle 0 0 5 2 10 0.7853981633974483 : 3 3 5 out
+rectangle 0 0 5 2 10 0.7853981633974483 : 3 -3 5 in
+rectangle 0 0 5 2 10 -0.7853981633974483 : 3 3 5 in
+rectangle 0 0 5 0 10 0 : bad
+rectangle 0 0 5 2 10 nan : bad
+polygon 28 32 293.089 180.466 303.089 180.466 298.089 190.466 : 298 185 30 in
+polygon 28 32 293.089 180.466 303.089 180.466 298.089 190.466 : 298 185 28 in
+polygon 28 32 293.089 180.466 303.089 180.466 298.089 190.466 : 298 185 32.1 out
+polygon 28 32 293.089 180.466 303.089 180.466 298.089 190.466 : 294 189 30 out
+polygon 0 10 0 0 10 0 10 10 6 10 6 4 4 4 4 10 0 10 : 2 9 5 in
+polygon 0 10 0 0 10 0 10 10 6 10 6 4 4 4 4 10 0 10 : 8 9 5 in
+polygon 0 10 0 0 10 0 10 10 6 10 6 4 4 4 4 10 0 10 : 5 9 5 out
+polygon 0 10 0 0 10 0 10 10 6 10 6 4 4 4 4 10 0 10 : 5 2 5 in
+polygon 0 10 0 10 4 10 4 4 6 4 6 10 10 10 10 0 0 0 : 5 9 5 out
+polygon 0 10 0 10 4 10 4 4 6 4 6 10 10 10 10 0 0 0 : 5 2 5 in
+polygon 0 10 0 0 10 0 10 10 : nan 5 5 out
+polygon 0 10 0 0 10 0 : bad
+polygon 0 10 0 0 10 0 10 10 4 : bad
+polygon 10 0 0 0 10 0 10 10 : bad
+polygon 0 10 0 0 10 0 10 nan : bad

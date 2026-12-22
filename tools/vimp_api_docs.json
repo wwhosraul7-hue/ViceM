@@ -1,0 +1,3183 @@
+{
+  "_about": "Curated API documentation for VI:MP's FiveM-compatible scripting layer, VI:MP extensions, built-in events, and key GTA VI game natives. Consumed by tools/gen_docs_catalog.py to generate docs/NATIVES.md, docs/natives-named.json, and vimp.app/natives.",
+  "cfx": [
+    {
+      "name": "CreateThread",
+      "aliases": ["Citizen.CreateThread"],
+      "category": "Scheduler",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "fn", "type": "function", "desc": "Coroutine body to run. May call Wait() and Citizen.Await()."}
+      ],
+      "returns": [],
+      "summary": "Spawns a scheduled Lua coroutine thread.",
+      "notes": "Starts running immediately until its first Wait(ms) yield or completion. Uncaught errors are logged with a stack trace.",
+      "example": "CreateThread(function()\n    while true do\n        Wait(1000)\n        print('tick', GetGameTimer())\n    end\nend)"
+    },
+    {
+      "name": "CreateThreadNow",
+      "aliases": ["Citizen.CreateThreadNow"],
+      "category": "Scheduler",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "fn", "type": "function", "desc": "Coroutine body to execute immediately."}
+      ],
+      "returns": [],
+      "summary": "Runs a coroutine thread immediately on the current tick.",
+      "notes": "Equivalent to CreateThread in VI:MP.",
+      "example": "CreateThreadNow(function()\n    print('runs immediately')\nend)"
+    },
+    {
+      "name": "Wait",
+      "aliases": ["Citizen.Wait"],
+      "category": "Scheduler",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "ms", "type": "number", "units": "ms", "desc": "Milliseconds to yield. 0 resumes on the next tick/frame."}
+      ],
+      "returns": [],
+      "summary": "Pauses the current thread for at least the given number of milliseconds.",
+      "notes": "Must be called inside a thread (CreateThread, event handler, command callback, or SetTimeout). Calling Wait() outside a coroutine raises an error.",
+      "example": "CreateThread(function()\n    Wait(500) -- pause 500 ms\n    print('resumed')\nend)"
+    },
+    {
+      "name": "SetTimeout",
+      "aliases": ["Citizen.SetTimeout"],
+      "category": "Scheduler",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "ms", "type": "number", "units": "ms", "desc": "Delay in milliseconds before invoking fn."},
+        {"name": "fn", "type": "function", "desc": "Callback function to run once the delay elapses."}
+      ],
+      "returns": [
+        {"name": "timerId", "type": "integer", "desc": "Handle that can be passed to ClearTimeout()."}
+      ],
+      "summary": "Schedules a one-shot callback after a delay in milliseconds.",
+      "notes": "Runs inside its own coroutine, so Wait() is allowed inside fn.",
+      "example": "local timer = SetTimeout(3000, function()\n    print('3 seconds passed')\nend)"
+    },
+    {
+      "name": "ClearTimeout",
+      "aliases": ["Citizen.ClearTimeout"],
+      "category": "Scheduler",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "timerId", "type": "integer", "desc": "Timer ID returned by SetTimeout()."}
+      ],
+      "returns": [],
+      "summary": "Cancels a pending timeout before it fires.",
+      "notes": "Safe to call with an already-fired or unknown timer ID.",
+      "example": "local t = SetTimeout(5000, function() print('never') end)\nClearTimeout(t)"
+    },
+    {
+      "name": "Citizen.Trace",
+      "aliases": ["RconPrint"],
+      "category": "Scheduler",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "text", "type": "string", "desc": "Message to write to the server console or client log/F8 console."}
+      ],
+      "returns": [],
+      "summary": "Writes a line to the resource host output log.",
+      "notes": "On the client, output appears in vimp.log and the F8 console.",
+      "example": "Citizen.Trace('resource initialized')"
+    },
+    {
+      "name": "promise.new",
+      "category": "Scheduler",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [],
+      "returns": [
+        {"name": "p", "type": "promise", "desc": "Pending promise object with :resolve(val), :reject(err), and :next(fn)."}
+      ],
+      "summary": "Creates a new pending promise for asynchronous workflows.",
+      "notes": "Await resolution in a coroutine with Citizen.Await(p), or attach a continuation with p:next(fn).",
+      "example": "local p = promise.new()\nSetTimeout(100, function() p:resolve(42) end)\nlocal value = Citizen.Await(p)"
+    },
+    {
+      "name": "Citizen.Await",
+      "category": "Scheduler",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "p", "type": "promise", "desc": "Promise created with promise.new()."}
+      ],
+      "returns": [
+        {"name": "value", "type": "any", "desc": "Resolved value passed to p:resolve(value)."}
+      ],
+      "summary": "Yields the current thread until a promise resolves or rejects.",
+      "notes": "Must be called inside a coroutine thread. Raises an error if the promise is rejected.",
+      "example": "local result = Citizen.Await(p)"
+    },
+    {
+      "name": "AddEventHandler",
+      "category": "Events",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "eventName", "type": "string", "desc": "Event name to listen for."},
+        {"name": "handler", "type": "function", "desc": "Callback invoked with the event arguments. Runs in its own coroutine."}
+      ],
+      "returns": [
+        {"name": "cookie", "type": "table", "desc": "Handler cookie ({ key, name }) that can be passed to RemoveEventHandler()."}
+      ],
+      "summary": "Registers a handler for local (and, if registered with RegisterNetEvent, network) events.",
+      "notes": "Inside a network event handler, the global `source` holds the sender's player ID (on server) or 65535 (on client from server). Local events leave `source` nil.",
+      "example": "local h = AddEventHandler('onResourceStart', function(resName)\n    print('started:', resName)\nend)"
+    },
+    {
+      "name": "RemoveEventHandler",
+      "category": "Events",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "cookie", "type": "table", "desc": "Handler cookie returned by AddEventHandler() or RegisterNetEvent()."}
+      ],
+      "returns": [],
+      "summary": "Unregisters a previously added event handler.",
+      "notes": "Safe to call if the handler was already removed.",
+      "example": "RemoveEventHandler(h)"
+    },
+    {
+      "name": "RegisterNetEvent",
+      "aliases": ["RegisterServerEvent", "AddNetEventHandler"],
+      "category": "Events",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "eventName", "type": "string", "desc": "Event name allowed to be triggered from the remote side."},
+        {"name": "handler", "type": "function", "optional": true, "desc": "Optional handler function to attach immediately."}
+      ],
+      "returns": [
+        {"name": "cookie", "type": "table|nil", "desc": "Event handler cookie if handler was provided, otherwise nil."}
+      ],
+      "summary": "Marks an event as safe to receive over the network and optionally attaches a handler.",
+      "notes": "Security: incoming network events (TriggerServerEvent / TriggerClientEvent) are dropped unless RegisterNetEvent(name) was called for that name in the receiving resource.",
+      "example": "RegisterNetEvent('myres:buyItem', function(itemId, count)\n    local src = source\n    print(('player %d wants %dx %s'):format(src, count, itemId))\nend)"
+    },
+    {
+      "name": "TriggerEvent",
+      "category": "Events",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "eventName", "type": "string", "desc": "Event name to dispatch locally."},
+        {"name": "...", "type": "any", "optional": true, "desc": "Arguments serialized via msgpack and delivered to all local resources."}
+      ],
+      "returns": [],
+      "summary": "Dispatches a local event to all resources on the same side (server or client).",
+      "notes": "Arguments are copied through msgpack (supporting tables, primitives, vector2/3/4, quat, and function references).",
+      "example": "TriggerEvent('myres:stateUpdated', { ok = true })"
+    },
+    {
+      "name": "TriggerEventInternal",
+      "category": "Events",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "eventName", "type": "string", "desc": "Event name to dispatch locally."},
+        {"name": "payload", "type": "string", "desc": "Pre-packed msgpack argument array."}
+      ],
+      "returns": [],
+      "summary": "Low-level variant of TriggerEvent taking a pre-encoded msgpack payload.",
+      "notes": "Used internally by libraries and bridges that pack arguments once.",
+      "example": "TriggerEventInternal('myres:raw', msgpack.pack_args(1, 2))"
+    },
+    {
+      "name": "CancelEvent",
+      "category": "Events",
+      "side": "server",
+      "origin": "fivem",
+      "params": [],
+      "returns": [],
+      "summary": "Marks the currently running server event as canceled.",
+      "notes": "Server-only. Used in cancelable server events such as chatMessage, weaponDamageEvent, and playerConnecting, or custom TriggerEvent chains checked via WasEventCanceled().",
+      "example": "AddEventHandler('chatMessage', function(playerId, name, msg)\n    if msg:find('badword') then CancelEvent() end\nend)"
+    },
+    {
+      "name": "WasEventCanceled",
+      "category": "Events",
+      "side": "server",
+      "origin": "fivem",
+      "params": [],
+      "returns": [
+        {"name": "canceled", "type": "boolean", "desc": "True if any handler called CancelEvent() during the last TriggerEvent."}
+      ],
+      "summary": "Checks whether the most recent local server event was canceled.",
+      "notes": "Server-only. Call immediately after TriggerEvent().",
+      "example": "TriggerEvent('myres:beforeAction', src)\nif WasEventCanceled() then return end"
+    },
+    {
+      "name": "GetInvokingResource",
+      "category": "Events",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [],
+      "returns": [
+        {"name": "resourceName", "type": "string|nil", "desc": "Name of the resource that triggered the current event or export, or nil if invoked by the same resource or host."}
+      ],
+      "summary": "Returns the resource name that invoked the current event handler or export.",
+      "notes": "Returns nil when called from the same resource or from a network/host event.",
+      "example": "exports('doWork', function()\n    print('called by:', GetInvokingResource() or 'self')\nend)"
+    },
+    {
+      "name": "TriggerClientEvent",
+      "category": "Events",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "eventName", "type": "string", "desc": "Client network event name (must be registered with RegisterNetEvent on the client)."},
+        {"name": "target", "type": "integer|string", "desc": "Target player server ID, or -1 to broadcast to all connected players."},
+        {"name": "...", "type": "any", "optional": true, "desc": "Arguments serialized via msgpack."}
+      ],
+      "returns": [],
+      "summary": "Sends a reliable network event from the server to one client or all clients (-1).",
+      "notes": "TriggerClientEvent('chat:addMessage', target, msg) also prints directly into VI:MP's built-in chat (string or table with args, truncated at 150 chars).",
+      "example": "TriggerClientEvent('myres:notify', source, 'Welcome to Vice City!')"
+    },
+    {
+      "name": "TriggerClientEventInternal",
+      "category": "Events",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "eventName", "type": "string", "desc": "Client event name."},
+        {"name": "target", "type": "integer|string", "desc": "Target player server ID or -1."},
+        {"name": "payload", "type": "string", "desc": "Pre-packed msgpack payload bytes."},
+        {"name": "len", "type": "integer", "units": "bytes", "desc": "Payload length (kept for FiveM signature compatibility)."}
+      ],
+      "returns": [],
+      "summary": "Sends a pre-packed msgpack payload to one or all clients.",
+      "notes": "Useful when broadcasting the same large table to many clients without re-encoding.",
+      "example": "local bin = msgpack.pack_args({ x = 1 })\nTriggerClientEventInternal('myres:sync', -1, bin, #bin)"
+    },
+    {
+      "name": "TriggerLatentClientEvent",
+      "category": "Events",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "eventName", "type": "string", "desc": "Client event name."},
+        {"name": "target", "type": "integer|string", "desc": "Target player server ID or -1."},
+        {"name": "bps", "type": "integer", "units": "bytes/sec", "desc": "Maximum transfer rate in bytes per second (0 defaults to 25000 bytes/sec)."},
+        {"name": "...", "type": "any", "optional": true, "desc": "Arguments serialized via msgpack."}
+      ],
+      "returns": [],
+      "summary": "Streams a large server-to-client event in rate-limited chunks without blocking gameplay traffic.",
+      "notes": "Use for large payloads (inventories, catalog data, map configs) so normal pose/event traffic stays smooth.",
+      "example": "TriggerLatentClientEvent('myres:catalog', source, 50000, bigTable)"
+    },
+    {
+      "name": "TriggerLatentClientEventInternal",
+      "category": "Events",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "eventName", "type": "string", "desc": "Client event name."},
+        {"name": "target", "type": "integer|string", "desc": "Target player server ID or -1."},
+        {"name": "payload", "type": "string", "desc": "Pre-packed msgpack payload bytes."},
+        {"name": "len", "type": "integer", "units": "bytes", "desc": "Payload length."},
+        {"name": "bps", "type": "integer", "units": "bytes/sec", "desc": "Maximum transfer rate in bytes per second (0 defaults to 25000)."}
+      ],
+      "returns": [],
+      "summary": "Pre-packed variant of TriggerLatentClientEvent.",
+      "notes": "Avoids re-packing when streaming large payloads.",
+      "example": "local bin = msgpack.pack_args(bigTable)\nTriggerLatentClientEventInternal('myres:catalog', -1, bin, #bin, 50000)"
+    },
+    {
+      "name": "TriggerServerEvent",
+      "category": "Events",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "eventName", "type": "string", "desc": "Server event name (must be registered with RegisterNetEvent on the server)."},
+        {"name": "...", "type": "any", "optional": true, "desc": "Arguments serialized via msgpack."}
+      ],
+      "returns": [],
+      "summary": "Sends a reliable network event from the client to the server.",
+      "notes": "Subject to server rate limiters (rateLimiter_netEvent_rate, rateLimiter_netEventFlood_rate, rateLimiter_netEventSize_rate).",
+      "example": "TriggerServerEvent('myres:requestSpawn', vector3(10.0, 20.0, 30.0))"
+    },
+    {
+      "name": "TriggerServerEventInternal",
+      "category": "Events",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "eventName", "type": "string", "desc": "Server event name."},
+        {"name": "payload", "type": "string", "desc": "Pre-packed msgpack payload bytes."},
+        {"name": "len", "type": "integer", "units": "bytes", "desc": "Payload length."}
+      ],
+      "returns": [],
+      "summary": "Sends a pre-packed msgpack event from the client to the server.",
+      "notes": "Low-level counterpart to TriggerServerEvent.",
+      "example": "local bin = msgpack.pack_args('hello')\nTriggerServerEventInternal('myres:raw', bin, #bin)"
+    },
+    {
+      "name": "TriggerLatentServerEvent",
+      "category": "Events",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "eventName", "type": "string", "desc": "Server event name."},
+        {"name": "bps", "type": "integer", "units": "bytes/sec", "desc": "Maximum upload rate in bytes per second (0 defaults to 25000 bytes/sec)."},
+        {"name": "...", "type": "any", "optional": true, "desc": "Arguments serialized via msgpack."}
+      ],
+      "returns": [],
+      "summary": "Streams a large client-to-server event in rate-limited chunks.",
+      "notes": "Prevents big client uploads from spiking latency or tripping burst limits.",
+      "example": "TriggerLatentServerEvent('myres:uploadLayout', 25000, layoutData)"
+    },
+    {
+      "name": "TriggerLatentServerEventInternal",
+      "category": "Events",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "eventName", "type": "string", "desc": "Server event name."},
+        {"name": "payload", "type": "string", "desc": "Pre-packed msgpack payload bytes."},
+        {"name": "len", "type": "integer", "units": "bytes", "desc": "Payload length."},
+        {"name": "bps", "type": "integer", "units": "bytes/sec", "desc": "Maximum upload rate in bytes per second (0 defaults to 25000)."}
+      ],
+      "returns": [],
+      "summary": "Pre-packed variant of TriggerLatentServerEvent.",
+      "notes": "Low-level counterpart to TriggerLatentServerEvent.",
+      "example": "local bin = msgpack.pack_args(layoutData)\nTriggerLatentServerEventInternal('myres:uploadLayout', bin, #bin, 25000)"
+    },
+    {
+      "name": "RegisterResourceAsEventHandler",
+      "category": "Events",
+      "side": "shared",
+      "origin": "stub",
+      "params": [],
+      "returns": [],
+      "summary": "Compatibility no-op from FiveM's legacy event registration.",
+      "notes": "Provided so FiveM scripts that call it load without errors.",
+      "example": "RegisterResourceAsEventHandler()"
+    },
+    {
+      "name": "exports",
+      "category": "Exports",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "name", "type": "string", "desc": "Exported function name when registering: exports('fn', callback)."},
+        {"name": "fn", "type": "function", "desc": "Function to expose to other resources on the same side."}
+      ],
+      "returns": [],
+      "summary": "Declares or invokes cross-resource exported functions (exports('name', fn) and exports.res:name(...)).",
+      "notes": "Supports both exports('name', fn) and manifest export / server_export directives, plus FiveM's __cfx_export_<resource>_<name> bridge event scheme. Exported functions may call Wait(), and callbacks/functions can be passed across resources.",
+      "example": "-- In resource 'economy':\nexports('getBalance', function(playerId) return 500 end)\n\n-- In another resource:\nlocal money = exports.economy:getBalance(source)"
+    },
+    {
+      "name": "GlobalState",
+      "category": "State Bags",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [],
+      "returns": [],
+      "summary": "Global replicated state bag table (bag name 'global').",
+      "notes": "Assigning GlobalState.key = val on the server replicates automatically to all clients. On clients, GlobalState.key = val stays local unless :set(key, val, true) is used (server only accepts client writes to the client's own player:<id> bag).",
+      "example": "-- Server:\nGlobalState.serverMode = 'freeroam'\n-- Client:\nprint(GlobalState.serverMode)"
+    },
+    {
+      "name": "Player",
+      "category": "State Bags",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "serverId", "type": "integer", "desc": "Player server ID (or -1 on the client for the local player)."}
+      ],
+      "returns": [
+        {"name": "wrapper", "type": "table", "desc": "Object exposing .state bag ('player:<serverId>')."}
+      ],
+      "summary": "Returns a state bag wrapper for a player.",
+      "notes": "Use Player(id).state.job = 'police' on the server to replicate to all clients, or Player(id).state:set('key', val, replicated).",
+      "example": "Player(source).state:set('duty', true, true)"
+    },
+    {
+      "name": "LocalPlayer",
+      "category": "State Bags",
+      "side": "client",
+      "origin": "fivem",
+      "params": [],
+      "returns": [],
+      "summary": "Shorthand for Player(-1) on the client, exposing LocalPlayer.state.",
+      "notes": "LocalPlayer.state:set('key', val, true) replicates to the server (the server validates that a client may only write to its own player:<id> bag).",
+      "example": "LocalPlayer.state:set('radioChannel', 5, true)"
+    },
+    {
+      "name": "Entity",
+      "category": "State Bags",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "entityId", "type": "integer", "desc": "Entity handle / network ID."}
+      ],
+      "returns": [
+        {"name": "wrapper", "type": "table", "desc": "Object exposing .state bag ('entity:<entityId>')."}
+      ],
+      "summary": "Returns a state bag wrapper for an entity.",
+      "notes": "Backed by bag 'entity:<id>'. On the server, writes replicate to clients by default.",
+      "example": "Entity(vehNetId).state.fuel = 85.0"
+    },
+    {
+      "name": "GetStateBagValue",
+      "category": "State Bags",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "bagName", "type": "string", "desc": "Bag identifier ('global', 'player:<id>', 'entity:<id>')."},
+        {"name": "key", "type": "string", "desc": "Key name inside the bag."}
+      ],
+      "returns": [
+        {"name": "value", "type": "any", "desc": "Unpacked Lua value, or nil if absent."}
+      ],
+      "summary": "Reads a value directly from a named state bag.",
+      "notes": "Unpacks the stored msgpack value.",
+      "example": "local mode = GetStateBagValue('global', 'serverMode')"
+    },
+    {
+      "name": "SetStateBagValue",
+      "category": "State Bags",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "bagName", "type": "string", "desc": "Bag identifier."},
+        {"name": "key", "type": "string", "desc": "Key name."},
+        {"name": "payload", "type": "string", "desc": "msgpack-encoded value bytes."},
+        {"name": "len", "type": "integer", "units": "bytes", "desc": "Payload byte length."},
+        {"name": "replicated", "type": "boolean", "desc": "Whether to replicate across the network."}
+      ],
+      "returns": [],
+      "summary": "Low-level setter for writing a pre-packed value into a state bag.",
+      "notes": "For normal scripting, prefer GlobalState / Player(id).state / Entity(id).state.",
+      "example": "local p = msgpack.pack(100)\nSetStateBagValue('global', 'taxRate', p, #p, true)"
+    },
+    {
+      "name": "StateBagHasKey",
+      "category": "State Bags",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "bagName", "type": "string", "desc": "Bag identifier."},
+        {"name": "key", "type": "string", "desc": "Key name to test."}
+      ],
+      "returns": [
+        {"name": "exists", "type": "boolean", "desc": "True if the key exists in the bag."}
+      ],
+      "summary": "Checks whether a key is present in a state bag.",
+      "notes": "Does not unpack the stored payload.",
+      "example": "if StateBagHasKey('global', 'weatherLock') then print('locked') end"
+    },
+    {
+      "name": "GetStateBagKeys",
+      "category": "State Bags",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "bagName", "type": "string", "desc": "Bag identifier."}
+      ],
+      "returns": [
+        {"name": "keys", "type": "table", "desc": "Array of key strings stored in the bag."}
+      ],
+      "summary": "Lists all keys currently present in a server state bag.",
+      "notes": "Server-only.",
+      "example": "for _, k in ipairs(GetStateBagKeys('global')) do print(k) end"
+    },
+    {
+      "name": "AddStateBagChangeHandler",
+      "category": "State Bags",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "keyFilter", "type": "string|nil", "desc": "Exact key name to match, or nil/'' for any key."},
+        {"name": "bagFilter", "type": "string|nil", "desc": "Exact bag name to match (e.g. 'global'), or nil/'' for any bag."},
+        {"name": "handler", "type": "function", "desc": "Callback(bagName, key, value, reserved, replicated)."}
+      ],
+      "returns": [
+        {"name": "cookie", "type": "integer", "desc": "Handler ID for RemoveStateBagChangeHandler()."}
+      ],
+      "summary": "Subscribes to changes in state bags matching the given key and bag filters.",
+      "notes": "Handler runs in its own coroutine.",
+      "example": "AddStateBagChangeHandler('duty', nil, function(bagName, key, value)\n    local playerId = GetPlayerFromStateBagName(bagName)\n    print(('player %d duty = %s'):format(playerId, tostring(value)))\nend)"
+    },
+    {
+      "name": "RemoveStateBagChangeHandler",
+      "category": "State Bags",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "cookie", "type": "integer", "desc": "Handler ID returned by AddStateBagChangeHandler()."}
+      ],
+      "returns": [],
+      "summary": "Removes a previously registered state bag change handler.",
+      "notes": "",
+      "example": "RemoveStateBagChangeHandler(cookie)"
+    },
+    {
+      "name": "GetPlayerFromStateBagName",
+      "category": "State Bags",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "bagName", "type": "string", "desc": "State bag name such as 'player:4'."}
+      ],
+      "returns": [
+        {"name": "playerId", "type": "integer", "desc": "Player server ID, or 0 if bagName is not a player bag."}
+      ],
+      "summary": "Extracts the numeric player server ID from a 'player:<id>' state bag name.",
+      "notes": "",
+      "example": "local id = GetPlayerFromStateBagName('player:7') -- 7"
+    },
+    {
+      "name": "GetEntityFromStateBagName",
+      "category": "State Bags",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "bagName", "type": "string", "desc": "State bag name such as 'entity:12'."}
+      ],
+      "returns": [
+        {"name": "entityId", "type": "integer", "desc": "Entity network ID, or 0 if bagName is not an entity bag."}
+      ],
+      "summary": "Extracts the numeric entity ID from an 'entity:<id>' state bag name.",
+      "notes": "This is the network ID on both sides, not a local handle. It does not check liveness.",
+      "example": "local ent = GetEntityFromStateBagName('entity:12') -- 12"
+    },
+    {
+      "name": "GetEntityHandleFromStateBagName",
+      "category": "State Bags",
+      "side": "shared",
+      "origin": "vimp",
+      "params": [
+        {"name": "bagName", "type": "string", "desc": "Canonical state bag name such as 'entity:12'."}
+      ],
+      "returns": [
+        {"name": "entity", "type": "integer", "desc": "Live client handle or tracked server network ID; 0 if invalid, absent, or not in scope."}
+      ],
+      "summary": "Resolves an entity state bag name against the current entity registry.",
+      "notes": "Unlike GetEntityFromStateBagName, checks liveness. Re-resolve after yielding instead of retaining the handle.",
+      "example": "local vehicle = GetEntityHandleFromStateBagName(bagName)"
+    },
+    {
+      "name": "GetEntityStateBagNameFromHandle",
+      "category": "State Bags",
+      "side": "shared",
+      "origin": "vimp",
+      "params": [
+        {"name": "entity", "type": "integer", "desc": "Local client entity handle, or a server entity network ID."}
+      ],
+      "returns": [
+        {"name": "bagName", "type": "string|nil", "desc": "The canonical bag name, or nil when the entity is not tracked or not shared."}
+      ],
+      "summary": "Resolves the state bag name for a live entity without creating a bag.",
+      "notes": "Entity(id).state still takes the network ID, not a local handle.",
+      "example": "local bagName = GetEntityStateBagNameFromHandle(vehicle)"
+    },
+    {
+      "name": "EnsureEntityStateBag",
+      "category": "State Bags",
+      "side": "shared",
+      "origin": "stub",
+      "params": [
+        {"name": "entity", "type": "integer", "desc": "Entity handle."}
+      ],
+      "returns": [],
+      "summary": "Compatibility no-op; entity state bags are created lazily in VI:MP.",
+      "notes": "",
+      "example": "EnsureEntityStateBag(veh)"
+    },
+    {
+      "name": "RegisterCommand",
+      "category": "Commands & ACE",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "name", "type": "string", "desc": "Command name without leading slash (lowercased automatically)."},
+        {"name": "handler", "type": "function", "desc": "Callback(source, args, rawCommand). source is 0 from server console or player ID from chat."},
+        {"name": "restricted", "type": "boolean", "optional": true, "desc": "If true on the server, caller must have ACE permission 'command.<name>'."}
+      ],
+      "returns": [],
+      "summary": "Registers a console/chat command (or +cmd/-cmd keymap action on the client).",
+      "notes": "Server commands are listed in /info.json for Tab completion and /help in chat. Client commands run from the F8 console, ExecuteCommand(), and RegisterKeyMapping(). Stopping a resource removes its commands.",
+      "example": "RegisterCommand('heal', function(src, args, raw)\n    print('heal called by', src, table.concat(args, ' '))\nend, true)"
+    },
+    {
+      "name": "ExecuteCommand",
+      "category": "Commands & ACE",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "commandString", "type": "string", "desc": "Command line to execute (e.g. 'restart myres')."}
+      ],
+      "returns": [],
+      "summary": "Executes a command string as the current resource.",
+      "notes": "On the server, runs as principal 'resource.<name>' and requires matching ACE permissions (e.g. add_ace resource.myadmin command.restart allow). Execution is deferred until after the calling script returns.",
+      "example": "ExecuteCommand('ensure my-resource')"
+    },
+    {
+      "name": "ExecutePlayerCommand",
+      "category": "Commands & ACE",
+      "side": "server",
+      "origin": "vimp",
+      "params": [
+        {"name": "playerId", "type": "integer", "desc": "Player server ID on whose behalf the command runs."},
+        {"name": "commandString", "type": "string", "desc": "Command line (leading '/' optional), e.g. '/car sedan'."}
+      ],
+      "returns": [
+        {"name": "ran", "type": "boolean", "desc": "True if a matching command existed and ran."}
+      ],
+      "summary": "VI:MP extension: runs a command on behalf of a player using that player's ACE permissions.",
+      "notes": "Built for custom chat resources that cancel chatMessage and dispatch commands themselves.",
+      "example": "local ok = ExecutePlayerCommand(source, '/tp 2')"
+    },
+    {
+      "name": "GetRegisteredCommands",
+      "category": "Commands & ACE",
+      "side": "server",
+      "origin": "fivem",
+      "params": [],
+      "returns": [
+        {"name": "commands", "type": "table", "desc": "Array of { name = string, resource = string, arity = -1 }."}
+      ],
+      "summary": "Returns all commands registered by server resources.",
+      "notes": "Server-only.",
+      "example": "for _, c in ipairs(GetRegisteredCommands()) do print(c.name, c.resource) end"
+    },
+    {
+      "name": "GetResourceCommands",
+      "category": "Commands & ACE",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "resourceName", "type": "string", "desc": "Resource name to filter by."}
+      ],
+      "returns": [
+        {"name": "commands", "type": "table", "desc": "Array of { name, resource, arity } registered by that resource."}
+      ],
+      "summary": "Returns all commands registered by a specific server resource.",
+      "notes": "Server-only.",
+      "example": "local cmds = GetResourceCommands('admin')"
+    },
+    {
+      "name": "IsPrincipalAceAllowed",
+      "category": "Commands & ACE",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "principal", "type": "string", "desc": "Principal string (e.g. 'group.admin', 'resource.myadmin', 'identifier.license:...')."},
+        {"name": "object", "type": "string", "desc": "ACE object string (e.g. 'command.kick')."}
+      ],
+      "returns": [
+        {"name": "allowed", "type": "boolean", "desc": "True if ACE rules allow object for principal."}
+      ],
+      "summary": "Evaluates whether a given ACE principal has permission for an object.",
+      "notes": "Server-only. Evaluates rules configured via add_ace and add_principal in server.cfg.",
+      "example": "if IsPrincipalAceAllowed('group.mod', 'command.kick') then print('can kick') end"
+    },
+    {
+      "name": "IsPlayerAceAllowed",
+      "category": "Commands & ACE",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "playerId", "type": "integer|string", "desc": "Player server ID."},
+        {"name": "object", "type": "string", "desc": "ACE object string (e.g. 'command.ban')."}
+      ],
+      "returns": [
+        {"name": "allowed", "type": "boolean", "desc": "True if any of the player's identifiers/groups is allowed."}
+      ],
+      "summary": "Checks whether a connected player has the specified ACE permission.",
+      "notes": "Server-only. Checks builtin.everyone, player.<id>, and identifier.<ident> principals.",
+      "example": "if not IsPlayerAceAllowed(source, 'admin.menu') then return end"
+    },
+    {
+      "name": "IsAceAllowed",
+      "category": "Commands & ACE",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "object", "type": "string", "desc": "ACE object string."}
+      ],
+      "returns": [
+        {"name": "allowed", "type": "boolean", "desc": "True if the current invoker (player `source` > 0, else 'resource.<name>') is allowed."}
+      ],
+      "summary": "Checks ACE permission for the current execution context (active player source or current resource).",
+      "notes": "Server-only.",
+      "example": "if IsAceAllowed('command.restart') then ExecuteCommand('restart map') end"
+    },
+    {
+      "name": "GetConvar",
+      "category": "Convars",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "name", "type": "string", "desc": "Convar name."},
+        {"name": "defaultValue", "type": "string", "desc": "Value returned if the convar is not set."}
+      ],
+      "returns": [
+        {"name": "value", "type": "string", "desc": "Convar value or defaultValue."}
+      ],
+      "summary": "Reads a string convar value.",
+      "notes": "Clients receive replicated convars set with `setr` or `SetConvarReplicated`.",
+      "example": "local host = GetConvar('sv_hostname', 'VI:MP')"
+    },
+    {
+      "name": "GetConvarInt",
+      "category": "Convars",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "name", "type": "string", "desc": "Convar name."},
+        {"name": "defaultValue", "type": "integer", "desc": "Fallback integer if unset or non-numeric."}
+      ],
+      "returns": [
+        {"name": "value", "type": "integer", "desc": "Floored integer value or defaultValue."}
+      ],
+      "summary": "Reads a convar as an integer.",
+      "notes": "",
+      "example": "local maxClients = GetConvarInt('sv_maxclients', 32)"
+    },
+    {
+      "name": "GetConvarFloat",
+      "category": "Convars",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "name", "type": "string", "desc": "Convar name."},
+        {"name": "defaultValue", "type": "number", "desc": "Fallback float if unset or non-numeric."}
+      ],
+      "returns": [
+        {"name": "value", "type": "number", "desc": "Floating-point value or defaultValue."}
+      ],
+      "summary": "Reads a convar as a floating-point number.",
+      "notes": "",
+      "example": "local tax = GetConvarFloat('myres_tax', 0.05)"
+    },
+    {
+      "name": "GetConvarBool",
+      "category": "Convars",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "name", "type": "string", "desc": "Convar name."},
+        {"name": "defaultValue", "type": "boolean", "desc": "Fallback boolean if unset."}
+      ],
+      "returns": [
+        {"name": "value", "type": "boolean", "desc": "True only when the convar string equals 'true' or '1'."}
+      ],
+      "summary": "Reads a convar as a boolean.",
+      "notes": "",
+      "example": "local debugOn = GetConvarBool('myres_debug', false)"
+    },
+    {
+      "name": "SetConvar",
+      "category": "Convars",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "name", "type": "string", "desc": "Convar name."},
+        {"name": "value", "type": "string", "desc": "New value (converted with tostring)."}
+      ],
+      "returns": [],
+      "summary": "Sets a server-only convar at runtime.",
+      "notes": "Updating live convars such as vimp_autoreload, vimp_time, vimp_weather, vimp_time_scale, or rateLimiter_* takes effect immediately.",
+      "example": "SetConvar('vimp_weather', 'am_rain')"
+    },
+    {
+      "name": "SetConvarReplicated",
+      "aliases": ["SetConvarServerInfo"],
+      "category": "Convars",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "name", "type": "string", "desc": "Convar name."},
+        {"name": "value", "type": "string", "desc": "New value replicated to all connected and future clients."}
+      ],
+      "returns": [],
+      "summary": "Sets a convar and replicates it to every client.",
+      "notes": "Triggers AddConvarChangeListener callbacks on both server and clients.",
+      "example": "SetConvarReplicated('vimp_builtin_ui', 'off')"
+    },
+    {
+      "name": "AddConvarChangeListener",
+      "category": "Convars",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "filter", "type": "string|nil", "desc": "Convar name pattern supporting '*' wildcards, or nil/'' for all convars."},
+        {"name": "handler", "type": "function", "desc": "Callback(convarName, reserved)."}
+      ],
+      "returns": [
+        {"name": "cookie", "type": "integer", "desc": "Listener ID for RemoveConvarChangeListener()."}
+      ],
+      "summary": "Registers a callback fired when a matching convar changes.",
+      "notes": "",
+      "example": "AddConvarChangeListener('vimp_*', function(name)\n    print('changed:', name, GetConvar(name, ''))\nend)"
+    },
+    {
+      "name": "RemoveConvarChangeListener",
+      "category": "Convars",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "cookie", "type": "integer", "desc": "Listener ID returned by AddConvarChangeListener()."}
+      ],
+      "returns": [],
+      "summary": "Unregisters a convar change listener.",
+      "notes": "",
+      "example": "RemoveConvarChangeListener(cookie)"
+    },
+    {
+      "name": "GetPlayers",
+      "category": "Players",
+      "side": "server",
+      "origin": "fivem",
+      "params": [],
+      "returns": [
+        {"name": "players", "type": "table", "desc": "Array of connected player server IDs as strings (e.g. {'1', '2'})."}
+      ],
+      "summary": "Returns a list of all currently connected player IDs.",
+      "notes": "Matches FiveM's behavior of returning string IDs.",
+      "example": "for _, id in ipairs(GetPlayers()) do\n    print(id, GetPlayerName(id))\nend"
+    },
+    {
+      "name": "GetNumPlayerIndices",
+      "category": "Players",
+      "side": "server",
+      "origin": "fivem",
+      "params": [],
+      "returns": [
+        {"name": "count", "type": "integer", "desc": "Number of connected players."}
+      ],
+      "summary": "Returns the count of currently connected players.",
+      "notes": "",
+      "example": "print('online:', GetNumPlayerIndices())"
+    },
+    {
+      "name": "GetPlayerFromIndex",
+      "category": "Players",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "index", "type": "integer", "desc": "Zero-based player list index (0 .. GetNumPlayerIndices() - 1)."}
+      ],
+      "returns": [
+        {"name": "playerId", "type": "string|nil", "desc": "Player server ID as string, or nil if out of bounds."}
+      ],
+      "summary": "Gets a player server ID by 0-based index.",
+      "notes": "",
+      "example": "for i = 0, GetNumPlayerIndices() - 1 do\n    print(GetPlayerFromIndex(i))\nend"
+    },
+    {
+      "name": "DoesPlayerExist",
+      "category": "Players",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "playerId", "type": "integer|string", "desc": "Player server ID."}
+      ],
+      "returns": [
+        {"name": "exists", "type": "boolean", "desc": "True if the player is currently connected."}
+      ],
+      "summary": "Checks whether a player server ID corresponds to a connected player.",
+      "notes": "",
+      "example": "if DoesPlayerExist(targetId) then print(GetPlayerName(targetId)) end"
+    },
+    {
+      "name": "GetPlayerName",
+      "category": "Players",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "player", "type": "integer|string", "desc": "Server: player server ID. Client: local player index (-1, PlayerId(), or GetPlayerFromServerId(id))."}
+      ],
+      "returns": [
+        {"name": "name", "type": "string|nil", "desc": "Display name of the player, or nil if unknown."}
+      ],
+      "summary": "Returns a player's display name.",
+      "notes": "On the client, pass PlayerId() / -1 for yourself or an index from GetActivePlayers() / GetPlayerFromServerId().",
+      "example": "print('Hello', GetPlayerName(source))"
+    },
+    {
+      "name": "GetPlayerIdentifiers",
+      "category": "Players",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "playerId", "type": "integer|string", "desc": "Player server ID (also works during playerConnecting with the temporary source ID)."}
+      ],
+      "returns": [
+        {"name": "identifiers", "type": "table", "desc": "Array of identifier strings: license:<key>, license2:<key>, vimp:<name>, ip:<addr>."}
+      ],
+      "summary": "Returns all identifiers associated with a player.",
+      "notes": "VI:MP generates a stable cryptographic install key for license: / license2: (signed during handshake). There are no Steam/Discord/Cfx.re hardware tokens.",
+      "example": "for _, ident in ipairs(GetPlayerIdentifiers(source)) do print(ident) end"
+    },
+    {
+      "name": "GetPlayerIdentifier",
+      "category": "Players",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "playerId", "type": "integer|string", "desc": "Player server ID."},
+        {"name": "index", "type": "integer", "desc": "Zero-based index into GetPlayerIdentifiers(playerId)."}
+      ],
+      "returns": [
+        {"name": "identifier", "type": "string|nil", "desc": "Identifier string at that index, or nil."}
+      ],
+      "summary": "Returns a single player identifier by 0-based index.",
+      "notes": "Index 0 is license:<key> when the client provided an identity key.",
+      "example": "local primary = GetPlayerIdentifier(source, 0)"
+    },
+    {
+      "name": "GetNumPlayerIdentifiers",
+      "category": "Players",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "playerId", "type": "integer|string", "desc": "Player server ID."}
+      ],
+      "returns": [
+        {"name": "count", "type": "integer", "desc": "Number of identifiers for the player."}
+      ],
+      "summary": "Returns the number of identifiers available for a player.",
+      "notes": "",
+      "example": "local n = GetNumPlayerIdentifiers(source)"
+    },
+    {
+      "name": "GetPlayerIdentifierByType",
+      "category": "Players",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "playerId", "type": "integer|string", "desc": "Player server ID."},
+        {"name": "kind", "type": "string", "desc": "Prefix without colon: 'license', 'license2', 'vimp', or 'ip'."}
+      ],
+      "returns": [
+        {"name": "identifier", "type": "string|nil", "desc": "Matching identifier string (including '<kind>:') or nil."}
+      ],
+      "summary": "Finds a player identifier by prefix type.",
+      "notes": "Recommended way to read a player's persistent license key.",
+      "example": "local license = GetPlayerIdentifierByType(source, 'license')"
+    },
+    {
+      "name": "GetPlayerEndpoint",
+      "aliases": ["GetPlayerEP"],
+      "category": "Players",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "playerId", "type": "integer|string", "desc": "Player server ID."}
+      ],
+      "returns": [
+        {"name": "endpoint", "type": "string|nil", "desc": "Remote UDP socket address ('ip:port') or nil."}
+      ],
+      "summary": "Returns the player's remote IP and port.",
+      "notes": "",
+      "example": "print('endpoint:', GetPlayerEndpoint(source))"
+    },
+    {
+      "name": "GetPlayerPing",
+      "category": "Players",
+      "side": "server",
+      "origin": "stub",
+      "params": [
+        {"name": "playerId", "type": "integer|string", "desc": "Player server ID."}
+      ],
+      "returns": [
+        {"name": "ping", "type": "integer", "units": "ms", "desc": "Currently returns 0 on the server."}
+      ],
+      "summary": "Returns a player's ping in milliseconds (stub returning 0).",
+      "notes": "Server-side RTT export to Lua is not wired yet; clients measure RTT directly via /ping.",
+      "example": "local ping = GetPlayerPing(source)"
+    },
+    {
+      "name": "DropPlayer",
+      "category": "Players",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "playerId", "type": "integer|string", "desc": "Player server ID to disconnect."},
+        {"name": "reason", "type": "string", "desc": "Reason displayed to the player and passed to playerDropped."}
+      ],
+      "returns": [],
+      "summary": "Disconnects (kicks) a player from the server with a reason.",
+      "notes": "",
+      "example": "DropPlayer(source, 'AFK timeout')"
+    },
+    {
+      "name": "TempBanPlayer",
+      "category": "Players",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "playerId", "type": "integer|string", "desc": "Player server ID."},
+        {"name": "reason", "type": "string", "desc": "Ban reason."}
+      ],
+      "returns": [],
+      "summary": "Temporarily bans a player for 10 minutes and disconnects them.",
+      "notes": "Persisted in bans.json beside server.cfg when started with --cfg.",
+      "example": "TempBanPlayer(source, 'Spamming events')"
+    },
+    {
+      "name": "GetPlayerPed",
+      "category": "Players",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "player", "type": "integer|string", "desc": "Server: player server ID. Client: local player index (-1, PlayerId(), or GetPlayerFromServerId(id))."}
+      ],
+      "returns": [
+        {"name": "ped", "type": "integer", "desc": "Server: entity ID equal to player ID. Client: integer ped handle (0 if out of range / not spawned)."}
+      ],
+      "summary": "Returns the ped entity handle for a player.",
+      "notes": "On the client, remote players outside vimp_range (default 300 m) have no local ped and return 0.",
+      "example": "local ped = GetPlayerPed(PlayerId())\nlocal pos = GetEntityCoords(ped)"
+    },
+    {
+      "name": "PlayerId",
+      "category": "Players",
+      "side": "client",
+      "origin": "wrapper",
+      "params": [],
+      "returns": [
+        {"name": "playerIndex", "type": "integer", "desc": "Local player index from GTA VI's GET_PLAYER_INDEX."}
+      ],
+      "summary": "Returns the local player's client-side player index.",
+      "notes": "Remote players use synthetic indices 1000 + serverId.",
+      "example": "local me = PlayerId()\nprint('my server id:', GetPlayerServerId(me))"
+    },
+    {
+      "name": "GetPlayerServerId",
+      "category": "Players",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "playerIndex", "type": "integer", "desc": "Client player index (-1, PlayerId(), or index from GetActivePlayers())."}
+      ],
+      "returns": [
+        {"name": "serverId", "type": "integer", "desc": "Player's server ID, or 0 if invalid."}
+      ],
+      "summary": "Converts a client player index into its server ID.",
+      "notes": "",
+      "example": "local myServerId = GetPlayerServerId(PlayerId())"
+    },
+    {
+      "name": "GetPlayerFromServerId",
+      "category": "Players",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "serverId", "type": "integer", "desc": "Player server ID."}
+      ],
+      "returns": [
+        {"name": "playerIndex", "type": "integer", "desc": "Client player index, or -1 if that player is not known on the client."}
+      ],
+      "summary": "Converts a server ID into a client-side player index.",
+      "notes": "",
+      "example": "local idx = GetPlayerFromServerId(targetServerId)\nif idx ~= -1 then print(GetPlayerName(idx)) end"
+    },
+    {
+      "name": "GetActivePlayers",
+      "category": "Players",
+      "side": "client",
+      "origin": "fivem",
+      "params": [],
+      "returns": [
+        {"name": "players", "type": "table", "desc": "Array of client player indices including the local player."}
+      ],
+      "summary": "Returns all active player indices known to the client.",
+      "notes": "Only includes remote players currently in scope (within vimp_range, default 300 m).",
+      "example": "for _, p in ipairs(GetActivePlayers()) do\n    print(GetPlayerServerId(p), GetPlayerName(p))\nend"
+    },
+    {
+      "name": "NetworkIsPlayerActive",
+      "aliases": ["NetworkIsPlayerConnected"],
+      "category": "Players",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "playerIndex", "type": "integer", "desc": "Client player index."}
+      ],
+      "returns": [
+        {"name": "active", "type": "boolean", "desc": "True if the index refers to the local player or a known remote player."}
+      ],
+      "summary": "Checks whether a client player index is active.",
+      "notes": "",
+      "example": "if NetworkIsPlayerActive(idx) then print('active') end"
+    },
+    {
+      "name": "NetworkIsSessionStarted",
+      "category": "Players",
+      "side": "client",
+      "origin": "fivem",
+      "params": [],
+      "returns": [
+        {"name": "started", "type": "boolean", "desc": "Always true once client scripts are running."}
+      ],
+      "summary": "Returns whether the multiplayer session has started.",
+      "notes": "Client scripts only start after joining a server, so this always returns true.",
+      "example": "while not NetworkIsSessionStarted() do Wait(0) end"
+    },
+    {
+      "name": "NetworkIsInSpectatorMode",
+      "category": "Players",
+      "side": "client",
+      "origin": "stub",
+      "params": [],
+      "returns": [
+        {"name": "spectating", "type": "boolean", "desc": "Always false."}
+      ],
+      "summary": "Compatibility stub returning false.",
+      "notes": "",
+      "example": "if not NetworkIsInSpectatorMode() then end"
+    },
+    {
+      "name": "IsPlayerDead",
+      "category": "Players",
+      "side": "client",
+      "origin": "wrapper",
+      "params": [
+        {"name": "playerIndex", "type": "integer", "desc": "Client player index (-1 or PlayerId() for local player)."}
+      ],
+      "returns": [
+        {"name": "dead", "type": "boolean", "desc": "True if the local player is dead; currently returns false for remote indices."}
+      ],
+      "summary": "Checks whether the local player is dead.",
+      "notes": "For remote players, use IsEntityDead(GetPlayerPed(p)) or track the server's playerDied/playerRevived events.",
+      "example": "if IsPlayerDead(PlayerId()) then print('dead') end"
+    },
+    {
+      "name": "DoesEntityExist",
+      "category": "Entities",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "entity", "type": "integer", "desc": "Server entity network ID or player ID."}
+      ],
+      "returns": [
+        {"name": "exists", "type": "boolean", "desc": "True if the entity or player exists on the server."}
+      ],
+      "summary": "Checks whether a tracked entity or player exists on the server.",
+      "notes": "On the client, DoesEntityExist resolves directly to GTA VI's DOES_ENTITY_EXIST game native.",
+      "example": "if DoesEntityExist(GetPlayerPed(source)) then print('ok') end"
+    },
+    {
+      "name": "GetEntityCoords",
+      "category": "Entities",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "entity", "type": "integer", "desc": "Server entity network ID or player ID."}
+      ],
+      "returns": [
+        {"name": "coords", "type": "vector3", "units": "meters", "desc": "World coordinates (x, y, z) in meters, or vector3(0, 0, 0) if unknown."}
+      ],
+      "summary": "Returns the last known world coordinates of a player or synced entity on the server.",
+      "notes": "On the client, GetEntityCoords resolves directly to GTA VI's GET_ENTITY_COORDS game native.",
+      "example": "local pos = GetEntityCoords(GetPlayerPed(source))\nprint(pos.x, pos.y, pos.z)"
+    },
+    {
+      "name": "GetAllVehicles",
+      "category": "Entities",
+      "side": "server",
+      "origin": "fivem",
+      "params": [],
+      "returns": [
+        {"name": "vehicles", "type": "table", "desc": "Array of server network IDs for all synced vehicles (kind == 2)."}
+      ],
+      "summary": "Returns network IDs of all server-tracked vehicles.",
+      "notes": "Server-only.",
+      "example": "for _, veh in ipairs(GetAllVehicles()) do print(veh, GetEntityCoords(veh)) end"
+    },
+    {
+      "name": "GetAllPeds",
+      "category": "Entities",
+      "side": "server",
+      "origin": "fivem",
+      "params": [],
+      "returns": [
+        {"name": "peds", "type": "table", "desc": "Array of server player IDs."}
+      ],
+      "summary": "Returns server IDs for all connected player peds.",
+      "notes": "Server-only.",
+      "example": "for _, ped in ipairs(GetAllPeds()) do print(ped) end"
+    },
+    {
+      "name": "NetworkDoesNetworkIdExist",
+      "category": "Entities",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "netId", "type": "integer", "desc": "Entity network ID."}
+      ],
+      "returns": [
+        {"name": "exists", "type": "boolean", "desc": "True if the server currently tracks that network ID."}
+      ],
+      "summary": "Checks whether a server entity network ID exists.",
+      "notes": "Server-only.",
+      "example": "if NetworkDoesNetworkIdExist(netId) then print('tracked') end"
+    },
+    {
+      "name": "NetworkGetEntityFromNetworkId",
+      "category": "Entities",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "netId", "type": "integer", "desc": "Entity network ID."}
+      ],
+      "returns": [
+        {"name": "entity", "type": "integer", "desc": "On the server, entity handles equal their network ID."}
+      ],
+      "summary": "Returns the server entity handle for a network ID.",
+      "notes": "Server-only.",
+      "example": "local ent = NetworkGetEntityFromNetworkId(netId)"
+    },
+    {
+      "name": "NetworkGetNetworkIdFromEntity",
+      "category": "Entities",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "entity", "type": "integer", "desc": "Server entity handle."}
+      ],
+      "returns": [
+        {"name": "netId", "type": "integer", "desc": "On the server, network IDs equal the entity handle."}
+      ],
+      "summary": "Returns the network ID for a server entity handle.",
+      "notes": "Server-only.",
+      "example": "local netId = NetworkGetNetworkIdFromEntity(ent)"
+    },
+    {
+      "name": "SetPlayerRoutingBucket",
+      "category": "Routing",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "playerId", "type": "integer|string", "desc": "Player server ID."},
+        {"name": "bucket", "type": "integer", "desc": "Routing bucket / dimension ID (default 0)."}
+      ],
+      "returns": [],
+      "summary": "Moves a player into an isolated routing bucket (dimension/instance).",
+      "notes": "Players only see and sync with other players and entities in the same routing bucket.",
+      "example": "SetPlayerRoutingBucket(source, 42)"
+    },
+    {
+      "name": "GetPlayerRoutingBucket",
+      "category": "Routing",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "playerId", "type": "integer|string", "desc": "Player server ID."}
+      ],
+      "returns": [
+        {"name": "bucket", "type": "integer", "desc": "Current routing bucket ID (0 by default)."}
+      ],
+      "summary": "Returns the routing bucket a player is currently in.",
+      "notes": "",
+      "example": "local bucket = GetPlayerRoutingBucket(source)"
+    },
+    {
+      "name": "SetEntityRoutingBucket",
+      "category": "Routing",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "entity", "type": "integer", "desc": "Server entity network ID."},
+        {"name": "bucket", "type": "integer", "desc": "Target routing bucket ID."}
+      ],
+      "returns": [],
+      "summary": "Assigns a synced entity to an isolated routing bucket.",
+      "notes": "",
+      "example": "SetEntityRoutingBucket(vehNetId, 42)"
+    },
+    {
+      "name": "GetEntityRoutingBucket",
+      "category": "Routing",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "entity", "type": "integer", "desc": "Server entity network ID."}
+      ],
+      "returns": [
+        {"name": "bucket", "type": "integer", "desc": "Entity's current routing bucket ID."}
+      ],
+      "summary": "Returns the routing bucket of a tracked entity.",
+      "notes": "",
+      "example": "local bucket = GetEntityRoutingBucket(vehNetId)"
+    },
+    {
+      "name": "SetResourceKvp",
+      "aliases": ["SetResourceKvpNoSync"],
+      "category": "Storage & SQL",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "key", "type": "string", "desc": "Key name (scoped to the calling resource)."},
+        {"name": "value", "type": "string", "desc": "String value to store."}
+      ],
+      "returns": [],
+      "summary": "Stores a persistent string key-value pair for the current resource.",
+      "notes": "Server: stored immediately in vimp.db (SQLite beside server.cfg). Client: saved in vimp-kvp-<resource>.txt inside the client data folder.",
+      "example": "SetResourceKvp('welcome_msg', 'Hello!')"
+    },
+    {
+      "name": "SetResourceKvpInt",
+      "aliases": ["SetResourceKvpIntNoSync"],
+      "category": "Storage & SQL",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "key", "type": "string", "desc": "Key name."},
+        {"name": "value", "type": "integer", "desc": "Integer value to store."}
+      ],
+      "returns": [],
+      "summary": "Stores a persistent integer KVP value for the current resource.",
+      "notes": "",
+      "example": "SetResourceKvpInt('high_score', 1200)"
+    },
+    {
+      "name": "SetResourceKvpFloat",
+      "aliases": ["SetResourceKvpFloatNoSync"],
+      "category": "Storage & SQL",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "key", "type": "string", "desc": "Key name."},
+        {"name": "value", "type": "number", "desc": "Floating-point value to store."}
+      ],
+      "returns": [],
+      "summary": "Stores a persistent float KVP value for the current resource.",
+      "notes": "",
+      "example": "SetResourceKvpFloat('hud_scale', 1.25)"
+    },
+    {
+      "name": "GetResourceKvpString",
+      "category": "Storage & SQL",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "key", "type": "string", "desc": "Key name."}
+      ],
+      "returns": [
+        {"name": "value", "type": "string|nil", "desc": "Stored string or nil if missing."}
+      ],
+      "summary": "Reads a string KVP value for the current resource.",
+      "notes": "",
+      "example": "local msg = GetResourceKvpString('welcome_msg')"
+    },
+    {
+      "name": "GetResourceKvpInt",
+      "category": "Storage & SQL",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "key", "type": "string", "desc": "Key name."}
+      ],
+      "returns": [
+        {"name": "value", "type": "integer", "desc": "Stored integer or 0 if missing."}
+      ],
+      "summary": "Reads an integer KVP value for the current resource.",
+      "notes": "",
+      "example": "local score = GetResourceKvpInt('high_score')"
+    },
+    {
+      "name": "GetResourceKvpFloat",
+      "category": "Storage & SQL",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "key", "type": "string", "desc": "Key name."}
+      ],
+      "returns": [
+        {"name": "value", "type": "number", "desc": "Stored float or 0.0 if missing."}
+      ],
+      "summary": "Reads a float KVP value for the current resource.",
+      "notes": "",
+      "example": "local scale = GetResourceKvpFloat('hud_scale')"
+    },
+    {
+      "name": "DeleteResourceKvp",
+      "aliases": ["DeleteResourceKvpNoSync"],
+      "category": "Storage & SQL",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "key", "type": "string", "desc": "Key name to delete."}
+      ],
+      "returns": [],
+      "summary": "Deletes a KVP entry for the current resource.",
+      "notes": "",
+      "example": "DeleteResourceKvp('welcome_msg')"
+    },
+    {
+      "name": "FlushResourceKvp",
+      "category": "Storage & SQL",
+      "side": "server",
+      "origin": "fivem",
+      "params": [],
+      "returns": [],
+      "summary": "No-op on the server because every KVP write is committed to SQLite immediately.",
+      "notes": "",
+      "example": "FlushResourceKvp()"
+    },
+    {
+      "name": "StartFindKvp",
+      "category": "Storage & SQL",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "prefix", "type": "string", "desc": "Key prefix to match ('' matches all keys of this resource)."}
+      ],
+      "returns": [
+        {"name": "handle", "type": "integer", "desc": "Iterator handle for FindKvp() and EndFindKvp()."}
+      ],
+      "summary": "Starts iterating over server KVP keys matching a prefix.",
+      "notes": "Server-only.",
+      "example": "local h = StartFindKvp('player:')\nwhile true do\n    local k = FindKvp(h)\n    if not k then break end\n    print(k, GetResourceKvpString(k))\nend\nEndFindKvp(h)"
+    },
+    {
+      "name": "FindKvp",
+      "category": "Storage & SQL",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "handle", "type": "integer", "desc": "Handle returned by StartFindKvp()."}
+      ],
+      "returns": [
+        {"name": "key", "type": "string|nil", "desc": "Next matching key, or nil when done."}
+      ],
+      "summary": "Advances a KVP key iterator and returns the next matching key.",
+      "notes": "Server-only.",
+      "example": "local key = FindKvp(handle)"
+    },
+    {
+      "name": "EndFindKvp",
+      "category": "Storage & SQL",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "handle", "type": "integer", "desc": "Handle returned by StartFindKvp()."}
+      ],
+      "returns": [],
+      "summary": "Closes and frees a KVP key iterator.",
+      "notes": "Server-only.",
+      "example": "EndFindKvp(handle)"
+    },
+    {
+      "name": "LoadResourceFile",
+      "category": "Storage & SQL",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "resourceName", "type": "string", "desc": "Resource name."},
+        {"name": "fileName", "type": "string", "desc": "Relative path inside the resource folder (using '/')."}
+      ],
+      "returns": [
+        {"name": "content", "type": "string|nil", "desc": "File contents as string, or nil if not found/not listed in files {} on client."}
+      ],
+      "summary": "Reads a file bundled inside a resource.",
+      "notes": "On the client, only files declared in fxmanifest.lua (`files { ... }`) are sent to the client and readable here.",
+      "example": "local raw = LoadResourceFile(GetCurrentResourceName(), 'config.json')\nlocal cfg = raw and json.decode(raw) or {}"
+    },
+    {
+      "name": "SaveResourceFile",
+      "category": "Storage & SQL",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "resourceName", "type": "string", "desc": "Name of a started resource."},
+        {"name": "fileName", "type": "string", "desc": "Relative path inside that resource (no '..' or absolute paths)."},
+        {"name": "data", "type": "string", "desc": "Bytes/text to write."},
+        {"name": "dataLength", "type": "integer", "units": "bytes", "desc": "Number of bytes to write, or -1 for the full string."}
+      ],
+      "returns": [
+        {"name": "ok", "type": "boolean", "desc": "True if the file was written."}
+      ],
+      "summary": "Writes a file inside a started server resource directory.",
+      "notes": "Server-only. Creates parent subdirectories automatically. With vimp_autoreload 1, writing inside a resource's own folder triggers a hot restart — use KVP/SQLite or a separate data resource instead.",
+      "example": "local text = json.encode(state)\nSaveResourceFile('my-data', 'data/state.json', text, -1)"
+    },
+    {
+      "name": "VimpDbQuery",
+      "category": "Storage & SQL",
+      "side": "server",
+      "origin": "vimp",
+      "params": [
+        {"name": "sql", "type": "string", "desc": "SQL query (SQLite syntax; common MySQL DDL/DML forms are translated automatically)."},
+        {"name": "params", "type": "table", "optional": true, "desc": "Positional array for '?' or keyed table for '@name' / ':name' placeholders."}
+      ],
+      "returns": [
+        {"name": "result", "type": "table", "desc": "For SELECT: array of row tables keyed by column name. For INSERT/UPDATE/DELETE: { affectedRows, insertId, changedRows }."},
+        {"name": "columns", "type": "table|nil", "desc": "For SELECT: ordered array of column names."}
+      ],
+      "summary": "VI:MP extension: executes a synchronous SQL query against the server's built-in SQLite database (vimp.db).",
+      "notes": "Raises a Lua error on SQL failure. The bundled oxmysql resource builds FiveM's MySQL.* API on top of this function. Controlled by `set vimp_db` (default vimp.db, or 'off' for in-memory).",
+      "example": "local rows = VimpDbQuery('SELECT money FROM users WHERE license = ?', { license })\nprint(rows[1] and rows[1].money or 0)"
+    },
+    {
+      "name": "VimpDbTransaction",
+      "category": "Storage & SQL",
+      "side": "server",
+      "origin": "vimp",
+      "params": [
+        {"name": "queries", "type": "table", "desc": "List of { sql, params } or { query = sql, values = params } or plain SQL strings."},
+        {"name": "sharedParams", "type": "table", "optional": true, "desc": "Fallback parameters applied to queries without their own params."}
+      ],
+      "returns": [
+        {"name": "ok", "type": "boolean", "desc": "True if all statements committed atomically, false if rolled back."},
+        {"name": "err", "type": "string|nil", "desc": "Error message when ok is false."}
+      ],
+      "summary": "VI:MP extension: runs multiple SQL statements inside a single atomic SQLite transaction.",
+      "notes": "All statements succeed together or roll back cleanly.",
+      "example": "local ok, err = VimpDbTransaction({\n    { 'UPDATE users SET money = money - ? WHERE id = ?', { 100, fromId } },\n    { 'UPDATE users SET money = money + ? WHERE id = ?', { 100, toId } },\n})"
+    },
+    {
+      "name": "SendNUIMessage",
+      "aliases": ["SendNuiMessage"],
+      "category": "NUI",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "message", "type": "table|string", "desc": "SendNUIMessage encodes a Lua table as JSON; SendNuiMessage also accepts a raw JSON string."}
+      ],
+      "returns": [],
+      "summary": "Sends a JSON message to the resource's NUI web page (WebView2).",
+      "notes": "Received in JS via window.addEventListener('message', (e) => ...). Messages sent before the page finishes loading are queued automatically.",
+      "example": "SendNUIMessage({ action = 'open', title = 'Garage' })"
+    },
+    {
+      "name": "RegisterNUICallback",
+      "aliases": ["RegisterNuiCallback"],
+      "category": "NUI",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "name", "type": "string", "desc": "Endpoint path the page POSTs to (https://<resource>/<name> or https://cfx-nui-<resource>/<name>)."},
+        {"name": "cb", "type": "function", "desc": "Callback(data, reply): data is decoded JSON body; call reply(table) to answer the JS fetch/XHR."}
+      ],
+      "returns": [],
+      "summary": "Registers a Lua handler for NUI HTTP callbacks from the resource's HTML page.",
+      "notes": "Errors inside cb are caught with xpcall, logged, and answered with '{}' so page promises never hang.",
+      "example": "RegisterNUICallback('close', function(data, cb)\n    SetNuiFocus(false, false)\n    cb({ ok = true })\nend)"
+    },
+    {
+      "name": "RegisterNuiCallbackType",
+      "category": "NUI",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "name", "type": "string", "desc": "Callback name to expose as a local '__cfx_nui:<name>' event."}
+      ],
+      "returns": [],
+      "summary": "Registers an NUI callback endpoint that dispatches '__cfx_nui:<name>' events.",
+      "notes": "Use with AddEventHandler('__cfx_nui:' .. name, function(data, cb) ... end).",
+      "example": "RegisterNuiCallbackType('buy')\nAddEventHandler('__cfx_nui:buy', function(data, cb) cb({ ok = true }) end)"
+    },
+    {
+      "name": "SetNuiFocus",
+      "category": "NUI",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "hasFocus", "type": "boolean", "desc": "Give keyboard focus to the NUI window."},
+        {"name": "hasCursor", "type": "boolean", "desc": "Show and route mouse input to the NUI window."}
+      ],
+      "returns": [],
+      "summary": "Controls keyboard and mouse focus for the resource's NUI page.",
+      "notes": "Does not work in exclusive fullscreen; use windowed or borderless mode. Call SetNuiFocus(false, false) to return control to the game.",
+      "example": "SetNuiFocus(true, true)"
+    },
+    {
+      "name": "SetNuiFocusKeepInput",
+      "category": "NUI",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "keepInput", "type": "boolean", "desc": "True to keep game/keymap input flowing while NUI has focus."}
+      ],
+      "returns": [],
+      "summary": "Allows game controls or key mappings to remain active while NUI is focused.",
+      "notes": "With SetNuiFocus(false, true), the NUI window takes mouse clicks via WS_EX_NOACTIVATE while the game keeps raw keyboard movement. With SetNuiFocus(true, ...), RegisterKeyMapping and voice PTT remain active.",
+      "example": "SetNuiFocus(false, true)\nSetNuiFocusKeepInput(true)"
+    },
+    {
+      "name": "IsNuiFocused",
+      "category": "NUI",
+      "side": "client",
+      "origin": "fivem",
+      "params": [],
+      "returns": [
+        {"name": "focused", "type": "boolean", "desc": "True if any NUI page currently holds keyboard or cursor focus."}
+      ],
+      "summary": "Returns whether NUI currently has focus.",
+      "notes": "",
+      "example": "if IsNuiFocused() then return end"
+    },
+    {
+      "name": "IsNuiFocusKeepingInput",
+      "category": "NUI",
+      "side": "client",
+      "origin": "fivem",
+      "params": [],
+      "returns": [
+        {"name": "keeping", "type": "boolean", "desc": "True if SetNuiFocusKeepInput(true) is active."}
+      ],
+      "summary": "Returns whether NUI keep-input mode is currently enabled.",
+      "notes": "",
+      "example": "local keep = IsNuiFocusKeepingInput()"
+    },
+    {
+      "name": "GetNuiCursorPosition",
+      "category": "NUI",
+      "side": "client",
+      "origin": "fivem",
+      "params": [],
+      "returns": [
+        {"name": "x", "type": "integer", "units": "px", "desc": "Cursor X coordinate inside the game client area."},
+        {"name": "y", "type": "integer", "units": "px", "desc": "Cursor Y coordinate inside the game client area."}
+      ],
+      "summary": "Returns the current mouse cursor position in game client-area pixels.",
+      "notes": "",
+      "example": "local x, y = GetNuiCursorPosition()"
+    },
+    {
+      "name": "SetCursorLocation",
+      "category": "NUI",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "x", "type": "number", "units": "normalized 0.0..1.0", "desc": "Horizontal position from left (0.0) to right (1.0)."},
+        {"name": "y", "type": "number", "units": "normalized 0.0..1.0", "desc": "Vertical position from top (0.0) to bottom (1.0)."}
+      ],
+      "returns": [
+        {"name": "ok", "type": "boolean", "desc": "True if the cursor was moved (only while game or NUI is in front)."}
+      ],
+      "summary": "Moves the mouse cursor to normalized screen coordinates.",
+      "notes": "",
+      "example": "SetCursorLocation(0.5, 0.5)"
+    },
+    {
+      "name": "CreateVehicle",
+      "category": "Game Helpers",
+      "side": "client",
+      "origin": "wrapper",
+      "params": [
+        {"name": "model", "type": "integer|string", "units": "64-bit model key", "desc": "GTA VI 64-bit model key (from GetEntityModel or '0x...' hex key), not a GTA V model name hash."},
+        {"name": "x", "type": "number|vector3", "units": "meters", "desc": "World X coordinate or a vector3 position."},
+        {"name": "y", "type": "number", "units": "meters", "optional": true, "desc": "World Y coordinate (or heading when arg 2 is a vector3)."},
+        {"name": "z", "type": "number", "units": "meters", "optional": true, "desc": "World Z coordinate."},
+        {"name": "heading", "type": "number", "units": "degrees", "optional": true, "desc": "Spawn heading in degrees (default 0.0)."},
+        {"name": "plate", "type": "string", "optional": true, "desc": "Initial plate text. The same rules apply as for SetVehicleNumberPlateText."}
+      ],
+      "returns": [
+        {"name": "vehicle", "type": "integer", "desc": "Vehicle handle, or 0 for invalid plate text or a failed spawn."}
+      ],
+      "summary": "Spawns a GTA VI vehicle asynchronously and yields the script thread until ready.",
+      "notes": "Call from a thread that can yield. Both (model, x, y, z, heading, plate) and (model, vector3, heading, plate) accept an optional plate. FiveM's networking booleans after heading are ignored. A vehicle without plate support still spawns. Check the result with GetVehicleNumberPlateText.",
+      "example": "CreateThread(function()\n    local pos = GetEntityCoords(PlayerPedId())\n    local veh = CreateVehicle(0x..., pos.x + 3.0, pos.y, pos.z, 0.0)\n    if veh ~= 0 then TaskWarpPedIntoVehicle(PlayerPedId(), veh, -1) end\nend)"
+    },
+    {
+      "name": "GiveWeaponToPed",
+      "category": "Game Helpers",
+      "side": "client",
+      "origin": "wrapper",
+      "params": [
+        {"name": "ped", "type": "integer", "desc": "Must be the local player's ped (PlayerPedId())."},
+        {"name": "weapon", "type": "string|integer", "desc": "GTA VI inventory weapon item name ('WEAPONSPEC_...') or its joaat hash."},
+        {"name": "ammo", "type": "integer", "optional": true, "desc": "Ammo count (default 120)."}
+      ],
+      "returns": [
+        {"name": "ok", "type": "boolean", "desc": "True on success, false on failure."},
+        {"name": "reason", "type": "string|nil", "desc": "Failure reason ('unknown weapon', 'refused', 'not allowed') when ok is false."}
+      ],
+      "summary": "Adds a GTA VI weapon item to the local player's inventory.",
+      "notes": "GTA VI stores weapons as inventory items rather than GTA V weapon hashes. Remote players see the weapon once drawn.",
+      "example": "local ok, err = GiveWeaponToPed(PlayerPedId(), 'WEAPONSPEC_PISTOL', 120)"
+    },
+    {
+      "name": "SetPlayerModel",
+      "category": "Game Helpers",
+      "side": "client",
+      "origin": "wrapper",
+      "params": [
+        {"name": "player", "type": "integer", "desc": "Local player index (always applies to the local player)."},
+        {"name": "model", "type": "string|integer", "units": "64-bit model key", "desc": "64-bit ped model key as '0x' + 16 hex digits or 64-bit integer."}
+      ],
+      "returns": [
+        {"name": "started", "type": "boolean", "desc": "True if the model change request was queued; false if one is already in progress."}
+      ],
+      "summary": "Changes the local player's ped model in freeroam.",
+      "notes": "GTA VI's own SET_PLAYER_MODEL does nothing in freeroam. VI:MP creates a ped of the target model on foot and transfers player control over several frames. Poll completion with GetPlayerModelChangeState().",
+      "example": "if SetPlayerModel(PlayerId(), '0x32EDCFD0174003E8') then\n    while GetPlayerModelChangeState() == 1 do Wait(50) end\nend"
+    },
+    {
+      "name": "GetPlayerModelChangeState",
+      "category": "Game Helpers",
+      "side": "client",
+      "origin": "vimp",
+      "params": [],
+      "returns": [
+        {"name": "state", "type": "integer", "desc": "0 = idle/none requested, 1 = in progress, 2 = completed, -1 = last request failed."}
+      ],
+      "summary": "VI:MP extension: returns the status of the latest SetPlayerModel() request.",
+      "notes": "If -1 is returned, check vimp.log for the failure reason.",
+      "example": "local st = GetPlayerModelChangeState()"
+    },
+    {
+      "name": "SetPlayerOutfitRefs",
+      "category": "Game Helpers",
+      "side": "client",
+      "origin": "vimp",
+      "params": [
+        {"name": "snapshot", "type": "string", "desc": "A string GetPlayerOutfitRefs() returned, unchanged, for the same game build and player model."}
+      ],
+      "returns": [
+        {"name": "started", "type": "boolean", "desc": "True once the outfit is loading."},
+        {"name": "reason", "type": "string", "desc": "Why not, when false."}
+      ],
+      "summary": "VI:MP extension: dresses the local player in the model's look a snapshot was taken in.",
+      "notes": "SetPlayerModel() gives a random look of the model (face, skin and base clothes); this gives a chosen one back. It replaces what the player wears: call it once GetPlayerModelChangeState() is 2, and SetPlayerOutfit() after it for other clothes. Poll completion with GetPlayerOutfitRefsState(). Not defined in older clients.",
+      "example": "if SetPlayerOutfitRefs and SetPlayerOutfitRefs(saved) then\n    while GetPlayerOutfitRefsState() == 1 do Wait(50) end\nend"
+    },
+    {
+      "name": "GetPlayerOutfitRefsState",
+      "category": "Game Helpers",
+      "side": "client",
+      "origin": "vimp",
+      "params": [],
+      "returns": [
+        {"name": "state", "type": "integer", "desc": "0 = none requested, 1 = loading, 2 = completed, -1 = last request failed."}
+      ],
+      "summary": "VI:MP extension: returns the status of the latest SetPlayerOutfitRefs() request.",
+      "notes": "If -1 is returned, check vimp.log for the failure reason.",
+      "example": "local st = GetPlayerOutfitRefsState()"
+    },
+    {
+      "name": "SetPlayerOutfit",
+      "category": "Game Helpers",
+      "side": "client",
+      "origin": "vimp",
+      "params": [
+        {"name": "items", "type": "table", "desc": "Array of up to 64 GTA VI item database hashes (integers or '0x...' strings) for clothes, hair, beards, etc."}
+      ],
+      "returns": [
+        {"name": "ok", "type": "boolean", "desc": "True if applied."},
+        {"name": "reason", "type": "string|nil", "desc": "'refused' or 'not available' when ok is false."}
+      ],
+      "summary": "VI:MP extension: dresses the local player using GTA VI MetaPed item database hashes.",
+      "notes": "Replaces the player's current outfit with the given list (unlisted items come off) and syncs to other players within 1-2 seconds.",
+      "example": "local ok, err = SetPlayerOutfit({ '0x12345678', '0x9ABCDEF0' })"
+    },
+    {
+      "name": "SetPedBodyShape",
+      "category": "Game Helpers",
+      "side": "client",
+      "origin": "vimp",
+      "params": [
+        {"name": "ped", "type": "integer", "desc": "Any ped on this client: the player's own or another player's copy."},
+        {"name": "controls", "type": "table", "desc": "Offsets on the ped's own values, by control id or name: { ['334633c1'] = 0.4 } or { neck_fat = 0.4, biceps = -0.2 }. Ids are 1 to 8 hex digits or numbers; names are listed in docs/CLIENT-API.md; at most 256 controls."}
+      ],
+      "returns": [
+        {"name": "ok", "type": "boolean", "desc": "True once held."},
+        {"name": "reason", "type": "string|nil", "desc": "Why not, when ok is false: 'no ped', 'not ready' (try again), 'bad value', 'too many peds' or 'unsupported' (an unknown game build). Also 'bad control id', 'too many controls', 'none of the controls is on this ped'."}
+      ],
+      "summary": "VI:MP extension: holds a ped's body shape on this client, as offsets on its own values.",
+      "notes": "Replaces the whole set held on the ped; {} gives its own body back. Results stay within -0.5 and 1.5. A control the ped lacks is skipped. Held until the ped is gone or the resource stops; a new ped needs it again. Not defined in older clients.",
+      "example": "if SetPedBodyShape then SetPedBodyShape(PlayerPedId(), { ['334633c1'] = 0.4 }) end"
+    },
+    {
+      "name": "GetPedBodyShape",
+      "category": "Game Helpers",
+      "side": "client",
+      "origin": "vimp",
+      "params": [
+        {"name": "ped", "type": "integer", "desc": "Any ped on this client: the player's own or another player's copy."}
+      ],
+      "returns": [
+        {"name": "controls", "type": "table|nil", "desc": "{ [id] = offset } on the ped now, or nil when nothing is held."}
+      ],
+      "summary": "VI:MP extension: the body offsets held on a ped.",
+      "notes": "Without controls the ped lacks and those left to the game's animation.",
+      "example": "local shape = GetPedBodyShape(PlayerPedId())"
+    },
+    {
+      "name": "GetPedBodyControls",
+      "category": "Game Helpers",
+      "side": "client",
+      "origin": "vimp",
+      "params": [
+        {"name": "ped", "type": "integer", "desc": "Any ped on this client: the player's own or another player's copy."}
+      ],
+      "returns": [
+        {"name": "controls", "type": "table|nil", "desc": "Array of { id = string, value = number, name = string|nil, less = boolean|nil }: the controls of this ped with its own values; name and less for a control that has a name."},
+        {"name": "reason", "type": "string|nil", "desc": "Why not, when nil: 'no ped', 'not ready' or 'unsupported'."}
+      ],
+      "summary": "VI:MP extension: the body controls a ped has, with its own values.",
+      "notes": "Which controls exist depends on the model.",
+      "example": "for _, c in ipairs(GetPedBodyControls(PlayerPedId()) or {}) do print(c.id, c.value) end"
+    },
+    {
+      "name": "SetPedBodyScale",
+      "category": "Game Helpers",
+      "side": "client",
+      "origin": "vimp",
+      "params": [
+        {"name": "ped", "type": "integer", "desc": "Any ped on this client: the player's own or another player's copy."},
+        {"name": "scale", "type": "number", "desc": "Times the ped's own size; 1.0 = its own."}
+      ],
+      "returns": [
+        {"name": "ok", "type": "boolean", "desc": "True once held."},
+        {"name": "reason", "type": "string|nil", "desc": "Why not, when ok is false: 'no ped', 'not ready' (try again), 'bad value', 'too many peds' or 'unsupported' (an unknown game build)."}
+      ],
+      "summary": "VI:MP extension: holds a ped's size on this client.",
+      "notes": "The result stays between 0.942 and 1.15 of a full-sized body. Held until the ped is gone or the resource stops. Not defined in older clients.",
+      "example": "SetPedBodyScale(PlayerPedId(), 1.04)"
+    },
+    {
+      "name": "ResetPedBody",
+      "category": "Game Helpers",
+      "side": "client",
+      "origin": "vimp",
+      "params": [
+        {"name": "ped", "type": "integer", "desc": "Any ped on this client: the player's own or another player's copy."}
+      ],
+      "returns": [
+        {"name": "ok", "type": "boolean", "desc": "True once the shape and the size are back."},
+        {"name": "reason", "type": "string|nil", "desc": "Why not: 'no ped' or 'unsupported'."}
+      ],
+      "summary": "VI:MP extension: gives a ped its own body shape and size back.",
+      "notes": "Whichever resource set them.",
+      "example": "ResetPedBody(PlayerPedId())"
+    },
+    {
+      "name": "GetPlayerOutfit",
+      "category": "Game Helpers",
+      "side": "client",
+      "origin": "vimp",
+      "params": [],
+      "returns": [
+        {"name": "items", "type": "table", "desc": "Array of { hash = integer, variant = integer, category = integer } last read from the local ped."}
+      ],
+      "summary": "VI:MP extension: returns the MetaPed outfit items currently worn by the local player.",
+      "notes": "Updated once per second; returns an empty table before the first read.",
+      "example": "for _, item in ipairs(GetPlayerOutfit()) do\n    print(('0x%X cat=%d var=%d'):format(item.hash, item.category, item.variant))\nend"
+    },
+    {
+      "name": "DeleteEntity",
+      "aliases": ["DeleteVehicle", "DeletePed", "DeleteObject"],
+      "category": "Game Helpers",
+      "side": "client",
+      "origin": "wrapper",
+      "params": [
+        {"name": "entity", "type": "integer", "desc": "Entity handle to delete."}
+      ],
+      "returns": [],
+      "summary": "Marks an entity as a mission entity and deletes it cleanly.",
+      "notes": "Wraps GTA VI's SET_ENTITY_AS_MISSION_ENTITY + pointer-taking DELETE_ENTITY so scripts can pass the handle by value.",
+      "example": "DeleteVehicle(veh)"
+    },
+    {
+      "name": "GetEntityModel",
+      "category": "Game Helpers",
+      "side": "client",
+      "origin": "wrapper",
+      "params": [
+        {"name": "entity", "type": "integer", "desc": "Entity handle."}
+      ],
+      "returns": [
+        {"name": "modelKey", "type": "integer", "units": "64-bit model key", "desc": "Full 64-bit GTA VI model key, or 0 if invalid."}
+      ],
+      "summary": "Returns the full 64-bit model key of an entity.",
+      "notes": "The named wrapper and Citizen.InvokeNative both preserve all 64 bits. Ordinary name hashes remain 32-bit.",
+      "example": "local key = GetEntityModel(veh)\nprint(('0x%016X'):format(key))"
+    },
+    {
+      "name": "GetGroundZFor_3dCoord",
+      "aliases": ["GetGroundZFor3dCoord"],
+      "category": "Game Helpers",
+      "side": "client",
+      "origin": "wrapper",
+      "params": [
+        {"name": "x", "type": "number|vector3", "units": "meters", "desc": "X coordinate (or a vector3)."},
+        {"name": "y", "type": "number", "units": "meters", "optional": true, "desc": "Y coordinate."},
+        {"name": "z", "type": "number", "units": "meters", "optional": true, "desc": "Starting height to probe downward from (default 1000.0)."}
+      ],
+      "returns": [
+        {"name": "found", "type": "boolean", "desc": "True if ground collision was loaded and found."},
+        {"name": "groundZ", "type": "number", "units": "meters", "desc": "Ground elevation Z in meters (0.0 if not found)."}
+      ],
+      "summary": "Finds the ground Z elevation beneath a 3D world position.",
+      "notes": "Wraps GTA VI's GET_GROUND_Z_AND_NORMAL_FOR_3D_COORD to return (found, z) like FiveM.",
+      "example": "local ok, gz = GetGroundZFor_3dCoord(pos.x, pos.y, pos.z + 50.0)"
+    },
+    {
+      "name": "GetVehicleNumberPlateText",
+      "category": "Game Helpers",
+      "side": "shared",
+      "origin": "wrapper",
+      "params": [
+        {"name": "vehicle", "type": "integer", "desc": "Local vehicle handle on the client or vehicle network ID on the server."}
+      ],
+      "returns": [
+        {"name": "text", "type": "string|nil", "desc": "Plate text, or nil if the vehicle or its plate is unavailable."}
+      ],
+      "summary": "Reads the local vehicle plate or the last plate known to the server.",
+      "notes": "A server resource may read a plate reported by the owner. Use a server-side assignment for a trusted value.",
+      "example": "local text = GetVehicleNumberPlateText(vehicle)"
+    },
+    {
+      "name": "SetVehicleNumberPlateText",
+      "category": "Game Helpers",
+      "side": "shared",
+      "origin": "wrapper",
+      "params": [
+        {"name": "vehicle", "type": "integer", "desc": "Local vehicle handle on the client or vehicle network ID on the server."},
+        {"name": "text", "type": "string", "desc": "1 to 8 ASCII letters, digits or spaces. Letters become uppercase. Spaces are allowed only between characters."}
+      ],
+      "returns": [
+        {"name": "ok", "type": "boolean", "desc": "True for a successful local write or a server request accepted for the current vehicle."}
+      ],
+      "summary": "Sets a locally controlled vehicle's plate or pins the text from a server resource.",
+      "notes": "A client cannot change another owner's vehicle or override a server assignment. A server assignment survives ownership changes until a server resource replaces it or the vehicle is removed.",
+      "example": "local ok = SetVehicleNumberPlateText(vehicle, 'VIMP 42')"
+    },
+    {
+      "name": "GetVehicleFuelState",
+      "category": "Game Helpers",
+      "side": "client",
+      "origin": "vimp",
+      "params": [
+        {
+          "name": "vehicle",
+          "type": "integer",
+          "desc": "Local vehicle handle."
+        }
+      ],
+      "returns": [
+        {
+          "name": "fuel",
+          "type": "table|nil",
+          "desc": "capacity and level in litres, fraction in 0..1; nil if unavailable."
+        }
+      ],
+      "summary": "Reads tank capacity, fuel level and fraction from a local vehicle.",
+      "notes": "Local fuel only (build 1.0.2.1); no network synchronization or persistence."
+    },
+    {
+      "name": "GetVehicleFuelLevel",
+      "category": "Game Helpers",
+      "side": "client",
+      "origin": "wrapper",
+      "params": [
+        {
+          "name": "vehicle",
+          "type": "integer",
+          "desc": "Local vehicle handle."
+        }
+      ],
+      "returns": [
+        {
+          "name": "level",
+          "type": "number|nil",
+          "desc": "Litres, or nil if unavailable."
+        }
+      ],
+      "summary": "Reads litres of fuel; a valid empty tank returns zero.",
+      "notes": "Local fuel only (build 1.0.2.1); no network synchronization or persistence."
+    },
+    {
+      "name": "SetVehicleFuelLevel",
+      "category": "Game Helpers",
+      "side": "client",
+      "origin": "wrapper",
+      "params": [
+        {
+          "name": "vehicle",
+          "type": "integer",
+          "desc": "Local vehicle handle."
+        },
+        {
+          "name": "litres",
+          "type": "number",
+          "desc": "0 to the current tank capacity."
+        }
+      ],
+      "returns": [
+        {
+          "name": "ok",
+          "type": "boolean",
+          "desc": "True only after matching readback."
+        }
+      ],
+      "summary": "Sets litres in a locally controlled tank and verifies the result.",
+      "notes": "Local fuel only (build 1.0.2.1); no network synchronization or persistence."
+    },
+    {
+      "name": "SetVehicleFuelFraction",
+      "category": "Game Helpers",
+      "side": "client",
+      "origin": "vimp",
+      "params": [
+        {
+          "name": "vehicle",
+          "type": "integer",
+          "desc": "Local vehicle handle."
+        },
+        {
+          "name": "fraction",
+          "type": "number",
+          "desc": "0 (empty) to 1 (full)."
+        }
+      ],
+      "returns": [
+        {
+          "name": "ok",
+          "type": "boolean",
+          "desc": "True only after matching readback."
+        }
+      ],
+      "summary": "Sets a locally controlled tank to a fraction of its capacity.",
+      "notes": "Local fuel only (build 1.0.2.1); no network synchronization or persistence."
+    },
+    {
+      "name": "GetVehiclePedIsIn",
+      "category": "Game Helpers",
+      "side": "client",
+      "origin": "wrapper",
+      "params": [
+        {"name": "ped", "type": "integer", "desc": "Ped handle."},
+        {"name": "lastVehicle", "type": "boolean", "optional": true, "desc": "If true, returns the local player's last vehicle instead of current vehicle."}
+      ],
+      "returns": [
+        {"name": "vehicle", "type": "integer", "desc": "Vehicle entity handle, or 0 if none."}
+      ],
+      "summary": "Returns the vehicle a ped is currently inside (or last used).",
+      "notes": "Built on top of IsPedInAnyVehicle, GetVehiclePedIsUsing, and GetPlayersLastVehicle.",
+      "example": "local veh = GetVehiclePedIsIn(PlayerPedId(), false)"
+    },
+    {
+      "name": "IsPauseMenuActive",
+      "category": "Game Helpers",
+      "side": "client",
+      "origin": "wrapper",
+      "params": [],
+      "returns": [
+        {"name": "paused", "type": "boolean", "desc": "True while the game's pause/Escape menu is open."}
+      ],
+      "summary": "Returns whether the GTA VI pause menu is currently open.",
+      "notes": "GTA VI has no IS_PAUSE_MENU_ACTIVE native; VI:MP detects it from the game's pause state.",
+      "example": "if IsPauseMenuActive() then return end"
+    },
+    {
+      "name": "GetRenderingCam",
+      "category": "Game Helpers",
+      "side": "client",
+      "origin": "stub",
+      "params": [],
+      "returns": [
+        {"name": "cam", "type": "integer", "desc": "Currently returns -1."}
+      ],
+      "summary": "Compatibility stub returning -1 (gameplay camera active).",
+      "notes": "",
+      "example": "local cam = GetRenderingCam()"
+    },
+    {
+      "name": "SetControlNormal",
+      "category": "Input & Keymaps",
+      "side": "client",
+      "origin": "wrapper",
+      "params": [
+        {"name": "padIndex", "type": "integer", "desc": "Pad index (ignored)."},
+        {"name": "control", "type": "integer", "desc": "Control ID; 249 (INPUT_PUSH_TO_TALK) activates voice PTT."},
+        {"name": "value", "type": "number", "units": "0.0..1.0", "desc": "Values > 0 hold push-to-talk for this frame."}
+      ],
+      "returns": [],
+      "summary": "Partial wrapper supporting control 249 (INPUT_PUSH_TO_TALK) for voice resources such as pma-voice.",
+      "notes": "Other control indices are currently no-ops.",
+      "example": "SetControlNormal(0, 249, 1.0)"
+    },
+    {
+      "name": "DisableControlAction",
+      "category": "Input & Keymaps",
+      "side": "client",
+      "origin": "stub",
+      "params": [
+        {"name": "padIndex", "type": "integer", "desc": "Pad index."},
+        {"name": "control", "type": "integer", "desc": "Control ID."},
+        {"name": "disable", "type": "boolean", "desc": "Disable flag."}
+      ],
+      "returns": [],
+      "summary": "Compatibility no-op stub for FiveM scripts.",
+      "notes": "Use GTA VI's native DisableControlAction / PAD natives via Citizen.InvokeNative when available for specific inputs.",
+      "example": "DisableControlAction(0, 24, true)"
+    },
+    {
+      "name": "RegisterKeyMapping",
+      "category": "Input & Keymaps",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "commandString", "type": "string", "desc": "Command to execute (prefix '+' runs +cmd on press and -cmd on release)."},
+        {"name": "description", "type": "string", "desc": "Human-readable key description."},
+        {"name": "defaultMapper", "type": "string", "desc": "Input mapper ('keyboard'; pad and mouse not yet supported)."},
+        {"name": "defaultParameter", "type": "string", "desc": "Key name such as 'E', 'F1', 'LMENU', 'SPACE', 'LSHIFT'."}
+      ],
+      "returns": [],
+      "summary": "Binds a keyboard key to a client command registered with RegisterCommand().",
+      "notes": "Avoid F4 (ViceHook), F5-F10 (game layer / VODKA), and OEM_3/` (ViceHook console) because the game layer also receives those keys.",
+      "example": "RegisterCommand('+radio', function() print('down') end)\nRegisterCommand('-radio', function() print('up') end)\nRegisterKeyMapping('+radio', 'Radio PTT', 'keyboard', 'LMENU')"
+    },
+    {
+      "name": "RegisterRawKeymap",
+      "category": "Input & Keymaps",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "name", "type": "string", "desc": "Unique keymap name."},
+        {"name": "onDown", "type": "function", "desc": "Callback fired when the virtual key is pressed."},
+        {"name": "onUp", "type": "function", "desc": "Callback fired when the virtual key is released."},
+        {"name": "vkCode", "type": "integer", "desc": "Windows virtual-key code (e.g. 0x45 for 'E')."}
+      ],
+      "returns": [],
+      "summary": "Registers press/release callbacks directly on a Windows virtual-key code.",
+      "notes": "Callbacks run in coroutines and are cleaned up when the resource stops.",
+      "example": "RegisterRawKeymap('my_toggle', function() print('pressed') end, function() print('released') end, 0x4B)"
+    },
+    {
+      "name": "Citizen.InvokeNative",
+      "category": "Game Helpers",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "hash", "type": "integer", "units": "64-bit native ID", "desc": "64-bit GTA VI native ID from the client native table."},
+        {"name": "...", "type": "any", "optional": true, "desc": "Native arguments (plus optional Citizen.PointerValue* and Citizen.ResultAs* markers)."}
+      ],
+      "returns": [
+        {"name": "result", "type": "any", "desc": "Native return value (and any output pointer values as additional return values)."}
+      ],
+      "summary": "Invokes a GTA VI game native directly by its 64-bit hash.",
+      "notes": "Security sandbox: only IDs present in client/natives_fivem.inc are allowed (unknown IDs raise a Lua error). Plain numbers passed to untyped ('any') arguments are checked against committed process memory and truncated to 32 bits; strings are copied into a guarded arena. Use Citizen.PointerValueInt/Float/Vector and Citizen.ResultAsString() where needed.",
+      "example": "local coords = Citizen.InvokeNative(0x..., PlayerPedId(), Citizen.ResultAsVector())"
+    },
+    {
+      "name": "Citizen.PointerValueInt",
+      "aliases": ["Citizen.PointerValueIntInitialized", "Citizen.PointerValueFloat", "Citizen.PointerValueFloatInitialized", "Citizen.PointerValueVector"],
+      "category": "Game Helpers",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "initialValue", "type": "number", "optional": true, "desc": "Initial value for *Initialized variants (default 0)."}
+      ],
+      "returns": [
+        {"name": "pointerMarker", "type": "userdata", "desc": "Host-owned output pointer argument whose written value is returned as an extra Lua result."}
+      ],
+      "summary": "Creates a safe host-owned out-parameter pointer for game natives that write through pointers.",
+      "notes": "Up to 8 pointer arguments may be passed in a single native call; their values after the call are appended to the Lua return values in order.",
+      "example": "local ok, outVal = SomeNative(entity, Citizen.PointerValueInt())"
+    },
+    {
+      "name": "Citizen.ResultAsString",
+      "aliases": ["Citizen.ResultAsInteger", "Citizen.ResultAsFloat", "Citizen.ResultAsVector", "Citizen.ResultAsLong", "Citizen.ReturnResultAnyway"],
+      "category": "Game Helpers",
+      "side": "client",
+      "origin": "fivem",
+      "params": [],
+      "returns": [
+        {"name": "marker", "type": "lightuserdata", "desc": "Trailing result marker passed to Citizen.InvokeNative()."}
+      ],
+      "summary": "Trailing markers for Citizen.InvokeNative() to interpret untyped ('any') return values.",
+      "notes": "ResultAsString() safely validates that the returned pointer points to committed readable memory (up to 4 KB) before reading.",
+      "example": "local s = Citizen.InvokeNative(hash, arg1, Citizen.ResultAsString())"
+    },
+    {
+      "name": "MumbleSetPlayerMuted",
+      "category": "Voice (Mumble)",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "playerId", "type": "integer", "desc": "Player server ID."},
+        {"name": "muted", "type": "boolean", "desc": "True to prevent the player's voice frames from being routed to anyone."}
+      ],
+      "returns": [],
+      "summary": "Server-side mutes or unmutes a player in VI:MP's built-in Opus voice chat.",
+      "notes": "The muted player sees 'THE SERVER MUTED YOU' on their voice HUD indicator.",
+      "example": "MumbleSetPlayerMuted(targetId, true)"
+    },
+    {
+      "name": "MumbleIsPlayerMuted",
+      "category": "Voice (Mumble)",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "playerId", "type": "integer", "desc": "Player server ID."}
+      ],
+      "returns": [
+        {"name": "muted", "type": "boolean", "desc": "True if server-muted."}
+      ],
+      "summary": "Returns whether a player is currently server-muted.",
+      "notes": "",
+      "example": "if MumbleIsPlayerMuted(source) then print('muted') end"
+    },
+    {
+      "name": "MumbleIsConnected",
+      "category": "Voice (Mumble)",
+      "side": "client",
+      "origin": "fivem",
+      "params": [],
+      "returns": [
+        {"name": "connected", "type": "boolean", "desc": "Always true (VI:MP voice runs over the server's UDP socket)."}
+      ],
+      "summary": "Returns whether the voice transport is connected.",
+      "notes": "Each client resource also receives a local 'mumbleConnected' event 500 ms after start.",
+      "example": "if MumbleIsConnected() then MumbleSetVoiceChannel(1) end"
+    },
+    {
+      "name": "MumbleSetVoiceChannel",
+      "aliases": ["NetworkSetVoiceChannel"],
+      "category": "Voice (Mumble)",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "channel", "type": "integer", "desc": "Voice channel ID (0 = default/none)."}
+      ],
+      "returns": [],
+      "summary": "Places the local player into a voice channel.",
+      "notes": "Handed to vimp.asi's Opus voice engine once per frame when changed.",
+      "example": "MumbleSetVoiceChannel(10)"
+    },
+    {
+      "name": "MumbleClearVoiceChannel",
+      "category": "Voice (Mumble)",
+      "side": "client",
+      "origin": "fivem",
+      "params": [],
+      "returns": [],
+      "summary": "Takes the local player out of their voice channel (same as MumbleSetVoiceChannel(0)).",
+      "notes": "",
+      "example": "MumbleClearVoiceChannel()"
+    },
+    {
+      "name": "NetworkClearVoiceChannel",
+      "category": "Voice (Mumble)",
+      "side": "client",
+      "origin": "fivem",
+      "params": [],
+      "returns": [],
+      "summary": "Resets the local player's voice channel back to 0.",
+      "notes": "",
+      "example": "NetworkClearVoiceChannel()"
+    },
+    {
+      "name": "MumbleGetVoiceChannelFromServerId",
+      "category": "Voice (Mumble)",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "serverId", "type": "integer", "desc": "Player server ID."}
+      ],
+      "returns": [
+        {"name": "channel", "type": "integer", "desc": "Voice channel ID (local channel for self, or Player(id).state.assignedChannel for others)."}
+      ],
+      "summary": "Returns the voice channel a player is assigned to.",
+      "notes": "",
+      "example": "local ch = MumbleGetVoiceChannelFromServerId(serverId)"
+    },
+    {
+      "name": "MumbleAddVoiceChannelListen",
+      "category": "Voice (Mumble)",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "channel", "type": "integer", "desc": "Voice channel ID to listen to."}
+      ],
+      "returns": [],
+      "summary": "Subscribes the local player to hear audio sent to a voice channel.",
+      "notes": "",
+      "example": "MumbleAddVoiceChannelListen(10)"
+    },
+    {
+      "name": "MumbleRemoveVoiceChannelListen",
+      "category": "Voice (Mumble)",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "channel", "type": "integer", "desc": "Voice channel ID to stop listening to."}
+      ],
+      "returns": [],
+      "summary": "Unsubscribes from listening to a voice channel.",
+      "notes": "",
+      "example": "MumbleRemoveVoiceChannelListen(10)"
+    },
+    {
+      "name": "MumbleSetVoiceTarget",
+      "category": "Voice (Mumble)",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "targetId", "type": "integer", "desc": "Active target slot ID (0 = plain proximity)."}
+      ],
+      "returns": [],
+      "summary": "Selects the active voice target slot for outgoing voice frames.",
+      "notes": "Once a script sets a voice target, it replaces VI:MP's default plain proximity routing.",
+      "example": "MumbleSetVoiceTarget(1)"
+    },
+    {
+      "name": "MumbleClearVoiceTarget",
+      "category": "Voice (Mumble)",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "targetId", "type": "integer", "desc": "Target slot ID to clear."}
+      ],
+      "returns": [],
+      "summary": "Clears all channels and players from a voice target slot.",
+      "notes": "",
+      "example": "MumbleClearVoiceTarget(1)"
+    },
+    {
+      "name": "MumbleClearVoiceTargetChannels",
+      "aliases": ["MumbleClearVoiceTargetPlayers"],
+      "category": "Voice (Mumble)",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "targetId", "type": "integer", "desc": "Target slot ID."}
+      ],
+      "returns": [],
+      "summary": "Clears either the channel list or player list of a voice target slot.",
+      "notes": "",
+      "example": "MumbleClearVoiceTargetChannels(1)"
+    },
+    {
+      "name": "MumbleAddVoiceTargetChannel",
+      "aliases": ["MumbleRemoveVoiceTargetChannel"],
+      "category": "Voice (Mumble)",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "targetId", "type": "integer", "desc": "Target slot ID."},
+        {"name": "channel", "type": "integer", "desc": "Voice channel ID."}
+      ],
+      "returns": [],
+      "summary": "Adds or removes a channel in a voice target slot.",
+      "notes": "",
+      "example": "MumbleAddVoiceTargetChannel(1, 5)"
+    },
+    {
+      "name": "MumbleAddVoiceTargetPlayerByServerId",
+      "aliases": ["MumbleRemoveVoiceTargetPlayerByServerId", "MumbleAddVoiceTargetPlayer", "MumbleRemoveVoiceTargetPlayer"],
+      "category": "Voice (Mumble)",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "targetId", "type": "integer", "desc": "Target slot ID."},
+        {"name": "serverId", "type": "integer", "desc": "Target player server ID (or client player index for MumbleAddVoiceTargetPlayer)."}
+      ],
+      "returns": [],
+      "summary": "Adds or removes a specific player in a voice target slot.",
+      "notes": "",
+      "example": "MumbleAddVoiceTargetPlayerByServerId(1, otherServerId)"
+    },
+    {
+      "name": "MumbleSetTalkerProximity",
+      "aliases": ["NetworkSetTalkerProximity"],
+      "category": "Voice (Mumble)",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "distance", "type": "number", "units": "meters (max 100 m server cap)", "desc": "Proximity radius in meters."}
+      ],
+      "returns": [],
+      "summary": "Sets the local player's proximity voice range in meters.",
+      "notes": "Server enforces a maximum range cap of 100 m against authoritative player positions.",
+      "example": "MumbleSetTalkerProximity(15.0)"
+    },
+    {
+      "name": "MumbleGetTalkerProximity",
+      "aliases": ["NetworkGetTalkerProximity"],
+      "category": "Voice (Mumble)",
+      "side": "client",
+      "origin": "fivem",
+      "params": [],
+      "returns": [
+        {"name": "distance", "type": "number", "units": "meters", "desc": "Current talker proximity distance in meters (default 3.0 when script-driven)."}
+      ],
+      "summary": "Returns the current script-configured proximity voice distance.",
+      "notes": "",
+      "example": "local range = MumbleGetTalkerProximity()"
+    },
+    {
+      "name": "MumbleIsPlayerTalking",
+      "aliases": ["NetworkIsPlayerTalking"],
+      "category": "Voice (Mumble)",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "playerIndex", "type": "integer", "desc": "Client player index."}
+      ],
+      "returns": [
+        {"name": "talking", "type": "boolean", "desc": "True while local mic is transmitting or a voice frame arrived within the last 250 ms."}
+      ],
+      "summary": "Checks whether a player is currently speaking.",
+      "notes": "",
+      "example": "if MumbleIsPlayerTalking(PlayerId()) then print('talking') end"
+    },
+    {
+      "name": "MumbleSetVolumeOverrideByServerId",
+      "aliases": ["MumbleSetVolumeOverride"],
+      "category": "Voice (Mumble)",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "serverId", "type": "integer", "desc": "Speaker server ID (or client player index for MumbleSetVolumeOverride)."},
+        {"name": "volume", "type": "number", "units": "0.0..1.0 (-1.0 resets)", "desc": "Flat volume override (plays without 3D distance falloff)."}
+      ],
+      "returns": [],
+      "summary": "Overrides playback volume for a specific speaker (used for radio/phone calls).",
+      "notes": "",
+      "example": "MumbleSetVolumeOverrideByServerId(callerId, 1.0)"
+    },
+    {
+      "name": "MumbleSetSubmixForServerId",
+      "category": "Voice (Mumble)",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "serverId", "type": "integer", "desc": "Speaker server ID."},
+        {"name": "submixId", "type": "integer", "desc": "Submix ID from CreateAudioSubmix(), or -1 to clear."}
+      ],
+      "returns": [],
+      "summary": "Applies a band-limited radio voice effect to a specific speaker.",
+      "notes": "Any non-negative submix ID plays that speaker with VI:MP's built-in radio filter.",
+      "example": "MumbleSetSubmixForServerId(radioSpeakerId, radioSubmix)"
+    },
+    {
+      "name": "MumbleSetActive",
+      "aliases": ["NetworkSetVoiceActive"],
+      "category": "Voice (Mumble)",
+      "side": "client",
+      "origin": "fivem",
+      "params": [
+        {"name": "active", "type": "boolean", "desc": "False mutes the local microphone; true unmutes."}
+      ],
+      "returns": [],
+      "summary": "Enables or mutes the local player's microphone transmission.",
+      "notes": "",
+      "example": "MumbleSetActive(true)"
+    },
+    {
+      "name": "CreateAudioSubmix",
+      "aliases": ["AddAudioSubmixOutput", "SetAudioSubmixEffectRadioFx", "SetAudioSubmixEffectParamInt", "SetAudioSubmixEffectParamFloat", "SetAudioSubmixOutputVolumes", "MumbleSetServerAddress", "MumbleSetAudioInputDistance", "MumbleSetAudioOutputDistance", "MumbleSetAudioInputIntent"],
+      "category": "Voice (Mumble)",
+      "side": "client",
+      "origin": "stub",
+      "params": [
+        {"name": "name", "type": "string", "optional": true, "desc": "Submix name."}
+      ],
+      "returns": [
+        {"name": "submixId", "type": "integer", "desc": "Unique incrementing submix handle usable with MumbleSetSubmixForServerId()."}
+      ],
+      "summary": "Allocates an audio submix handle for compatibility with FiveM voice resources (pma-voice).",
+      "notes": "Parameter-tuning submix calls are no-ops; assigning any submix via MumbleSetSubmixForServerId activates VI:MP's radio filter.",
+      "example": "local radioMix = CreateAudioSubmix('Radio')"
+    },
+    {
+      "name": "GetCurrentResourceName",
+      "category": "Resources",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [],
+      "returns": [
+        {"name": "name", "type": "string", "desc": "Name of the calling resource."}
+      ],
+      "summary": "Returns the name of the currently executing resource.",
+      "notes": "",
+      "example": "local res = GetCurrentResourceName()"
+    },
+    {
+      "name": "GetResourceState",
+      "category": "Resources",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "resourceName", "type": "string", "desc": "Resource name to query."}
+      ],
+      "returns": [
+        {"name": "state", "type": "string", "desc": "'started', 'stopped', or 'missing'."}
+      ],
+      "summary": "Returns the lifecycle state of a resource.",
+      "notes": "",
+      "example": "if GetResourceState('oxmysql') == 'started' then print('DB ready') end"
+    },
+    {
+      "name": "GetResourcePath",
+      "category": "Resources",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "resourceName", "type": "string", "desc": "Resource name."}
+      ],
+      "returns": [
+        {"name": "path", "type": "string", "desc": "Server filesystem path (or virtual name on client)."}
+      ],
+      "summary": "Returns the path of a resource.",
+      "notes": "",
+      "example": "print(GetResourcePath(GetCurrentResourceName()))"
+    },
+    {
+      "name": "GetNumResources",
+      "category": "Resources",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [],
+      "returns": [
+        {"name": "count", "type": "integer", "desc": "Number of running resources."}
+      ],
+      "summary": "Returns the number of started resources.",
+      "notes": "",
+      "example": "for i = 0, GetNumResources() - 1 do print(GetResourceByFindIndex(i)) end"
+    },
+    {
+      "name": "GetResourceByFindIndex",
+      "category": "Resources",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "index", "type": "integer", "desc": "Zero-based index (0 .. GetNumResources() - 1)."}
+      ],
+      "returns": [
+        {"name": "resourceName", "type": "string|nil", "desc": "Resource name at index, or nil."}
+      ],
+      "summary": "Returns a resource name by 0-based index.",
+      "notes": "",
+      "example": "local name = GetResourceByFindIndex(0)"
+    },
+    {
+      "name": "GetNumResourceMetadata",
+      "category": "Resources",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "resourceName", "type": "string", "desc": "Resource name."},
+        {"name": "metadataKey", "type": "string", "desc": "Directive key from fxmanifest.lua (e.g. 'author', 'version', 'dependency')."}
+      ],
+      "returns": [
+        {"name": "count", "type": "integer", "desc": "Number of entries for that metadata key."}
+      ],
+      "summary": "Returns how many metadata entries exist for a key in a resource's fxmanifest.lua.",
+      "notes": "Server-only.",
+      "example": "local n = GetNumResourceMetadata('myres', 'my_custom_key')"
+    },
+    {
+      "name": "GetResourceMetadata",
+      "category": "Resources",
+      "side": "server",
+      "origin": "fivem",
+      "params": [
+        {"name": "resourceName", "type": "string", "desc": "Resource name."},
+        {"name": "metadataKey", "type": "string", "desc": "Directive key from fxmanifest.lua."},
+        {"name": "index", "type": "integer", "desc": "Zero-based index."}
+      ],
+      "returns": [
+        {"name": "value", "type": "string|nil", "desc": "Metadata string value, or nil if absent."}
+      ],
+      "summary": "Reads a metadata entry from a resource's fxmanifest.lua.",
+      "notes": "Server-only.",
+      "example": "local ver = GetResourceMetadata(GetCurrentResourceName(), 'version', 0)"
+    },
+    {
+      "name": "IsDuplicityVersion",
+      "category": "Utilities",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [],
+      "returns": [
+        {"name": "isServer", "type": "boolean", "desc": "True when running on the server, false on the client."}
+      ],
+      "summary": "Detects whether the current script is running on the server or client.",
+      "notes": "Essential inside shared_scripts.",
+      "example": "if IsDuplicityVersion() then print('server') else print('client') end"
+    },
+    {
+      "name": "IsVimp",
+      "category": "Utilities",
+      "side": "shared",
+      "origin": "vimp",
+      "params": [],
+      "returns": [
+        {"name": "isVimp", "type": "boolean", "desc": "Always true on VI:MP."}
+      ],
+      "summary": "VI:MP extension: reliably detects that a resource is running on VI:MP.",
+      "notes": "GetGameName() returns 'fivem' by default so FiveM resources run unchanged; check `IsVimp and IsVimp()` to enable VI:MP-specific behavior.",
+      "example": "if IsVimp and IsVimp() then\n    print('Running on VI:MP (GTA VI)')\nend"
+    },
+    {
+      "name": "GetGameName",
+      "category": "Utilities",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [],
+      "returns": [
+        {"name": "gameName", "type": "string", "desc": "Value of convar 'gamename', defaulting to 'fivem'."}
+      ],
+      "summary": "Returns the game compatibility identifier ('fivem' by default).",
+      "notes": "Use IsVimp() to distinguish VI:MP from FiveM.",
+      "example": "print(GetGameName())"
+    },
+    {
+      "name": "GetGameTimer",
+      "category": "Utilities",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [],
+      "returns": [
+        {"name": "elapsedMs", "type": "integer", "units": "ms", "desc": "Monotonic milliseconds since the host runtime started."}
+      ],
+      "summary": "Returns monotonic uptime in milliseconds.",
+      "notes": "Use for cooldowns and elapsed-time checks instead of wall-clock time.",
+      "example": "local t0 = GetGameTimer()\nWait(250)\nprint('elapsed ms:', GetGameTimer() - t0)"
+    },
+    {
+      "name": "GetVimpServerTime",
+      "category": "Utilities",
+      "side": "shared",
+      "origin": "vimp",
+      "params": [],
+      "returns": [
+        {"name": "serverMs", "type": "integer|nil", "units": "ms", "desc": "The server's clock: milliseconds since vimp-server started. nil on a client that has not heard from the server yet."}
+      ],
+      "summary": "VI:MP extension: returns the shared server clock, the same on the server and on every connected client.",
+      "notes": "Unlike GetGameTimer(), which is each side's own uptime, this is one clock for everyone, the one the network stamps poses with. On the server it is exact. On a client it is an estimate from the pings (one a second; of the last 8 answers the one with the shortest round trip, assuming half of it each way), off by at most half that round trip and usually a few ms. It moves smoothly (at most 5 % faster or slower while it corrects) and only jumps when it was more than 250 ms off. Use it to schedule things at the same moment everywhere: send a server time, then wait until GetVimpServerTime() reaches it. Not defined in older clients and servers.",
+      "example": "-- server: start a countdown 3 s from now for everyone\nTriggerClientEvent('race:start', -1, GetVimpServerTime() + 3000)\n\n-- client\nRegisterNetEvent('race:start', function(at)\n    while (GetVimpServerTime() or at) < at do Wait(0) end\n    print('go!')\nend)"
+    },
+    {
+      "name": "GetHashKey",
+      "aliases": ["joaat"],
+      "category": "Utilities",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "text", "type": "string", "desc": "String to hash (lowercased before JOAAT hashing)."}
+      ],
+      "returns": [
+        {"name": "hash", "type": "integer", "units": "32-bit JOAAT hash", "desc": "32-bit Jenkins One-At-A-Time hash."}
+      ],
+      "summary": "Computes the 32-bit case-insensitive JOAAT hash of a string.",
+      "notes": "Compile-time backtick literals like `INPUT_ENTER` expand to the same JOAAT hash.",
+      "example": "local h = GetHashKey('INPUT_ENTER') -- same as `INPUT_ENTER`"
+    },
+    {
+      "name": "vector3",
+      "aliases": ["vector2", "vector4", "quat", "vec"],
+      "category": "Utilities",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "x", "type": "number", "desc": "X component."},
+        {"name": "y", "type": "number", "desc": "Y component."},
+        {"name": "z", "type": "number", "desc": "Z component."}
+      ],
+      "returns": [
+        {"name": "v", "type": "vector3", "desc": "Native CfxLua vector value supporting arithmetic, #v length, swizzling (v.xy), msgpack, and json."}
+      ],
+      "summary": "Constructs native CfxLua vector2/vector3/vector4/quat values.",
+      "notes": "VI:MP embeds CfxLua (LuaGLM 5.4), so type(v) == 'vector3', #(a - b) gives distance in meters, and vectors serialize natively across events, state bags, exports, and JSON.",
+      "example": "local a = vector3(10.0, 20.0, 30.0)\nlocal b = vector3(13.0, 24.0, 30.0)\nprint('distance (m):', #(a - b)) -- 5.0"
+    },
+    {
+      "name": "msgpack.pack",
+      "aliases": ["msgpack.unpack", "msgpack.pack_args", "msgpack.unpack_args"],
+      "category": "Utilities",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "value", "type": "any", "desc": "Lua value (or varargs for pack_args) to encode/decode."}
+      ],
+      "returns": [
+        {"name": "data", "type": "string|any", "desc": "Binary msgpack string (pack) or decoded Lua value(s) (unpack)."}
+      ],
+      "summary": "Binary MessagePack serialization supporting tables, vectors, quats, and function references.",
+      "notes": "Uses FiveM extension types (10 for funcref, 20-23 for vector2/3/4/quat).",
+      "example": "local bin = msgpack.pack({ pos = vector3(1, 2, 3) })\nlocal tbl = msgpack.unpack(bin)"
+    },
+    {
+      "name": "json.encode",
+      "aliases": ["json.decode"],
+      "category": "Utilities",
+      "side": "shared",
+      "origin": "fivem",
+      "params": [
+        {"name": "value", "type": "any", "desc": "Lua value to serialize to JSON (or JSON string for json.decode)."}
+      ],
+      "returns": [
+        {"name": "result", "type": "string|any", "desc": "JSON string or decoded Lua value."}
+      ],
+      "summary": "JSON encoder and decoder available in every server and client resource.",
+      "notes": "Vectors encode as {x, y, z} objects.",
+      "example": "local s = json.encode({ ok = true, hp = 200 })\nlocal t = json.decode(s)"
+    },
+    {
+      "name": "FormatStackTrace",
+      "aliases": ["DuplicateFunctionReference", "DeleteFunctionReference", "GetInstanceId", "GetGameBuildNumber", "ProfilerIsRecording", "ProfilerEnterScope", "ProfilerExitScope", "GetNumPlayerTokens", "GetPlayerToken", "GetPlayerTokens", "GetPlayerGuid", "GetPlayerLastMsg", "GetHostId", "RconLog", "CanPlayerStartCommerceSession", "DoesPlayerOwnSku", "DoesPlayerOwnSkuExt", "IsPlayerCommerceInfoLoaded", "IsPlayerCommerceInfoLoadedExt", "LoadPlayerCommerceData", "LoadPlayerCommerceDataExt", "RequestPlayerCommerceSession", "FlagServerAsPrivate", "EnableEnhancedHostSupport", "ScheduleResourceTick"],
+      "category": "Utilities",
+      "side": "shared",
+      "origin": "stub",
+      "params": [],
+      "returns": [
+        {"name": "value", "type": "any", "desc": "Safe compatibility fallback value."}
+      ],
+      "summary": "FiveM compatibility helpers and no-op stubs (hardware tokens, Cfx.re commerce/Tebex, profiler markers).",
+      "notes": "Provided so existing FiveM frameworks (ESX, QBCore, ox_lib, pma-voice) run cleanly without nil-call errors. For profiling, use the built-in `resmon` command in the server console or F8 console.",
+      "example": "print(FormatStackTrace())"
+    }
+  ],
+  "events": [
+    {
+      "name": "playerConnecting",
+      "side": "server",
+      "source": "temporary player ID (integer)",
+      "cancelable": true,
+      "params": [
+        {"name": "playerName", "type": "string", "desc": "Display name the connecting client sent in HELLO."},
+        {"name": "setKickReason", "type": "function", "desc": "Function(reason) to set a rejection message if canceling synchronously."},
+        {"name": "deferrals", "type": "table", "desc": "Object with .defer(), .update(msg), .presentCard(card), .done(rejectReason?), .handover()."}
+      ],
+      "summary": "Fired when a player initiates connection, before joining the session.",
+      "notes": "Call deferrals.defer() synchronously to hold the connection for async checks (whitelist, DB lookup, queue), then finish with deferrals.done() to allow or deferrals.done('reason') to reject. GetPlayerIdentifiers(source) works during this event. Adaptive Card presentCard() extracts and displays TextBlock text only.",
+      "example": "AddEventHandler('playerConnecting', function(name, setKickReason, deferrals)\n    local src = source\n    deferrals.defer()\n    Wait(0)\n    local lic = GetPlayerIdentifierByType(src, 'license')\n    if not lic then\n        deferrals.done('Missing VI:MP identity key')\n        return\n    end\n    deferrals.done()\nend)"
+    },
+    {
+      "name": "playerJoining",
+      "side": "server",
+      "source": "permanent player ID (integer)",
+      "cancelable": false,
+      "params": [
+        {"name": "oldId", "type": "string", "desc": "Temporary ID string the player had during playerConnecting."}
+      ],
+      "summary": "Fired once a player finishes connecting and enters the session.",
+      "notes": "Safe moment to initialize player state bags, load database profiles, and send initial client events.",
+      "example": "AddEventHandler('playerJoining', function(oldId)\n    local src = source\n    print(('player %d (%s) joined (temp %s)'):format(src, GetPlayerName(src), oldId))\nend)"
+    },
+    {
+      "name": "playerDropped",
+      "side": "server",
+      "source": "player ID (integer)",
+      "cancelable": false,
+      "params": [
+        {"name": "reason", "type": "string", "desc": "Disconnect reason (quit, timeout, kicked, banned)."}
+      ],
+      "summary": "Fired right before a disconnecting player and their player:<id> state bag are removed.",
+      "notes": "Player identifiers, name, and state bag are still readable inside the handler.",
+      "example": "AddEventHandler('playerDropped', function(reason)\n    print(GetPlayerName(source), 'left:', reason)\nend)"
+    },
+    {
+      "name": "chatMessage",
+      "side": "server",
+      "source": "player ID (integer)",
+      "cancelable": true,
+      "params": [
+        {"name": "playerId", "type": "integer", "desc": "Sender player server ID."},
+        {"name": "playerName", "type": "string", "desc": "Sender display name."},
+        {"name": "message", "type": "string", "desc": "Chat text sent by the player."}
+      ],
+      "summary": "Fired for non-command chat lines sent by a player; cancelable to filter or replace chat routing.",
+      "notes": "Call CancelEvent() to prevent VI:MP from broadcasting the line globally (for example, to implement proximity RP chat or mute filtering). Built-in PvP/admin/registered commands do not raise chatMessage.",
+      "example": "AddEventHandler('chatMessage', function(id, name, msg)\n    CancelEvent()\n    -- re-broadcast only to players within 20 m\nend)"
+    },
+    {
+      "name": "weaponDamageEvent",
+      "side": "server",
+      "source": "attacker player ID (integer)",
+      "cancelable": true,
+      "params": [
+        {"name": "sender", "type": "integer", "desc": "Attacker player server ID."},
+        {"name": "data", "type": "table", "desc": "{ hitGlobalId = targetId, hitGlobalIds = { targetId }, weaponType = hash, weaponDamage = hp, willKill = false }."}
+      ],
+      "summary": "Fired before a validated player-on-player hit is delivered; cancelable to block damage.",
+      "notes": "Call CancelEvent() to negate the hit (for safe zones, custom PvP logic, or anti-cheat rules).",
+      "example": "AddEventHandler('weaponDamageEvent', function(attacker, data)\n    if isInSafeZone(attacker) then CancelEvent() end\nend)"
+    },
+    {
+      "name": "playerEnteredScope",
+      "side": "server",
+      "source": "nil",
+      "cancelable": false,
+      "params": [
+        {"name": "player", "type": "integer", "desc": "Player server ID who entered scope."},
+        {"name": "forPlayer", "type": "integer", "desc": "Observer player server ID."}
+      ],
+      "summary": "Fired when one player enters another player's visibility scope (vimp_range, default 300 m, same routing bucket).",
+      "notes": "Paired with playerLeftScope.",
+      "example": "AddEventHandler('playerEnteredScope', function(player, forPlayer)\n    print(player, 'visible to', forPlayer)\nend)"
+    },
+    {
+      "name": "playerLeftScope",
+      "side": "server",
+      "source": "nil",
+      "cancelable": false,
+      "params": [
+        {"name": "player", "type": "integer", "desc": "Player server ID who left scope."},
+        {"name": "forPlayer", "type": "integer", "desc": "Observer player server ID."}
+      ],
+      "summary": "Fired when a player leaves another player's visibility scope or routing bucket.",
+      "notes": "",
+      "example": "AddEventHandler('playerLeftScope', function(player, forPlayer)\n    print(player, 'left scope of', forPlayer)\nend)"
+    },
+    {
+      "name": "entityCreated",
+      "side": "server",
+      "source": "owner player ID (integer)",
+      "cancelable": false,
+      "params": [
+        {"name": "entity", "type": "integer", "desc": "Server entity network ID."},
+        {"name": "owner", "type": "integer", "desc": "Player server ID who claimed the entity."},
+        {"name": "kind", "type": "integer", "desc": "Entity kind: 2 = vehicle, 3 = NPC ped."}
+      ],
+      "summary": "Fired when a player claims a synced vehicle or shared NPC.",
+      "notes": "Extends FiveM's entityCreated by passing owner and kind as 2nd and 3rd arguments.",
+      "example": "AddEventHandler('entityCreated', function(ent, owner, kind)\n    print(('entity %d (kind=%d) claimed by %d'):format(ent, kind, owner))\nend)"
+    },
+    {
+      "name": "playerModelChanged",
+      "side": "server",
+      "source": "player ID (integer)",
+      "cancelable": false,
+      "params": [
+        {"name": "playerId", "type": "integer", "desc": "Player server ID."},
+        {"name": "modelHex", "type": "string", "units": "64-bit hex ('0x...')", "desc": "New 64-bit model key as '0x' + 16 uppercase hex digits."},
+        {"name": "previousModelHex", "type": "string", "units": "64-bit hex ('0x...')", "desc": "Previous 64-bit model key ('0x0000000000000000' on first report)."}
+      ],
+      "summary": "VI:MP event: fired when a player's character model is first reported or changes.",
+      "notes": "Useful for validating allowed ped models server-side.",
+      "example": "AddEventHandler('playerModelChanged', function(id, model, prev)\n    print(('player %d model %s -> %s'):format(id, prev, model))\nend)"
+    },
+    {
+      "name": "entityModelChanged",
+      "side": "server",
+      "source": "owner player ID (integer)",
+      "cancelable": false,
+      "params": [
+        {"name": "entity", "type": "integer", "desc": "Server entity network ID."},
+        {"name": "owner", "type": "integer", "desc": "Owner player server ID."},
+        {"name": "kind", "type": "integer", "desc": "Entity kind (2 = vehicle, 3 = ped)."},
+        {"name": "modelHex", "type": "string", "units": "64-bit hex ('0x...')", "desc": "New 64-bit model key."},
+        {"name": "previousModelHex", "type": "string", "units": "64-bit hex ('0x...')", "desc": "Previous 64-bit model key."}
+      ],
+      "summary": "VI:MP event: fired when a non-player synced entity reports or changes its model.",
+      "notes": "",
+      "example": "AddEventHandler('entityModelChanged', function(ent, owner, kind, model)\n    print('entity', ent, 'model', model)\nend)"
+    },
+    {
+      "name": "playerWeaponChanged",
+      "side": "server",
+      "source": "player ID (integer)",
+      "cancelable": false,
+      "params": [
+        {"name": "playerId", "type": "integer", "desc": "Player server ID."},
+        {"name": "weaponHex", "type": "string", "units": "64-bit hex ('0x...')", "desc": "Currently equipped weapon key ('0x0000000000000000' when unarmed)."}
+      ],
+      "summary": "VI:MP event: fired whenever a player's client reports a different weapon in hand.",
+      "notes": "Useful for server-side inventory / anti-cheat validation.",
+      "example": "AddEventHandler('playerWeaponChanged', function(id, weaponHex)\n    print(('player %d holds %s'):format(id, weaponHex))\nend)"
+    },
+    {
+      "name": "playerDied",
+      "side": "server",
+      "source": "player ID (integer)",
+      "cancelable": false,
+      "params": [
+        {"name": "playerId", "type": "integer", "desc": "Player server ID who died."},
+        {"name": "killerId", "type": "integer", "desc": "Credited killer player server ID (last player hit within 10 s), or 0 if not killed by a player."}
+      ],
+      "summary": "VI:MP event: fired when a player dies.",
+      "notes": "Paired with playerRevived.",
+      "example": "AddEventHandler('playerDied', function(victim, killer)\n    print(('player %d died (killer=%d)'):format(victim, killer))\nend)"
+    },
+    {
+      "name": "playerRevived",
+      "side": "server",
+      "source": "player ID (integer)",
+      "cancelable": false,
+      "params": [
+        {"name": "playerId", "type": "integer", "desc": "Player server ID who respawned/revived."}
+      ],
+      "summary": "VI:MP event: fired when a dead player becomes alive again.",
+      "notes": "",
+      "example": "AddEventHandler('playerRevived', function(id) print('revived:', id) end)"
+    },
+    {
+      "name": "weaponDropped",
+      "side": "server",
+      "source": "player ID (integer)",
+      "cancelable": false,
+      "params": [
+        {"name": "dropId", "type": "integer", "desc": "Server drop ID."},
+        {"name": "playerId", "type": "integer", "desc": "Player who dropped the weapon."},
+        {"name": "weaponHex", "type": "string", "units": "64-bit hex ('0x...')", "desc": "Dropped weapon key."},
+        {"name": "ammo", "type": "integer", "desc": "Ammo count in the drop."},
+        {"name": "x", "type": "number", "units": "meters", "desc": "World X coordinate."},
+        {"name": "y", "type": "number", "units": "meters", "desc": "World Y coordinate."},
+        {"name": "z", "type": "number", "units": "meters", "desc": "World Z coordinate."}
+      ],
+      "summary": "VI:MP event: fired when a player drops a weapon on the ground (when vimp_weapon_drops is on).",
+      "notes": "Paired with weaponPickedUp(dropId, playerId) and weaponDropGone(dropId).",
+      "example": "AddEventHandler('weaponDropped', function(dropId, by, weaponHex, ammo, x, y, z)\n    print(('drop #%d: %s (%d rounds)'):format(dropId, weaponHex, ammo))\nend)"
+    },
+    {
+      "name": "weaponPickedUp",
+      "side": "server",
+      "source": "player ID (integer)",
+      "cancelable": false,
+      "params": [
+        {"name": "dropId", "type": "integer", "desc": "Drop ID from weaponDropped."},
+        {"name": "playerId", "type": "integer", "desc": "Player who picked up the weapon."}
+      ],
+      "summary": "VI:MP event: fired when a player claims a ground weapon drop.",
+      "notes": "If a drop expires or is evicted without being picked up, weaponDropGone(dropId) fires instead.",
+      "example": "AddEventHandler('weaponPickedUp', function(dropId, playerId)\n    print(('player %d took drop #%d'):format(playerId, dropId))\nend)"
+    },
+    {
+      "name": "weaponDropGone",
+      "side": "server",
+      "source": "nil",
+      "cancelable": false,
+      "params": [
+        {"name": "dropId", "type": "integer", "desc": "Drop ID that expired or was removed."}
+      ],
+      "summary": "VI:MP event: fired when a ground weapon drop expires without being picked up.",
+      "notes": "",
+      "example": "AddEventHandler('weaponDropGone', function(dropId) print('expired:', dropId) end)"
+    },
+    {
+      "name": "onResourceStarting",
+      "side": "server",
+      "source": "nil",
+      "cancelable": true,
+      "params": [
+        {"name": "resourceName", "type": "string", "desc": "Name of the resource about to start."}
+      ],
+      "summary": "Fired in running server resources before the candidate executes scripts or announces files to clients.",
+      "notes": "Call CancelEvent() synchronously to keep the candidate stopped. Start the supervising resource before its targets.",
+      "example": "AddEventHandler('onResourceStarting', function(name) if name == 'maintenance_only' then CancelEvent() end end)"
+    },
+    {
+      "name": "onResourceStart",
+      "side": "shared",
+      "source": "nil",
+      "cancelable": false,
+      "params": [
+        {"name": "resourceName", "type": "string", "desc": "Name of the resource that just started."}
+      ],
+      "summary": "Fired on server (after onServerResourceStart) or client (after onClientResourceStart) when a resource starts.",
+      "notes": "Side-specific companions: onServerResourceStart (server) and onClientResourceStart (client).",
+      "example": "AddEventHandler('onResourceStart', function(res)\n    if res ~= GetCurrentResourceName() then return end\n    print('my resource is ready')\nend)"
+    },
+    {
+      "name": "onResourceStop",
+      "side": "shared",
+      "source": "nil",
+      "cancelable": false,
+      "params": [
+        {"name": "resourceName", "type": "string", "desc": "Name of the resource being stopped."}
+      ],
+      "summary": "Fired right before a resource's Lua state is torn down (on server or client).",
+      "notes": "Side-specific companions: onServerResourceStop (server) and onClientResourceStop (client). Use to clean up entities, blips, or prompts (prompts registered by the stopping resource are also deleted automatically).",
+      "example": "AddEventHandler('onResourceStop', function(res)\n    if res == GetCurrentResourceName() then print('cleaning up') end\nend)"
+    },
+    {
+      "name": "mumbleConnected",
+      "side": "client",
+      "source": "nil",
+      "cancelable": false,
+      "params": [
+        {"name": "address", "type": "string", "desc": "Always 'vimp'."},
+        {"name": "isReconnecting", "type": "boolean", "desc": "Always false."}
+      ],
+      "summary": "Dispatched locally to each client resource 500 ms after start for FiveM voice compatibility.",
+      "notes": "",
+      "example": "AddEventHandler('mumbleConnected', function(addr) print('voice ready:', addr) end)"
+    }
+  ],
+  "native_overrides": {
+    "PlayerPedId": {
+      "params": [],
+      "returns": [{"name": "ped", "type": "entity", "desc": "Integer entity handle of the local player's ped."}],
+      "summary": "Returns the ped entity handle for the local player.",
+      "notes": "VI:MP automatically translates GTA VI's 128-bit entity GUID to a FiveM-style integer handle.",
+      "example": "local ped = PlayerPedId()\nprint(GetEntityCoords(ped))"
+    },
+    "GetEntityCoords": {
+      "params": [
+        {"name": "entity", "type": "entity", "desc": "Entity handle."},
+        {"name": "alive", "type": "bool", "desc": "Check alive state (usually true)."},
+        {"name": "realCoords", "type": "bool", "desc": "GTA VI extra boolean flag (usually false)."}
+      ],
+      "returns": [{"name": "coords", "type": "vector3", "units": "meters", "desc": "World position vector3(x, y, z) in meters."}],
+      "summary": "Gets the current world coordinates of an entity.",
+      "notes": "Note: GTA VI's signature takes 3 arguments (entity, bool, bool); omitted Lua args default to false.",
+      "example": "local pos = GetEntityCoords(PlayerPedId(), true, false)\nprint(pos.x, pos.y, pos.z)"
+    },
+    "SetEntityCoords": {
+      "params": [
+        {"name": "entity", "type": "entity", "desc": "Entity handle."},
+        {"name": "pos", "type": "vector3", "units": "meters", "desc": "Target coordinates (vector3 or 3 floats x, y, z)."},
+        {"name": "xAxis", "type": "bool", "desc": "Preserve X axis velocity/flag (usually false)."},
+        {"name": "yAxis", "type": "bool", "desc": "Preserve Y axis flag (usually false)."},
+        {"name": "zAxis", "type": "bool", "desc": "Preserve Z axis flag (usually false)."},
+        {"name": "clearArea", "type": "bool", "desc": "Clear area / reset tasks (usually true)."}
+      ],
+      "returns": [],
+      "summary": "Teleports an entity to world coordinates.",
+      "notes": "Accepts either vector3(x, y, z) or three separate float arguments (x, y, z).",
+      "example": "SetEntityCoords(PlayerPedId(), vector3(100.0, -200.0, 25.0), false, false, false, true)"
+    },
+    "GetEntityHeading": {
+      "params": [{"name": "entity", "type": "entity", "desc": "Entity handle."}],
+      "returns": [{"name": "heading", "type": "float", "units": "degrees (0..360)", "desc": "Entity yaw heading in degrees."}],
+      "summary": "Returns the heading angle of an entity in degrees.",
+      "notes": "",
+      "example": "local h = GetEntityHeading(PlayerPedId())"
+    },
+    "SetEntityHeading": {
+      "params": [
+        {"name": "entity", "type": "entity", "desc": "Entity handle."},
+        {"name": "heading", "type": "float", "units": "degrees (0..360)", "desc": "Target heading in degrees."}
+      ],
+      "returns": [],
+      "summary": "Sets the heading angle of an entity in degrees.",
+      "notes": "",
+      "example": "SetEntityHeading(PlayerPedId(), 180.0)"
+    },
+    "GetEntityHealth": {
+      "params": [{"name": "entity", "type": "entity", "desc": "Entity handle."}],
+      "returns": [{"name": "health", "type": "int", "desc": "Current entity health."}],
+      "summary": "Returns the current health of an entity.",
+      "notes": "",
+      "example": "local hp = GetEntityHealth(PlayerPedId())"
+    },
+    "SetEntityHealth": {
+      "params": [
+        {"name": "entity", "type": "entity", "desc": "Entity handle."},
+        {"name": "health", "type": "int", "desc": "Target health value."},
+        {"name": "instigator", "type": "entity", "desc": "Optional instigator entity (0 for none)."}
+      ],
+      "returns": [],
+      "summary": "Sets the health of an entity.",
+      "notes": "",
+      "example": "SetEntityHealth(PlayerPedId(), 200, 0)"
+    },
+    "FreezeEntityPosition": {
+      "params": [
+        {"name": "entity", "type": "entity", "desc": "Entity handle."},
+        {"name": "freeze", "type": "bool", "desc": "True to freeze position in place, false to unfreeze."}
+      ],
+      "returns": [],
+      "summary": "Freezes or unfreezes an entity's world position.",
+      "notes": "",
+      "example": "FreezeEntityPosition(PlayerPedId(), true)"
+    },
+    "SetEntityVisible": {
+      "params": [
+        {"name": "entity", "type": "entity", "desc": "Entity handle."},
+        {"name": "visible", "type": "bool", "desc": "True for visible, false for invisible."}
+      ],
+      "returns": [],
+      "summary": "Toggles visibility of an entity.",
+      "notes": "",
+      "example": "SetEntityVisible(PlayerPedId(), false)"
+    },
+    "IsEntityDead": {
+      "params": [{"name": "entity", "type": "entity", "desc": "Entity handle."}],
+      "returns": [{"name": "dead", "type": "bool", "desc": "True if the entity is dead."}],
+      "summary": "Checks whether an entity is dead.",
+      "notes": "",
+      "example": "if IsEntityDead(ped) then print('dead') end"
+    },
+    "AddExplosion": {
+      "params": [
+        {"name": "pos", "type": "vector3", "units": "meters", "desc": "Explosion position (vector3 or x, y, z)."},
+        {"name": "explosionType", "type": "int", "desc": "Explosion type ID."},
+        {"name": "damageScale", "type": "float", "desc": "Damage multiplier (e.g. 1.0)."},
+        {"name": "isAudible", "type": "bool", "desc": "Whether the explosion plays audio."},
+        {"name": "isInvisible", "type": "bool", "desc": "Whether visual VFX are hidden."},
+        {"name": "cameraShake", "type": "float", "desc": "Camera shake intensity (0.0 = none)."}
+      ],
+      "returns": [],
+      "summary": "Creates an explosion at world coordinates.",
+      "notes": "VI:MP syncs player-triggered explosions across clients within 400 m (rate-limited server-side).",
+      "example": "AddExplosion(vector3(10.0, 20.0, 30.0), 2, 1.0, true, false, 0.5)"
+    },
+    "SetClockTime": {
+      "params": [
+        {"name": "hour", "type": "int", "units": "0..23", "desc": "Hour of day."},
+        {"name": "minute", "type": "int", "units": "0..59", "desc": "Minute of hour."},
+        {"name": "second", "type": "int", "units": "0..59", "desc": "Second of minute."}
+      ],
+      "returns": [],
+      "summary": "Sets the local in-game clock time.",
+      "notes": "When a client script calls SetClockTime or any weather native, VI:MP pauses server world-sync overrides locally so the script stays in control.",
+      "example": "SetClockTime(21, 30, 0)"
+    },
+    "UiPromptRegisterBegin": {
+      "params": [],
+      "returns": [{"name": "prompt", "type": "int", "desc": "New prompt handle."}],
+      "summary": "Starts creating a native GTA VI bottom-right interaction prompt.",
+      "notes": "VI:MP automatically attaches script prompts to VI:MP's prompt group on UiPromptRegisterEnd() and draws them every frame, and deletes them automatically when the resource stops.",
+      "example": "local p = UiPromptRegisterBegin()\nUiPromptSetControlAction(p, `INPUT_ENTER`)\nUiPromptSetText(p, 'Open Shop')\nUiPromptSetStandardMode(p, 1)\nUiPromptRegisterEnd(p)"
+    },
+    "UiPromptSetControlAction": {
+      "params": [
+        {"name": "prompt", "type": "int", "desc": "Prompt handle from UiPromptRegisterBegin()."},
+        {"name": "actionHash", "type": "uint", "desc": "Control action hash (e.g. `INPUT_ENTER`)."}
+      ],
+      "returns": [{"name": "slot", "type": "int", "desc": "Assigned prompt slot 0..3, or 4 if refused."}],
+      "summary": "Binds a game control action to a native UI prompt.",
+      "notes": "",
+      "example": "UiPromptSetControlAction(prompt, GetHashKey('INPUT_ENTER'))"
+    },
+    "UiPromptSetText": {
+      "params": [
+        {"name": "prompt", "type": "int", "desc": "Prompt handle."},
+        {"name": "textOrHash", "type": "uint|string", "desc": "Game text label hash OR (VI:MP extension) a plain Lua string."}
+      ],
+      "returns": [],
+      "summary": "Sets the label text displayed on a native GTA VI UI prompt.",
+      "notes": "Named by VI:MP (0x62CFE87AB90C8339). VI:MP extension: accepts a plain Lua string directly (e.g. 'Open the shop') in addition to a game label hash.",
+      "example": "UiPromptSetText(prompt, 'Open the shop')"
+    },
+    "UiPromptRegisterEnd": {
+      "params": [{"name": "prompt", "type": "int", "desc": "Prompt handle."}],
+      "returns": [],
+      "summary": "Finalizes and registers a native UI prompt so VI:MP renders it every frame.",
+      "notes": "Call UiPromptDelete(prompt) when done; stopping the resource also cleans it up automatically.",
+      "example": "UiPromptRegisterEnd(prompt)"
+    },
+    "UiPromptDelete": {
+      "params": [{"name": "prompt", "type": "int", "desc": "Prompt handle."}],
+      "returns": [],
+      "summary": "Removes and destroys a native UI prompt.",
+      "notes": "",
+      "example": "UiPromptDelete(prompt)"
+    },
+    "BlipAddForCoords": {
+      "params": [
+        {"name": "styleHash", "type": "uint", "desc": "GTA VI blip style hash."},
+        {"name": "pos", "type": "vector3", "units": "meters", "desc": "World position (vector3 or x, y, z)."}
+      ],
+      "returns": [{"name": "blip", "type": "int", "desc": "Blip handle."}],
+      "summary": "Creates a map/minimap blip at world coordinates.",
+      "notes": "GTA VI uses RDR3/VI-style BlipAddFor* natives rather than GTA V's AddBlipFor*.",
+      "example": "local blip = BlipAddForCoords(styleHash, vector3(0.0, 0.0, 20.0))"
+    }
+  }
+}

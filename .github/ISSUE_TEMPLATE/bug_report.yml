@@ -1,0 +1,68 @@
+name: Bug report
+description: Something in VI:MP does not work as it should
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. One bug per issue, in English if you can.
+        **Security problems do not go here:** see [docs/SECURITY.md](https://github.com/VI-MP/VI-MP/blob/develop/docs/SECURITY.md).
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where is the problem?
+      options:
+        - In the game (sync, chat, voice, interface)
+        - The launcher (server list, Connect, settings, updates)
+        - Hosting a server
+        - Resources and scripting (Lua, JavaScript, C#, NUI)
+        - Installing or updating
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead. A screenshot or a short video helps a lot.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it again
+      placeholder: |
+        1. Join a server with another player
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: VI:MP version
+      description: Shown in the launcher's footer. Say Stable or Beta too.
+      placeholder: "0.3.3-beta.10 (Beta)"
+    validations:
+      required: true
+  - type: input
+    id: layer
+    attributes:
+      label: Game layer
+      description: larp, VODKA, VIctory, Raptor, Darner... and its version if you know it.
+      placeholder: "larp 1.3"
+    validations:
+      required: true
+  - type: input
+    id: server
+    attributes:
+      label: Server
+      description: A public server's name, "my own server" and its version, or "none".
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        Drag the file here, or paste the last lines. Remove anything private first (passwords, IP addresses you do not want public).
+        - The game: `vimp.log` in the game layer's `mods` folder.
+        - A server: its console output.
+      render: text

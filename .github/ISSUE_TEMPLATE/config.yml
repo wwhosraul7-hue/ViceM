@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Question or help with your server
+    url: https://discord.gg/PAAVfqVw6M
+    about: Ask on Discord. Issues are for bugs and ideas.
+  - name: Security problem
+    url: https://github.com/VI-MP/VI-MP/blob/develop/docs/SECURITY.md
+    about: Do not open a public issue. This page says how to report it privately.
+  - name: Hosting guide
+    url: https://github.com/VI-MP/VI-MP/blob/develop/docs/HOSTING.md
+    about: Ports, server.cfg, the Public tab, resources.

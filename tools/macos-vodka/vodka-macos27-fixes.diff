@@ -1,0 +1,132 @@
+--- a/crates/larp-gpu/src/lib.rs
++++ b/crates/larp-gpu/src/lib.rs
+@@ -223,6 +223,23 @@
+     title_memory_view_again, title_memory_view_call, title_memory_view_cut, title_memory_view_short,
+ };
+ 
++/// Whether host objects may carry COM objects of ours as private data
++/// (`LARP_PRIVATE_TAGS`: unset or anything but `0` is on).
++///
++/// D3DMetal can destroy a resource on Metal's completion thread. Releasing
++/// a tag of ours there calls into Windows code on a thread Wine did not
++/// create, which ends the process (signal 11, about one launch in four on
++/// macOS 27). With the tags off, the paths that need one fall back to
++/// resources of their own and the memory account leaves those bytes out.
++pub(crate) fn private_tags() -> bool {
++    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *ON.get_or_init(|| {
++        let on = enabled_by_default("LARP_PRIVATE_TAGS");
++        tracing::info!(on, "host objects carry tags of ours as private data (LARP_PRIVATE_TAGS)");
++        on
++    })
++}
++
+ fn enabled_by_default(name: &str) -> bool {
+     !std::env::var(name).is_ok_and(|value| {
+         let value = value.trim();
+--- a/crates/larp-gpu/src/hostmem.rs
++++ b/crates/larp-gpu/src/hostmem.rs
+@@ -228,6 +228,9 @@
+ 
+ /// Counts `bytes` at `place` into `pool` until the host destroys `object`.
+ fn tag(object: &ID3D12Object, pool: Pool, place: Place, bytes: u64) {
++    if !crate::private_tags() {
++        return; // not counted: see `crate::private_tags`
++    }
+     let tag = Box::into_raw(Box::new(Tag { methods: &METHODS, refs: AtomicU32::new(1), pool, place, bytes }));
+     // SAFETY: a COM object of ours, its first field its method table; the
+     // `IUnknown` made here owns the reference it was made with.
+--- a/crates/larp-gpu/src/host.rs
++++ b/crates/larp-gpu/src/host.rs
+@@ -1081,6 +1081,9 @@
+ 
+     /// [`Gone::attach`] under `key`: an object has one `Gone` for each key.
+     fn attach_as(object: &ID3D12Resource, key: &windows::core::GUID, what: &'static str, shape: String) {
++        if !crate::private_tags() {
++            return; // its end is not said: see `crate::private_tags`
++        }
+         let gone = Box::into_raw(Box::new(Gone {
+             methods: &GONE_METHODS,
+             refs: AtomicU32::new(1),
+--- a/crates/larp-gpu/src/heaps.rs
++++ b/crates/larp-gpu/src/heaps.rs
+@@ -1207,7 +1207,8 @@
+     flags: D3D12_RESOURCE_FLAGS,
+ ) -> Option<ID3D12Resource> {
+     let len = size.max(1).next_multiple_of(STEP);
+-    if len > MOST {
++    if len > MOST || !crate::private_tags() {
++        // Without a tag the piece could never be given back: committed instead.
+         return None;
+     }
+     let (heap, number, at) = take(device, kind, len)?;
+--- a/crates/larp-gpu/src/ownedslab.rs
++++ b/crates/larp-gpu/src/ownedslab.rs
+@@ -612,6 +612,9 @@
+ }
+ 
+ fn reuse_buffer(size: u64, pool: PoolKind) -> Option<(ID3D12Resource, Placed)> {
++    if !crate::private_tags() {
++        return None; // a slot is given back by its tag: see `crate::private_tags`
++    }
+     let host = crate::host::host()?;
+     let tight = crate::cardmem::tight_budget();
+     let slot = REUSE_SLABS.allocate(
+--- a/crates/larp-gpu/src/poolheap.rs
++++ b/crates/larp-gpu/src/poolheap.rs
+@@ -384,6 +384,9 @@
+ /// `false` where it cannot be made to (said once): the caller lets the
+ /// resource go and makes the copy on its own.
+ pub(crate) fn hold(resource: &ID3D12Resource, heap: &ID3D12Heap) -> bool {
++    if !crate::private_tags() {
++        return false; // see `crate::private_tags`
++    }
+     // {8E0B2F64-6C1D-4E57-9A33-51D0C7A4E2B9}
+     const KEY: windows::core::GUID = windows::core::GUID::from_u128(0x8e0b2f64_6c1d_4e57_9a33_51d0c7a4e2b9);
+     // SAFETY: a plain call on a live object; the host takes a reference of
+--- a/crates/larp-hle/src/modules/gameinput/quick_start.rs
++++ b/crates/larp-hle/src/modules/gameinput/quick_start.rs
+@@ -28,8 +28,14 @@
+         }
+         self.matched += 1;
+         if self.matched == 1 {
+-            self.until = now + Duration::from_secs(2);
++            // Started with `-skipToIIS` (VI:MP does), the title asks for the
++            // picker's first icon alone: confirm after it as well. Nothing
++            // polls while the pipelines hold the title's input, which can
++            // last minutes on a cold cache, so the wait is a long one.
++            self.until = now + Duration::from_secs(600);
++            self.ready = frame.saturating_add(45);
+         } else if self.matched == PICKER.len() {
++            self.release = None;
+             self.ready = frame.saturating_add(8);
+             self.until = now + Duration::from_secs(2);
+         }
+@@ -41,11 +47,26 @@
+         // Input during loading (e.g. the Switch Pro waking up) says nothing
+         // about the choice. Give control to the player from the first picker icon.
+         if (manual && self.matched != 0) || now >= self.until {
++            tracing::info!(manual, matched = self.matched, "macOS quick start: given up");
+             return None;
+         }
+-        if self.matched < PICKER.len() || frame < self.ready {
++        if self.matched == 0 || frame < self.ready {
+             return Some(false);
+         }
++        if self.matched < PICKER.len() {
++            // The lone first icon (see `icon`): the title takes no button for
++            // a while after it, and nothing says when it starts to. Press
++            // again every three seconds until it asks for another icon.
++            return Some(match self.release {
++                Some(release) if now < release => true,
++                Some(release) if now < release + Duration::from_secs(3) => false,
++                _ => {
++                    tracing::info!("macOS quick start: confirming Player A (again until the picker goes)");
++                    self.release = Some(now + Duration::from_millis(200));
++                    true
++                }
++            });
++        }
+         let release = self.release.get_or_insert_with(|| {
+             tracing::info!("macOS quick start: confirming Player A once");
+             now + Duration::from_millis(200)

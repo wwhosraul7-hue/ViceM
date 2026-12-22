@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>VI:MP profiler</title>
+<!-- `profiler view` (docs/CONSOLE.md): this page with the recording in it. No network, no other file. -->
+<style>
+body{margin:0;padding:20px 24px 40px;background:#14151a;color:#e9e6df;font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+h1{font-size:20px;margin:0 0 2px}h2{font-size:15px;margin:22px 0 6px}p{margin:0 0 10px;color:#a9a7a0}
+canvas{display:block;width:100%;background:#1c1e25;cursor:pointer}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:3px 0 3px 22px;border-bottom:1px solid #2a2c35;white-space:nowrap}
+th{color:#a9a7a0;font-weight:400}th:first-child,td:first-child{text-align:left;padding-left:0}
+td.name{max-width:520px;overflow:hidden;text-overflow:ellipsis}
+.tables{display:flex;flex-wrap:wrap;gap:0 56px}
+#tip{position:fixed;pointer-events:none;background:#000c;border:1px solid #555;padding:5px 9px;max-width:560px;display:none;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;background:#2a2c35;border:0;padding:4px 12px;margin-right:6px;cursor:pointer}
+button:focus-visible,canvas:focus-visible{outline:2px solid #5fd0c5}
+</style></head><body>
+<h1>VI:MP profiler</h1><p id="about"></p>
+<section id="nui" hidden><h2>NUI compositor</h2><p id="nuiNote"></p>
+<div class="tables"><div><table id="nuiCounts"></table></div><div><table id="nuiTimes"></table></div></div></section>
+<section id="scripts"><h2>Script time in each frame</h2><p id="picked"></p>
+<canvas id="bars" height="130" tabindex="0" aria-label="Frames: left and right arrows choose one"></canvas>
+<h2 id="frameTitle"></h2>
+<p><button id="prev">Previous</button><button id="next">Next</button><button id="worst">Slowest frame</button></p>
+<canvas id="flame" height="40"></canvas>
+<div class="tables">
+<div><h2>Resources</h2><table id="res"></table></div>
+<div><h2>Threads, handlers and scopes</h2><table id="scopes"></table></div>
+<div id="timersSection" hidden><h2>Server JavaScript timers</h2>
+<p>Whole-recording synchronous callback totals, not part of the frame timeline.</p>
+<table id="timers"></table><p id="timersDropped"></p></div>
+</div>
+</section><div id="tip"></div>
+<script>
+const TRACE = /*TRACE*/null;
+const $ = id => document.getElementById(id);
+const ms = us => (us / 1000).toFixed(us < 10000 ? 3 : 2) + ' ms';
+const frames = [], items = [];
+for (const e of (TRACE && TRACE.traceEvents) || []) {
+	if (e.ph !== 'X' || e.cat === 'nui') continue;
+	if (e.cat === 'frame') frames.push({ at: e.ts, took: e.dur, items: [], script: 0 });
+	else items.push({ at: e.ts, took: e.dur, name: String(e.name), call: e.cat === 'resource', res: String((e.args || {}).resource || ''), depth: 0 });
+}
+// Which call each one is inside of, and which frame it belongs to.
+const resources = new Map(), scopes = new Map(), stack = [];
+const row = (map, key, name) => map.get(key) || map.set(key, { name, total: 0, max: 0, calls: 0, per: new Map() }).get(key);
+let f = 0;
+for (const it of items) {
+	while (stack.length && it.at >= stack[stack.length - 1].at + stack[stack.length - 1].took &&
+		!(it.took === 0 && it.at === stack[stack.length - 1].at)) stack.pop();
+	it.depth = stack.length;
+	while (f + 1 < frames.length && it.at >= frames[f + 1].at) f++;
+	const frame = frames[f];
+	if (frame) {
+		frame.items.push(it);
+		if (!it.depth) frame.script += it.took;
+	}
+	// A resource that called another waited for it, so both have that time (as resmon); never twice for itself.
+	if (it.call && !stack.some(s => s.call && s.res === it.res)) {
+		const r = row(resources, it.res, it.res);
+		r.total += it.took; r.calls++;
+		r.per.set(f, (r.per.get(f) || 0) + it.took);
+	}
+	const s = row(scopes, it.res + '\n' + it.name, it.call ? it.name : it.name + '  (' + it.res + ')');
+	s.total += it.took; s.calls++; s.max = Math.max(s.max, it.took);
+	stack.push(it);
+}
+const colour = name => {
+	let h = 7;
+	for (const c of name) h = (h * 31 + c.codePointAt(0)) % 360;
+	return `hsl(${h} 45% 42%)`;
+};
+let sel = 0, shown = [];
+function canvas(c, height) {
+	const w = c.clientWidth, k = devicePixelRatio || 1;
+	c.style.height = height + 'px'; c.width = w * k; c.height = height * k;
+	const g = c.getContext('2d');
+	g.scale(k, k); g.font = '12px "Segoe UI",system-ui,sans-serif'; g.textBaseline = 'middle';
+	return [g, w];
+}
+const worstOf = (from, to) => {
+	let best = from;
+	for (let i = from; i < to; i++) if (frames[i].script > frames[best].script) best = i;
+	return best;
+};
+function drawBars() {
+	const H = 130, [g, w] = canvas($('bars'), H);
+	const top = frames.reduce((a, x) => Math.max(a, x.script), 1);
+	const n = Math.max(1, Math.min(frames.length, Math.floor(w / 2))), bw = w / n;
+	for (let i = 0; i < n; i++) {
+		const from = Math.floor(i * frames.length / n), to = Math.max(from + 1, Math.floor((i + 1) * frames.length / n));
+		const h = Math.max(1, frames[worstOf(from, to)].script / top * (H - 22));
+		g.fillStyle = sel >= from && sel < to ? '#ffb454' : '#5fd0c5';
+		g.fillRect(i * bw, H - h, Math.max(1, bw - (bw > 3 ? 1 : 0)), h);
+	}
+	g.fillStyle = '#a9a7a0'; g.fillText('most: ' + ms(top), 6, 11);
+}
+function drawFlame() {
+	const fr = frames[sel], rows = fr.items.reduce((a, x) => Math.max(a, x.depth + 1), 1), R = 22;
+	const [g, w] = canvas($('flame'), rows * R + 2);
+	// From the first call to the end of the last: a server's frame is mostly waiting.
+	const from = fr.items.length ? fr.items[0].at : fr.at;
+	const to = Math.max(from + 1, fr.items.reduce((a, x) => Math.max(a, x.at + x.took), from));
+	shown = [];
+	for (const it of fr.items) {
+		const x = (it.at - from) / (to - from) * w, bw = Math.max(1, it.took / (to - from) * w);
+		g.fillStyle = colour(it.res || it.name);
+		g.fillRect(x, it.depth * R + 1, Math.max(1, bw - 0.5), R - 2);
+		if (bw > 46) {
+			g.save(); g.beginPath(); g.rect(x, it.depth * R, bw - 4, R); g.clip();
+			g.fillStyle = '#fff'; g.fillText(it.name + '  ' + ms(it.took), x + 5, it.depth * R + R / 2); g.restore();
+		}
+		shown.push([x, it.depth * R, bw, R, it]);
+	}
+	$('frameTitle').textContent = `Frame ${sel + 1} of ${frames.length}`;
+	$('picked').textContent = `Frame ${sel + 1}: ${ms(fr.script)} of scripts, ${ms(fr.took)} until the next frame. Click a bar to see its frame.`;
+}
+const pick = i => { sel = Math.max(0, Math.min(frames.length - 1, i)); drawBars(); drawFlame(); };
+function table(t, heads, rows) {
+	const tr = (cells, tag) => {
+		const r = t.insertRow();
+		cells.forEach((c, i) => { const d = document.createElement(tag); d.textContent = c; if (!i) { d.className = 'name'; d.title = c; } r.appendChild(d); });
+	};
+	tr(heads, 'th');
+	for (const r of rows) tr(r, 'td');
+}
+const timerData = (TRACE && TRACE.otherData) || {};
+if (timerData.jsTimers || timerData.jsTimerDropped || timerData.jsTimerError) {
+	$('timersSection').hidden = false;
+	table($('timers'), ['Resource', 'Timer', 'Calls', 'Total'], (timerData.jsTimers || [])
+		.map(r => [r.resource, r.kind, r.count, ms(r.us)]));
+	if (timerData.jsTimerError) $('timersDropped').textContent = 'Timer collection failed; see the server console.';
+	else if (timerData.jsTimerDropped) $('timersDropped').textContent = `${timerData.jsTimerDropped} callbacks omitted: timer group limit reached.`;
+}
+const nui = TRACE && TRACE.otherData && TRACE.otherData.nui;
+if (nui) {
+    $('scripts').hidden = true;
+    $('nui').hidden = false;
+    const seconds = (Number(nui.duration_us) || 0) / 1e6;
+    $('about').textContent = `Windows in-frame compositor trace · ${seconds.toFixed(2)} s`;
+    $('nuiNote').textContent = !nui.samples
+        ? 'No in-frame compositor Presents observed. Open a page with the in-frame path active; the fallback overlay is not measured.'
+        : 'CPU-side measurements, not GPU time or display timing. Identical helper pictures are not published. An overwritten ring retains only the last 4096 samples.';
+    const rate = count => nui.overwritten || !seconds ? '—' : (Number(count) / seconds).toFixed(1) + '/s';
+    table($('nuiCounts'), ['Frame result', 'Count', 'Per second'], [
+        ['Sampled game Presents', nui.samples], ['Fresh picture submitted', nui.fresh], ['Reused picture submitted', nui.repeat],
+        ['No page', nui.no_page], ['Waiting for surface', nui.waiting_surface], ['Waiting for first picture', nui.waiting_picture],
+        ['Compositor busy', nui.render_busy], ['Fence wait', nui.fence_wait], ['Draw failed', nui.draw_failed],
+        ['Coalesced helper publications', nui.coalesced], ['Taken but replaced before draw', nui.replaced_before_draw],
+        ['Non-OK DXGI Present return', nui.present_non_ok], ['Overwritten trace samples', nui.overwritten],
+    ].map(([name, count]) => [name, count, rate(count)]));
+    table($('nuiTimes'), ['Stage (CPU wall time)', 'Samples', 'p50', 'p95', 'p99'], [
+        ['Helper publication → take', nui.publish_to_take_us], ['Helper publication → fresh submit', nui.publish_to_submit_us],
+        ['Ensure page texture', nui.texture_us], ['Page pixel copy', nui.copy_us], ['Record and submit', nui.record_submit_us],
+        ['DXGI Present call', nui.present_us],
+    ].map(([name, m]) => m ? [name, m.samples, ms(m.p50), ms(m.p95), ms(m.p99)] : [name, '—', '—', '—', '—']));
+} else if (!frames.length) {
+    $('about').textContent = 'This recording holds no frames.';
+} else {
+	const side = (TRACE.otherData || {}).side || '', span = frames[frames.length - 1].at + frames[frames.length - 1].took - frames[0].at;
+	$('about').textContent = `${side ? side[0].toUpperCase() + side.slice(1) + ': ' : ''}${frames.length} frames in ${(span / 1e6).toFixed(2)} s, ${items.length} calls and scopes.`;
+	const by = m => [...m.values()].sort((a, b) => b.total - a.total);
+	table($('res'), ['Resource', 'per frame', 'most in a frame', 'calls'],
+		by(resources).map(r => [r.name, ms(r.total / frames.length), ms(Math.max(...r.per.values())), r.calls]));
+	table($('scopes'), ['What ran', 'total', 'longest', 'times'], by(scopes).slice(0, 60).map(s => [s.name, ms(s.total), ms(s.max), s.calls]));
+	$('bars').onclick = e => {
+		const n = Math.max(1, Math.min(frames.length, Math.floor(e.target.clientWidth / 2)));
+		const i = Math.min(n - 1, Math.floor(e.offsetX / e.target.clientWidth * n));
+		const from = Math.floor(i * frames.length / n);
+		pick(worstOf(from, Math.max(from + 1, Math.floor((i + 1) * frames.length / n))));
+	};
+	$('bars').onkeydown = e => { if (e.key === 'ArrowLeft') pick(sel - 1); else if (e.key === 'ArrowRight') pick(sel + 1); };
+	$('prev').onclick = () => pick(sel - 1);
+	$('next').onclick = () => pick(sel + 1);
+	$('worst').onclick = () => pick(worstOf(0, frames.length));
+	$('flame').onmousemove = e => {
+		const hit = shown.filter(([x, y, w, h]) => e.offsetX >= x && e.offsetX <= x + w && e.offsetY >= y && e.offsetY < y + h).pop();
+		const tip = $('tip');
+		tip.style.display = hit ? 'block' : 'none';
+		if (!hit) return;
+		tip.textContent = `${hit[4].name}${hit[4].call ? '' : ' (' + hit[4].res + ')'}: ${ms(hit[4].took)}`;
+		tip.style.left = Math.min(e.clientX + 14, innerWidth - 320) + 'px'; tip.style.top = e.clientY + 16 + 'px';
+	};
+	$('flame').onmouseleave = () => { $('tip').style.display = 'none'; };
+	addEventListener('resize', () => pick(sel));
+	pick(worstOf(0, frames.length));
+}
+</script></body></html>

@@ -1,0 +1,23 @@
+target/
+build/
+runs/
+target-nuevo/
+third_party/opus/
+third_party/v8/
+third_party/node/
+third_party/dotnet/
+
+# The patched mlua-sys keeps its build script in a folder named build.
+!third_party/mlua-sys/build/
+dist/
+
+.wrangler/
+
+# The server database a server.cfg run makes beside itself (server/src/db.rs)
+vimp.db
+vimp.db-*
+
+# The key a server seals its client files with for the players' cache (server/src/main.rs resource_key)
+resources.key
+
+testdata/cs/resources/csclient/csclient.net.*

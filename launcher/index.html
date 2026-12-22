@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>ViceM</title>
+<link rel="stylesheet" href="../design/vimp.css">
+<link rel="stylesheet" href="launcher.css">
+</head>
+<body>
+<header class="titlebar">
+  <div class="vimp"><span class="vi sun">VICE</span><span class="dp"><i></i><i></i></span><span style="color:var(--aqua)">M</span></div>
+  <nav id="nav"><a data-view="all" class="on" data-i18n="nav.servers">Servers</a><a data-view="host" title="Set up and run a ViceM server on this PC" data-i18n-title="nav.host.title"><i class="live"></i><span data-i18n="nav.host">Host server</span></a><a data-view="resources" data-i18n="nav.resources">Resources</a><a data-view="news"><span data-i18n="nav.news">News</span><i class="nbadge" id="news-badge" hidden></i></a><a data-view="settings" data-i18n="nav.settings">Settings</a></nav>
+  <div class="profile" id="profile-btn"><div class="av" id="av">?</div><div><b id="profile">Player</b> <span data-i18n="profile.menu">profile ▾</span></div>
+    <div class="menu" id="profiles" hidden></div></div>
+  <div class="win"><i data-win="min">—</i><i data-win="max">☐</i><i data-win="close" class="close">✕</i></div>
+</header>
+
+<main>
+  <section class="list">
+    <div class="newsbar" id="newsbar" hidden></div>
+    <div class="bar">
+      <h1 id="title" data-i18n="nav.servers">Servers</h1><span class="count" id="count"></span>
+      <label class="field"><input id="search" placeholder="Search by name or resource" data-i18n-placeholder="list.search" spellcheck="false"><kbd>CTRL K</kbd></label>
+    </div>
+    <div class="sources-row"><div class="sources" id="sources"></div>
+      <div class="tools"><div class="btn2 sm icon" id="btn-refresh" title="Ask every server again: the public list, this PC, the local network and the ones you added" data-i18n-title="list.refresh.title"><i class="spin">↻</i></div>
+        <div class="btn2 sm danger" id="btn-clear" hidden></div>
+        <div class="btn2 sm" id="btn-add" title="Add a server by its IP or host name" data-i18n-title="list.add.title" data-i18n="list.add">+ Add server</div>
+        <div class="btn2 sm" id="btn-direct" title="Connect to an IP and port" data-i18n-title="direct.title" data-i18n="list.direct">Direct connect</div></div></div>
+    <div class="confirm" id="confirm" hidden></div>
+    <div class="addsrv" id="addsrv" hidden>
+      <label class="field host"><em data-i18n="add.host">IP or host</em><input id="add-host" placeholder="203.0.113.7 or play.example.com" data-i18n-placeholder="add.host.placeholder" spellcheck="false"></label>
+      <label class="field port"><em data-i18n="host.port">Port</em><input id="add-port" type="number" min="1" max="65535" placeholder="7788"></label>
+      <label class="field name"><em data-i18n="host.name">Name</em><input id="add-name" placeholder="Optional" data-i18n-placeholder="add.name.placeholder" maxlength="48" spellcheck="false"></label>
+      <div class="btn2" id="add-ok" data-i18n="add.ok">Add</div><div class="btn2 ghost" id="add-cancel" data-i18n="common.cancel">Cancel</div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th data-i18n="join.server">Server</th><th class="modeh"><div class="modepick" id="modepick"></div><div class="modemenu" id="modemenu" hidden></div></th><th class="c sortable" data-sort="players" style="width:120px"><span data-i18n="stat.players">Players</span></th><th class="reg" style="width:92px" data-i18n="list.region">Region</th><th class="r sortable" data-sort="ping" style="width:100px"><span data-i18n="stat.ping">Ping</span></th><th class="x"></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="empty" id="empty" hidden></div>
+    </div>
+  </section>
+  <aside class="detail" id="detail"></aside>
+  <section class="settings" id="settings" hidden></section>
+  <section class="settings respage" id="resources" hidden></section>
+  <section class="settings respage newspage" id="news" hidden></section>
+  <section class="hostpage" id="hostpage" hidden>
+    <div class="settings host-form" id="host-form"></div>
+    <aside class="host-status" id="host-status"></aside>
+  </section>
+</main>
+
+<footer id="footer"></footer>
+<div id="updbar" hidden></div>
+<div id="joinflow" hidden></div>
+<div id="setup" hidden></div>
+<div class="modal" id="hubbox" hidden></div>
+<div class="modal" id="resbox" hidden></div>
+<div class="modal" id="directbox" hidden>
+  <div class="modal-card">
+    <h3 data-i18n="list.direct">Direct connect</h3>
+    <p data-i18n="direct.sub">The server's IP or host name and its port.</p>
+    <label class="field"><input id="direct" placeholder="IP:port" data-i18n-placeholder="list.direct.placeholder" spellcheck="false"></label>
+    <div class="modal-actions"><div class="btn2 ghost" id="direct-cancel" data-i18n="common.cancel">Cancel</div><div class="btn2 primary" id="direct-go" data-i18n="direct.go">Connect</div></div>
+  </div>
+</div>
+<div id="toasts"></div>
+<script src="app.js"></script>
+</body></html>

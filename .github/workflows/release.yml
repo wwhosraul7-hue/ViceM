@@ -1,0 +1,600 @@
+# Builds VI:MP on Windows and publishes a GitHub release. Two ways to start it:
+#   - a push to main or develop that changes `version` in cli/Cargo.toml to one with no release yet:
+#     the workflow makes the tag v<version> on that commit itself;
+#   - pushing a tag v<version> by hand.
+#   0.2.5          -> normal release, marked latest (Stable channel)
+#   0.2.5-beta.1   -> pre-release (Beta channel); any version with a "-" suffix is a pre-release
+# A tag must match `version` in cli/Cargo.toml (tags with "-ci." are test builds and skip that check).
+# Notes come from docs/releases/<tag>.md when it exists, otherwise GitHub writes them from the commits;
+# the SHA-256 list is added at the end either way. See docs/UPDATES.md.
+# Each release carries the zip, the installer VI-MP-Setup-v<version>-windows-x64.exe (packaging/installer.iss), SHA256SUMS.txt (the updater checks the zip against it) and a GitHub build
+# provenance attestation of the zip and the programs in it (`gh attestation verify`, docs/SECURITY.md).
+# It also carries the server alone, for people who host without the launcher: VI-MP-server-v<version>-win64.zip
+# (tools/package-release.ps1) and VI-MP-server-v<version>-linux-{x64,arm64}.tar.gz (tools/package-server.sh, built in
+# the linux-server job). None of their names ends with -windows-x64.zip: the launcher's updater takes that one.
+# Jobs: version; then linux-server (x64, arm64), windows-rust, windows-rust-test and windows-client side by side;
+# windows packs the Windows files once windows-rust and windows-client are done; publish releases everything once
+# windows, windows-rust-test and linux-server are done. The Rust tests run beside the packing instead of before it.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+    branches: [main, develop]
+    paths: ['cli/Cargo.toml']
+
+permissions:
+  contents: write
+  # actions/attest-build-provenance: a signed statement that this workflow built the release files.
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # ACDevkit/vicehook, branch larp-support; third_party/vicehook-patches is applied on top.
+  VICEHOOK_REPO: https://github.com/ACDevkit/vicehook
+  VICEHOOK_COMMIT: ca2620d665cec897908921f0de695bd77e7951a2
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # Which version this is, and whether it still needs a release (a push that changes cli/Cargo.toml to a version
+  # that already has its tag has nothing to do).
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      skip: ${{ steps.ver.outputs.skip }}
+      tag: ${{ steps.ver.outputs.tag }}
+      version: ${{ steps.ver.outputs.version }}
+      prerelease: ${{ steps.ver.outputs.prerelease }}
+      macos_beta: ${{ steps.ver.outputs.macos_beta }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version
+        id: ver
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $cargo = (Select-String -Path cli/Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+          if ('${{ github.ref_type }}' -eq 'tag') {
+            $tag = '${{ github.ref_name }}'
+            $ver = $tag -replace '^v', ''
+            if ($ver -ne $cargo -and $ver -notmatch '-ci\.') { throw "tag $tag does not match cli/Cargo.toml version $cargo" }
+          } else {
+            $ver = $cargo
+            $tag = "v$ver"
+            gh api "repos/${{ github.repository }}/git/ref/tags/$tag" *> $null
+            if ($LASTEXITCODE -eq 0) {
+              Write-Host "Tag $tag already exists: nothing to release."
+              "skip=true" >> $env:GITHUB_OUTPUT
+              exit 0
+            }
+          }
+          if ($ver -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') { throw "version $ver is not X.Y.Z or X.Y.Z-suffix" }
+          $pre = if ($ver.Contains('-')) { 'true' } else { 'false' }
+          "skip=false" >> $env:GITHUB_OUTPUT
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "version=$ver" >> $env:GITHUB_OUTPUT
+          "prerelease=$pre" >> $env:GITHUB_OUTPUT
+          $macBeta = if ($ver -match '^\d+\.\d+\.\d+-beta\.\d+$' -and $ver -eq $cargo) { 'true' } else { 'false' }
+          "macos_beta=$macBeta" >> $env:GITHUB_OUTPUT
+          Write-Host "release $tag, prerelease $pre (cli/Cargo.toml: $cargo)"
+          exit 0  # the tag lookup above leaves a failing exit code when the tag is new
+
+  # The Linux server archives. Built on Ubuntu 22.04, so they run where glibc is 2.35 or newer (Ubuntu 22.04 and
+  # newer, Debian 12 and newer), and started in clean Debian and Ubuntu containers before the release takes them.
+  linux-server:
+    needs: version
+    if: needs.version.outputs.skip != 'true'
+    strategy:
+      matrix:
+        include:
+          - arch: x64
+            runner: ubuntu-22.04
+          - arch: arm64
+            runner: ubuntu-22.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Rust toolchain
+        run: |
+          if ! command -v rustup > /dev/null; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+            export PATH="$HOME/.cargo/bin:$PATH"
+          fi
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: linux-server-${{ matrix.arch }}
+
+      - name: Set up the .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build and test vimp-server, build the server's C# host
+        env:
+          # No build-machine paths in the binary.
+          RUSTFLAGS: --remap-path-prefix=${{ github.workspace }}=vimp
+        run: |
+          cargo build --release --locked -p vimp-server
+          cargo test --release --locked -q -p vimp-proto -p vimp-server
+          dotnet build dotnet/CitizenFX.Core.Server -c Release -nologo -v q -o build/cs
+
+      - name: Package
+        run: bash tools/package-server.sh '${{ needs.version.outputs.version }}' '${{ matrix.arch }}' target/release/vimp-server build/cs dist
+
+      # The archive as a host gets it: unpacked in a clean container of each distribution, started with its start.sh
+      # (its server.cfg, its resources) for a few seconds. It must say it runs and start the last resource.
+      - name: Start it on Debian and Ubuntu
+        run: |
+          set -euo pipefail
+          archive=$(ls dist/VI-MP-server-v*-linux-${{ matrix.arch }}.tar.gz)
+          name=$(basename "$archive" .tar.gz)
+          echo "newest glibc symbol it needs: $(objdump -T "dist/$name/vimp-server" | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -n 1)"
+          for image in debian:12 ubuntu:22.04 ubuntu:24.04; do
+            tmp=$(mktemp -d)
+            tar xzf "$archive" -C "$tmp"
+            docker run --rm -v "$tmp/$name:/srv/vimp" "$image" sh -c \
+              'cd /srv/vimp && { timeout 8 ./start.sh < /dev/null > /tmp/out.txt 2>&1 || true; } && cat /tmp/out.txt && grep -q "VI:MP server" /tmp/out.txt && grep -q "started admin" /tmp/out.txt'
+            echo "::notice::vimp-server ${{ matrix.arch }} starts on $image"
+          done
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/*.tar.gz
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VI-MP-server-linux-${{ matrix.arch }}
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  # The Windows build is three jobs: windows-rust and windows-client side by side (and beside linux-server and
+  # windows-rust-test), then windows packs their files. windows-rust: vimp.exe, vimp-server and vimp-bot.
+  windows-rust:
+    needs: version
+    if: needs.version.outputs.skip != 'true'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+
+      # One cache for windows-rust and windows-rust-test (same flags, so the same built dependencies). Only the test
+      # job saves it: it builds everything the build job does, and the test-only dependencies too.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: windows-rust
+          save-if: false
+
+      - name: Build Rust (vimp.exe, vimp-server, vimp-bot)
+        env:
+          # Static C runtime (no VC++ redistributable), and no build-machine paths in the binaries.
+          RUSTFLAGS: -C target-feature=+crt-static --remap-path-prefix=${{ github.workspace }}=vimp
+        run: |
+          cargo build --release --locked
+          if ($LASTEXITCODE) { throw 'cargo build failed' }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-rust
+          path: |
+            target/release/vimp.exe
+            target/release/vimp-server.exe
+            target/release/vimp-bot.exe
+          if-no-files-found: error
+
+  # Every Rust test on Windows, with the release's flags. Nothing is published unless it passes (publish needs it),
+  # but the packing does not wait for it.
+  windows-rust-test:
+    needs: version
+    if: needs.version.outputs.skip != 'true'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: windows-rust
+
+      - name: cargo test
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static --remap-path-prefix=${{ github.workspace }}=vimp
+        run: |
+          cargo test --release --locked -q
+          if ($LASTEXITCODE) { throw 'cargo test failed' }
+
+  # vimp.asi, ViceHook and its loader, and the C# API (client and server).
+  windows-client:
+    needs: version
+    if: needs.version.outputs.skip != 'true'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Cache libopus
+        uses: actions/cache@v4
+        with:
+          path: third_party/opus
+          key: opus-1.5.2
+
+      - name: Fetch libopus
+        run: ./tools/fetch-opus.ps1
+
+      - name: Fetch V8
+        run: ./tools/fetch-v8.ps1
+
+      - name: Set up the .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      # The built SDK and loader are the same until the pinned commit or a patch changes. Kept: what vimp.asi and the
+      # packing read (sdk/inc, build/Release, the licences). Saved only by runs on develop and main, the release's own.
+      - name: Cache ViceHook
+        id: vicehook-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/vicehook/sdk
+            ${{ runner.temp }}/vicehook/build/Release
+            ${{ runner.temp }}/vicehook/build/_deps/minhook-src/include
+            ${{ runner.temp }}/vicehook/build/_deps/**/LICENSE.txt
+            ${{ runner.temp }}/vicehook/LICENSE
+            ${{ runner.temp }}/vicehook/NOTICE.md
+          key: vicehook-release-${{ env.VICEHOOK_COMMIT }}-${{ hashFiles('third_party/vicehook-patches/*.patch') }}
+
+      - name: Build ViceHook and its loader (with VI:MP's overlay patch)
+        run: |
+          $vh = Join-Path $env:RUNNER_TEMP 'vicehook'
+          "VICEHOOK_DIR=$vh" >> $env:GITHUB_ENV
+          if ('${{ steps.vicehook-cache.outputs.cache-hit }}' -eq 'true') {
+            Write-Host 'ViceHook restored from the cache'
+            exit 0
+          }
+          git -c init.defaultBranch=main init -q $vh
+          git -C $vh config core.autocrlf false
+          git -C $vh fetch -q --depth 1 $env:VICEHOOK_REPO $env:VICEHOOK_COMMIT
+          git -C $vh checkout -q FETCH_HEAD
+          Get-ChildItem third_party/vicehook-patches/*.patch | Sort-Object Name | ForEach-Object {
+            git -C $vh apply --whitespace=nowarn $_.FullName
+            if ($LASTEXITCODE) { throw "patch $($_.Name) does not apply" }
+          }
+          cmake -S $vh -B "$vh/build" -A x64
+          if ($LASTEXITCODE) { throw 'ViceHook configure failed' }
+          # ViceHookLoader is xinput1_4.dll: it loads ViceHook for a game layer with no mods loader of its own
+          # (VIctory forks such as Raptor, an older larp); vimp.exe puts it beside that layer's program.
+          cmake --build "$vh/build" --config Release --parallel --target ViceHook ViceHookLoader
+          if ($LASTEXITCODE) { throw 'ViceHook build failed' }
+
+      - name: Build vimp.asi
+        env:
+          # cl.exe compiles a project's files side by side (/MP), and --parallel builds independent projects (lua54,
+          # opus) side by side too.
+          CL: /MP
+        run: |
+          cmake -S client -B build/client -A x64 "-DVICEHOOK_DIR=$env:VICEHOOK_DIR" -DVIMP_JS=ON -DVIMP_CSHARP=ON
+          if ($LASTEXITCODE) { throw 'vimp.asi configure failed' }
+          cmake --build build/client --config Release --parallel --target vimp vimp_stream
+          if ($LASTEXITCODE) { throw 'vimp.asi build failed' }
+          if (-not (Test-Path build/client/Release/cs/CitizenFX.Core.Client.dll)) { throw 'the client C# API was not built' }
+          dotnet build dotnet/CitizenFX.Core.Server -c Release -nologo -v q -o target/release/cs
+          if ($LASTEXITCODE) { throw 'the server C# host build failed' }
+
+      # What the windows job packs from this one: vimp.asi and vimp_stream.dll with the v8 and cs folders, the server's
+      # C# host, and the ViceHook files tools/package-release.ps1 reads (the two DLLs, its licence and notice, MinHook's licence).
+      - name: Gather the client files
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'client-out'
+          New-Item -ItemType Directory -Force "$out/client", "$out/server-cs", "$out/vicehook/build/Release" | Out-Null
+          Copy-Item build/client/Release/vimp.asi, build/client/Release/vimp_stream.dll, build/client/Release/v8, build/client/Release/cs "$out/client" -Recurse
+          Copy-Item target/release/cs/* "$out/server-cs" -Recurse
+          Copy-Item "$env:VICEHOOK_DIR/LICENSE", "$env:VICEHOOK_DIR/NOTICE.md" "$out/vicehook"
+          Copy-Item "$env:VICEHOOK_DIR/build/Release/ViceHook.dll", "$env:VICEHOOK_DIR/build/Release/xinput1_4.dll" "$out/vicehook/build/Release"
+          Get-ChildItem "$env:VICEHOOK_DIR/build/_deps" -Recurse -Filter LICENSE.txt | ForEach-Object {
+            $rel = $_.FullName.Substring("$env:VICEHOOK_DIR".Length).TrimStart('\', '/')
+            $to = Join-Path "$out/vicehook" $rel
+            New-Item -ItemType Directory -Force (Split-Path $to) | Out-Null
+            Copy-Item $_.FullName $to
+          }
+          "CLIENT_OUT=$out" >> $env:GITHUB_ENV
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-client
+          path: ${{ env.CLIENT_OUT }}
+          if-no-files-found: error
+
+  # The zip, the runtimes zip, the Windows server zip and the installer, from the two jobs above.
+  windows:
+    needs: [version, windows-rust, windows-client]
+    if: needs.version.outputs.skip != 'true'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Cache libopus
+        uses: actions/cache@v4
+        with:
+          path: third_party/opus
+          key: opus-1.5.2
+
+      - name: Fetch libopus
+        run: ./tools/fetch-opus.ps1
+
+      - name: Fetch Node.js and the .NET runtime
+        run: |
+          ./tools/fetch-node.ps1
+          ./tools/fetch-dotnet.ps1
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-rust
+          path: target/release
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-client
+          path: ${{ runner.temp }}/client-out
+
+      # Each file where tools/package-release.ps1 looks for it.
+      - name: Put the built files in place
+        run: |
+          $in = Join-Path $env:RUNNER_TEMP 'client-out'
+          New-Item -ItemType Directory -Force build/client/Release, target/release/cs | Out-Null
+          Copy-Item "$in/client/*" build/client/Release -Recurse
+          Copy-Item "$in/server-cs/*" target/release/cs -Recurse
+          "VICEHOOK_DIR=$in/vicehook" >> $env:GITHUB_ENV
+
+      # Code signing: OFF. VI:MP's programs are not signed yet; that is the main reason SmartScreen says "unknown
+      # publisher" (docs/SECURITY.md). To turn it on: pick a provider (an OV/EV certificate, Azure Trusted Signing,
+      # SignPath's open-source programme...), keep its credentials in repository secrets, set the repository
+      # variable WINDOWS_SIGNING to "true", and put the provider's signing command in place of the `throw` below,
+      # for every file in $files. It runs before Package so the zip, SHA256SUMS.txt and the attestation all cover
+      # the signed files. Until then this step is skipped.
+      - name: Sign programs (skipped unless WINDOWS_SIGNING is "true")
+        if: vars.WINDOWS_SIGNING == 'true'
+        run: |
+          $files = @(
+            'target/release/vimp.exe', 'target/release/vimp-server.exe', 'target/release/vimp-bot.exe',
+            'build/client/Release/vimp.asi', 'build/client/Release/vimp_stream.dll',
+            "$env:VICEHOOK_DIR/build/Release/ViceHook.dll", "$env:VICEHOOK_DIR/build/Release/xinput1_4.dll"
+          )
+          $files | ForEach-Object { if (-not (Test-Path $_)) { throw "missing: $_" } }
+          throw 'WINDOWS_SIGNING is "true" but no signing provider is set up in .github/workflows/release.yml yet'
+
+      - name: Package
+        run: ./tools/package-release.ps1 -Version '${{ needs.version.outputs.version }}' -ViceHook $env:VICEHOOK_DIR -Out dist
+
+      # The installer (packaging/installer.iss) around the same folder: what vimp.app/download hands out. The zip
+      # stays: the updater installs from it, and some people want VI:MP in a folder of their own. The Setup's line
+      # goes into SHA256SUMS.txt under the zip's. With signing on, the Setup needs signing too (after this step).
+      - name: Installer
+        run: |
+          $ver = '${{ needs.version.outputs.version }}'
+          $find = {
+            @((Get-Command iscc.exe -ErrorAction SilentlyContinue).Source) +
+              @(Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup *\ISCC.exe", "$env:ProgramFiles\Inno Setup *\ISCC.exe" -ErrorAction SilentlyContinue | ForEach-Object FullName) |
+              Where-Object { $_ } | Select-Object -First 1
+          }
+          $iscc = & $find
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE) { throw 'installing Inno Setup failed' }
+            $iscc = & $find
+            if (-not $iscc) { throw 'ISCC.exe not found after installing Inno Setup' }
+          }
+          Write-Host "Inno Setup: $iscc"
+          $num = ($ver -replace '-.*$', '') + '.0'
+          $src = (Resolve-Path "dist/VI-MP-v$ver-windows-x64").Path
+          $out = (Resolve-Path dist).Path
+          & $iscc /Qp "/DVersion=$ver" "/DNumVersion=$num" "/DSrc=$src" "/DOutDir=$out" packaging/installer.iss
+          if ($LASTEXITCODE) { throw 'building the installer failed' }
+          $setup = "VI-MP-Setup-v$ver-windows-x64.exe"
+          if (-not (Test-Path "dist/$setup")) { throw "missing: dist/$setup" }
+          $lines = [Collections.Generic.List[string]]@(Get-Content dist/SHA256SUMS.txt)
+          $lines.Insert(1, "$((Get-FileHash "dist/$setup" -Algorithm SHA256).Hash.ToLower())  $setup")
+          [IO.File]::WriteAllLines((Join-Path $out 'SHA256SUMS.txt'), $lines)
+
+      # Provenance of the Windows files; linux-server attests its own archives.
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            dist/*.zip
+            dist/VI-MP-Setup-*.exe
+            dist/VI-MP-*/*.exe
+            dist/VI-MP-*/*.asi
+            dist/VI-MP-*/*.dll
+            dist/VI-MP-*/loader/*.dll
+            dist/VI-MP-*/cs/*.dll
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VI-MP-windows
+          path: |
+            dist/*.zip
+            dist/VI-MP-Setup-*.exe
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+
+  # Build first-party NUI helpers from this tag; never bundle the game, VODKA or an external Play client.
+  macos-beta:
+    needs: version
+    if: needs.version.outputs.skip != 'true' && needs.version.outputs.macos_beta == 'true'
+    runs-on: macos-26
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install the Win64 C compiler for the NUI bridge
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          HOMEBREW_NO_INSTALL_CLEANUP: '1'
+        run: brew install mingw-w64
+      - name: Build first-party NUI helpers and verify universal launcher
+        env:
+          VIMP_MACOS_WITH_NUI: '1'
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          unset VIMP_MACOS_NUI_DIRECTORY VIMP_MACOS_PLAY_ZIP VIMP_MACOS_PLAY_BETA8_ZIP VIMP_MACOS_PLAY_VERSION VIMP_MACOS_PLAY_SHA256SUMS
+          bash tools/package-macos-launcher.sh "$RUNNER_TEMP/mac-release"
+          cd "$RUNNER_TEMP/mac-release"
+          shasum -a 256 -c SHA256SUMS.txt
+          test -s "VI-MP-Launcher-v${VERSION}-macos-universal-preview.zip"
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: ${{ runner.temp }}/mac-release/*.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VI-MP-macos-beta
+          path: ${{ runner.temp }}/mac-release/*.zip
+          if-no-files-found: error
+
+  # The release itself, once required platform builds and tests succeed.
+  publish:
+    needs: [version, linux-server, windows, windows-rust-test, macos-beta]
+    if: >-
+      ${{ !cancelled() && needs.version.result == 'success' && needs.version.outputs.skip != 'true' &&
+          needs.linux-server.result == 'success' && needs.windows.result == 'success' &&
+          needs.windows-rust-test.result == 'success' &&
+          (needs.macos-beta.result == 'success' ||
+           (needs.version.outputs.macos_beta != 'true' && needs.macos-beta.result == 'skipped')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      # For docs/releases/<tag>.md.
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: VI-MP-*
+          path: dist
+          merge-multiple: true
+
+      # The Linux server archives' lines at the end of SHA256SUMS.txt (written with Windows line ends, as the windows
+      # job wrote the rest).
+      - name: Linux server archives
+        run: |
+          $ver = '${{ needs.version.outputs.version }}'
+          $lines = [Collections.Generic.List[string]]@(Get-Content dist/SHA256SUMS.txt)
+          foreach ($arch in 'x64', 'arm64') {
+            $f = "VI-MP-server-v$ver-linux-$arch.tar.gz"
+            if (-not (Test-Path "dist/$f")) { throw "missing: dist/$f" }
+            $lines.Add("$((Get-FileHash "dist/$f" -Algorithm SHA256).Hash.ToLower())  $f")
+          }
+          if ('${{ needs.macos-beta.result }}' -eq 'success') {
+            $f = "VI-MP-Launcher-v$ver-macos-universal-preview.zip"
+            $lines.Add("$((Get-FileHash "dist/$f" -Algorithm SHA256 -ErrorAction Stop).Hash.ToLower())  $f")
+          }
+          [IO.File]::WriteAllText((Join-Path (Resolve-Path dist).Path 'SHA256SUMS.txt'), (($lines -join "`r`n") + "`r`n"))
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VI-MP-${{ needs.version.outputs.tag }}-windows-x64
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
+            dist/VI-MP-Setup-*.exe
+            dist/SHA256SUMS.txt
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = '${{ needs.version.outputs.tag }}'
+          $ver = '${{ needs.version.outputs.version }}'
+          $zip = "dist/VI-MP-v$ver-windows-x64.zip"
+          $setup = "dist/VI-MP-Setup-v$ver-windows-x64.exe"
+          # JavaScript and C#'s runtimes (V8, Node.js, .NET): a zip of their own, so updates stay small.
+          $runtimes = "dist/VI-MP-runtimes-v$ver-x64.zip"
+          # The server alone, for hosts without the launcher.
+          $servers = @("dist/VI-MP-server-v$ver-win64.zip", "dist/VI-MP-server-v$ver-linux-x64.tar.gz", "dist/VI-MP-server-v$ver-linux-arm64.tar.gz")
+          $sumsFile = 'dist/SHA256SUMS.txt'
+          $notes = Join-Path $env:RUNNER_TEMP 'notes.md'
+          $own = "docs/releases/$tag.md"
+          if (Test-Path $own) {
+            Get-Content -Raw $own | Set-Content -NoNewline $notes
+          } else {
+            $gen = gh api "repos/${{ github.repository }}/releases/generate-notes" -f tag_name=$tag --jq .body
+            if ($LASTEXITCODE) { $gen = '' }
+            ("**Experimental.** VI:MP is an early multiplayer mod for GTA VI running under larp. Expect bugs and back up your saves.`n`nTo install, download ``VI-MP-Setup-v$ver-windows-x64.exe`` and open it (no admin needed). Prefer a folder of your own? Take the zip and see ``README-RELEASE.txt`` in it.`n`n" + ($gen -join "`n")) | Set-Content -NoNewline $notes
+          }
+          $macAssets = @()
+          if ('${{ needs.macos-beta.result }}' -eq 'success') {
+            $macAssets += "dist/VI-MP-Launcher-v$ver-macos-universal-preview.zip"
+            Add-Content $notes "`n`n**Experimental macOS launcher:** Play on Apple Silicon requires a compatible external VODKA installation and the official Windows client downloaded separately. Intel supports server browsing only. The ZIP includes the VI:MP NUI helpers, not VODKA, the game or Windows client. Ad-hoc signed, not Apple-notarized; in-game NUI rendering has not been visually certified."
+          }
+          $sums = Get-Content $sumsFile
+          Add-Content $notes "`n`n## SHA-256`n`n``````"
+          Add-Content $notes $sums
+          Add-Content $notes '```'
+
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "Release $tag already exists: replacing its platform assets and SHA256SUMS.txt only."
+            gh release upload $tag $zip $setup $runtimes @servers @macAssets $sumsFile --clobber
+          } else {
+            $flags = @('--title', "VI:MP v$ver", '--notes-file', $notes)
+            if ('${{ github.ref_type }}' -eq 'tag') { $flags += '--verify-tag' } else { $flags += @('--target', '${{ github.sha }}') }
+            if ('${{ needs.version.outputs.prerelease }}' -eq 'true') { $flags += @('--prerelease', '--latest=false') } else { $flags += '--latest' }
+            gh release create $tag $zip $setup $runtimes @servers @macAssets $sumsFile @flags
+          }
+          if ($LASTEXITCODE) { throw 'publishing the release failed' }

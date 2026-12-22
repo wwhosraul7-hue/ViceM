@@ -1,0 +1,13 @@
+{
+  "name": "vicem-masterlist",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lightweight server browser masterlist for ViceM",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

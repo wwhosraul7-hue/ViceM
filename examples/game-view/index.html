@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Game view</title>
+    <link rel="stylesheet" href="phone.css">
+    <script defer src="rtc.js"></script>
+    <script defer src="preview.js"></script>
+</head>
+<body>
+    <main hidden>
+        <canvas aria-label="Game camera"></canvas>
+        <video muted autoplay playsinline hidden aria-label="Received video"></video>
+        <header><span id="status"></span><span id="stats"></span></header>
+        <div id="finder" aria-hidden="true"></div>
+        <p role="alert"></p>
+        <footer><span id="zoom"></span><span id="controls"></span></footer>
+    </main>
+</body>
+</html>

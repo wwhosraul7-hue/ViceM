@@ -1,0 +1,2936 @@
+{
+  "source_revision": "59db5663a3ef604619e60817400d1f6d786ca6c6",
+  "evidence_policy": "Manual/local observer checklist, not a runnable bot or a pass result. Attach synchronized actor/observer evidence and both logs where relevant; only compare measured outcomes to version-pinned criteria. Unsupported, absent, partial and incomplete evidence are not passes. For game cues use an isolated test instance.",
+  "cases": [
+    {
+      "id": "F1",
+      "scenario": "Standing still, turning on the spot",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Watch a grounded character idle, then rotate in place; remote position remains within baseline tolerance and facing follows without snapping.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F2",
+      "scenario": "Walking, jogging, running, sprinting and the changes between them",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Use marked segments for each gait and transition; observer sees the correct gait and no sustained sliding or wrong direction.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F3",
+      "scenario": "Sudden stops, 180° turns, strafing",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "At stop, compare final actor/observer position against the site's about-5 cm note; reverse 180° and strafe without pose snaps.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F4",
+      "scenario": "Stairs, slopes, rough ground",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Traverse measured stairs, slopes and rough ground in both directions; contact and elevation agree, with no step-through or float.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F5",
+      "scenario": "Crouching, stealth",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Enter and exit crouch and move in stealth; observer sees pose and speed transitions.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F6",
+      "scenario": "Lying down, crawling (if the game has it)",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Start prone and crawl, then stand; observer sees all states. If this build has no prone action, record unsupported, not pass.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F7",
+      "scenario": "Jumping (standing, running)",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Compare standing and running jumps frame-by-frame; stationary takeoff does not advance 1.6–3 m and each landing agrees.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F8",
+      "scenario": "Vaulting a fence, climbing a wall, a ladder",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Exercise fence vault, wall climb and ladder separately; observer sees position and animation at start, traversal and finish.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F9",
+      "scenario": "Falling, landing, rolling",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Drop from fixed heights and include a rolling landing; compare fall, contact and recovery animation.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F10",
+      "scenario": "Ragdoll (run over, explosion, tripping)",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Use short and long game ragdolls from distinct triggers; compare onset, settled position and recovery.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F11",
+      "scenario": "Swimming, diving, under water",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Observe swimming above water, dive, lateral movement at depth and resurface from both clients.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F12",
+      "scenario": "Free fall, parachute",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Observe a free fall, canopy opening, steering and landing with continuous remote position.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F13",
+      "scenario": "Taking cover, moving in cover, blind fire",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Enter cover at a fixed barrier, move while in cover, perform in-game blind fire and exit; observer sees matching state/location.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F14",
+      "scenario": "Walking hurt (low health)",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Compare below and above 30% health using the same route; only the injured state uses limp gait.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F15",
+      "scenario": "Teleports (scripts, respawn, `/tp`)",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Teleport by script, respawn and slash command in a private test; observer shows no line or animation crossing the intervening path.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F16",
+      "scenario": "Going in and out of an interior",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Use a fixed interior entrance and return outside; observer never retains a visible copy in the wrong room/bucket.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F17",
+      "scenario": "Walking on something that moves (a train roof, a boat deck, a pickup's bed)",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Move with a moving surface, then step off; verify world and relative transform do not jump or drift.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "L1",
+      "scenario": "Model (character, an NPC model set by a script)",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Switch to two compatible player/NPC models and compare remote model IDs and actual rendered appearance after streaming.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "L2",
+      "scenario": "Clothes, changing clothes",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Swap named outfits during the same session, then stream out/in; outfit components are retained.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "L3",
+      "scenario": "Hats, glasses, masks, props in the hand, hair",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Toggle hat, glasses, mask, hair state and hand prop individually; record the components that do not reach the observer.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "L4",
+      "scenario": "Tattoos, hair colour, face, body shape",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Use a before/after character customization with tattoos, hair color, face and body; observer sees each independently.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "L5",
+      "scenario": "Weapon in the hand, switching weapons",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Switch held item, then create rapid passenger flips; compare stable weapon changes and verify brief changes below 200 ms are not broadcast as settled.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "L6",
+      "scenario": "Weapons carried on the body",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Keep two different carried items equipped on the body while hands are empty; observer sees the correct attachment/model after streaming.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "L7",
+      "scenario": "Flashlight on, fishing rod, binoculars",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Use flashlight, fishing rod and binoculars one at a time; observer sees the correct prop and active state.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "L8",
+      "scenario": "Pointing",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Begin, change direction and end pointing; arm pose and release follow the sender.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "L9",
+      "scenario": "Emotes and scenarios (sitting on a bench, leaning, smoking)",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Start comparable native and resource-triggered emotes/scenarios separately; record bench/lean/smoke appearance and termination.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "L10",
+      "scenario": "Phone in the hand, calls, camera",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Open and close in-game phone, call and camera states; observer sees correct prop and action.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "L11",
+      "scenario": "Talking on voice chat",
+      "method": "video+audio",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Use a known voice clip and silence markers; peer audio contains the intended speech and talking face tracks start/stop.",
+          "evidence": [
+            "video",
+            "audio",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "L12",
+      "scenario": "Head and eyes looking at a point",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Point the camera to named landmarks while standing still; compare remote head and eye direction.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "L13",
+      "scenario": "Carrying a body or a person",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Lift, move with, and set down a body/person where supported; both entities stay aligned and release cleanly.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "L14",
+      "scenario": "Wet, dirty or bloody clothes",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Apply wetness, dirt and blood separately, then reset; compare appearance after each transition.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C1",
+      "scenario": "Aiming (weapon up, where to)",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Aim at two marked in-game targets and perform a fast sweep; observer pose/target direction and measured delay agree with stated update cadence.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "scenario": "Firing (every shot)",
+      "method": "video+audio+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "For each marked single in-game shot, compare matching server/client event, observer animation, flash and sound. Score cues separately and detect duplicates.",
+          "evidence": [
+            "video",
+            "audio",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "scenario": "Automatic fire",
+      "method": "video+audio+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Use fixed in-game bursts below and above event cap; correlate total shots, observer spacing and represented count, not just packet count.",
+          "evidence": [
+            "video",
+            "audio",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C4",
+      "scenario": "A shot hits a player",
+      "method": "log+video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Use a controlled in-game hit with an unhit control; compare authoritative damage, hit feedback and exactly one health delta.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C5",
+      "scenario": "Hit reactions (flinch, stagger, fall)",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Trigger flinch, stagger and fall separately; observer identifies the same reaction tied to the same hit.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C6",
+      "scenario": "Headshots, death",
+      "method": "log+video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Compare in-game headshot and non-headshot controls; kill/death state and event outcome agree on both clients.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C7",
+      "scenario": "Melee: punch, kick, knife, takedown",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Exercise attack/reaction phases and recovery separately for supported game melee types; record timing and alignment for each.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C8",
+      "scenario": "Reloading",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Reload a nonempty and empty game magazine; observe start/end animation without a stale reload or wrong held item.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C9",
+      "scenario": "Throwing a grenade, molotov or sticky bomb",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "For each listed in-game throwable, compare launch animation, trajectory, landing and visual effect against the actor clip.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C10",
+      "scenario": "Rockets, RPGs, missiles",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Observe an in-game projectile's departure, flight and impact against the actor clip; score those three cues separately.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C11",
+      "scenario": "Drive-by (shooting from a car)",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "From a moving vehicle, observer sees armed lean, muzzle origin and recovery in the proper seat; correlate event IDs.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C12",
+      "scenario": "Shooting a vehicle (tyres, windows, engine, tank)",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Compare tyres, windows, engine and tank events in the owner and third-party observer logs/frames; do not substitute owner-only visibility.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C13",
+      "scenario": "Shooting or hitting a shared NPC",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Trigger one hit on a shared NPC; its authoritative health and visible response agree without duplicate effects.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C14",
+      "scenario": "Running a player over",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "A vehicle reaches a marked crossing with a game character; compare visual contact and damage, with a non-contact control.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C15",
+      "scenario": "Weapons dropped and picked up",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Drop an in-game item, stream it to another client, pick it up; require same entity identity and removal for all observers.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C16",
+      "scenario": "Body armour, broken armour",
+      "method": "log+video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Log game damage with and without armour; verify armour before health and separately capture whether the broken vest is shown.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C17",
+      "scenario": "Tasers, weapons that knock down",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Exercise a nonlethal knockdown in-game and recovery; observer sees both and logs agree without a stale knockdown.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C18",
+      "scenario": "Friendly fire, passive mode, teams",
+      "method": "log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Compare same/different team and passive on/off in a fixture matrix, require intended damage decisions plus a positive control.",
+          "evidence": [
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C19",
+      "scenario": "Bullet impacts on the world (marks, glass)",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Compare impact decals and glass at marked locations with an unhit control; observer shows effects without phantom damage.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V1",
+      "scenario": "Walking to a car and getting in (driver, passenger)",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Enter as driver and passenger separately; observe approach/entry, final seat identity and no duplicate occupant.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V2",
+      "scenario": "Two players race for the same seat",
+      "method": "log+video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Two clients request one seat simultaneously; one wins, and all observers match the authoritative winner.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V3",
+      "scenario": "Pulling a driver out (jacking)",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Run a scripted game jacking sequence; confirm source/destination occupants and no stale driver in all clients.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V4",
+      "scenario": "Getting out, jumping out of a moving car",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Exit at rest and jump out at a known test speed; compare position, seat release and transition.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5",
+      "scenario": "Driving: straights, bends, drifts, handbrake, burnouts",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Drive the fixed sequence of straight/bend/drift/handbrake/burnout; compare speed, render offset and smoothing across segments.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V6",
+      "scenario": "Passing another player fast",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Pass a stationary observer at a fixed speed and lag; measure render offset and event timing against a no-lag control.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V7",
+      "scenario": "Passengers in a player's car",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Use two occupied passenger seats and change one; verify remote vehicle, seating identity and motion.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V8",
+      "scenario": "A passenger leaning out and shooting",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Use fixed passenger lean and in-game shot markers in a moving car; observer sees pose and events from the right seat.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V9",
+      "scenario": "The driver gets out and the car rolls on",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Exit a moving car; authority and visual velocity carry on, then the car stops naturally without jumping back.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V10",
+      "scenario": "A car left parked",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Park, leave the streaming range, return and compare identity, transform and seat-free state.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V11",
+      "scenario": "The owner leaves the server while driving",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Disconnect the driver while moving; compare authority transition, stable entity identity and no duplicate.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V12",
+      "scenario": "Two players in a car, the driver with lag",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Add controlled latency to driver only; compare passenger attachment, visual vehicle lag and seat reconciliation.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V13",
+      "scenario": "Towing, hooking and unhooking a trailer",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Hook and unhook a named trailer; compare joint state, both identities and stable pose during motion.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V14",
+      "scenario": "Pushing a stopped car by hand or with another car",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Push a stopped car with a character and then another vehicle; verify rolling movement for owner and observer and agreement after stop.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D1",
+      "scenario": "Model, paint, parts, liveries",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Apply distinct model, paint, parts and livery values; compare after stream-in, not merely the owner state.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "scenario": "Doors, hood and trunk open or shut",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Toggle each door, hood and trunk independently; observer sees correct open angle and closure.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "scenario": "Doors locked and unlocked",
+      "method": "log+video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Lock then unlock; attempt entry at each point and compare authoritative state plus observer result.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "scenario": "Headlights, high beams",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Observe off, low and high lights on the same vehicle, at fixed time and visibility.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "scenario": "Indicators, hazard lights",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Toggle left, right and hazards separately; observer agrees on side and cadence or records divergence.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D6",
+      "scenario": "Horn",
+      "method": "video+audio",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Use two short and one long horn event with silent controls; check remote audible timing independently of the network signal.",
+          "evidence": [
+            "video",
+            "audio",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D7",
+      "scenario": "Siren lights and sound",
+      "method": "video+audio",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Cycle off, lights only and lights plus sound; compare remote lights and audio as separate signals.",
+          "evidence": [
+            "video",
+            "audio",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D8",
+      "scenario": "Engine on and off",
+      "method": "video+audio+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Start and stop engine twice; compare remote state and expected sound transition.",
+          "evidence": [
+            "video",
+            "audio",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D9",
+      "scenario": "Radio station",
+      "method": "video+audio",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Change named radio stations with music allowed in game; observer station/audio matches configured game behavior or record unsupported.",
+          "evidence": [
+            "video",
+            "audio",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D10",
+      "scenario": "Body and engine health, smoke, fire under the hood",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Step through expected body/engine health thresholds; compare logs and smoke/fire visual checkpoints separately.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D11",
+      "scenario": "Dents, bumpers and panels falling off",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Dent fixed panels and detach one bumper per run; observer sees damage and part state across stream-out/in.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D12",
+      "scenario": "Burst tyres, broken windows",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Burst one tyre and break one window; verify correct index/state at observer and after stream-in.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D13",
+      "scenario": "The car blows up",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Trigger a controlled in-game vehicle explosion; event, destroyed state and observer visual effect agree, without duplicate entity.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D14",
+      "scenario": "A car on fire",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Observe vehicle ignition, ongoing fire and stop; capture persistent effect through a brief range transition.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D15",
+      "scenario": "Convertible roof up or down",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Lower and raise convertible roof; observer sees both transition and final roof state.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D16",
+      "scenario": "Car alarm",
+      "method": "video+audio",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Trigger and stop alarm; observer audio/visual state agrees and the alarm does not persist beyond stop.",
+          "evidence": [
+            "video",
+            "audio",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D17",
+      "scenario": "Dirt, a washed car",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Apply several known dirt steps and wash; compare rendered state and reported quantization through stream-in.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D18",
+      "scenario": "Fuel, battery (if the game has them)",
+      "method": "log+video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Change visible game fuel/battery state; compare observer values and low/empty effects only if build exposes the state.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K1",
+      "scenario": "Motorbikes and bicycles: lean, wheelies, stoppies, pedalling",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Use bike/motorbike fixtures; check lean, wheelie, stoppie and pedals separately in motion.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "scenario": "Boats: wake, pitching on the waves, running aground",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Traverse marked water, turn and run aground; observe wake, wave pitch and grounded transitions.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "scenario": "Jet skis, hovercraft, airboats",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Test jet ski, hovercraft and airboat separately on their expected terrain; observer confirms model and motion per kind.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "scenario": "Helicopters: rotor, landing, hovering",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Observe helicopter rotor start, hover, land and rotor stop with reference point and visibility.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "scenario": "Planes: take-off, landing gear, flaps, landing",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Take off, move gear/flaps, land; observer sees correct configuration and motion for each phase.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K6",
+      "scenario": "Jumping out of a plane, parachute",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Jump from a fixed-height aircraft; compare exit, falling aircraft distance, canopy and landing separately.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K7",
+      "scenario": "Trains, trams",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Observe train/tram carriage coupling, route position, stops and stream-in; log unsupported if the build cannot spawn a fixture.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K8",
+      "scenario": "Lowriders, hydraulics, special vehicles",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Exercise hydraulics and one other special vehicle feature independently; compare transform/animation between views.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "X1",
+      "scenario": "Two cars driven by players crash",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Stage a controlled game vehicle collision with distinct drivers; compare contact time, post-contact separation and owner velocities on both.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "X2",
+      "scenario": "A car hits another player's parked car",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Hit another owner's parked car in game; require its owner to see movement and all observers see the same final pose.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "X3",
+      "scenario": "A car hits a player on foot",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Record collision point/time and on-foot game damage across both views; use a near-miss control.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "X4",
+      "scenario": "A car hits a shared NPC",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Hit a shared NPC in game; check damage, ragdoll and resting pose separately for owner and observer.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "X5",
+      "scenario": "A player pushes another",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Push at a marked angle; compare reciprocal contact and movement, with a non-contact control.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "X6",
+      "scenario": "A player standing on another player's car",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Stand on a car driven by another actor; verify relative pose through start/stop and safe detach.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "X7",
+      "scenario": "A car pushes a loose object (a cone, a dumpster)",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Move an intact cone/dumpster with a car, then break separate fixture; observer distinguishes movement and broken state.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "X8",
+      "scenario": "An explosion throws cars and people",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Use a private game fixture with explosion effects and matched config; compare impulse and health separately before and after.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N1",
+      "scenario": "Pedestrians walking near a player",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Spawn/observe pedestrians near the actor and check distinct remote identities, movement and documented cap.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N2",
+      "scenario": "Two players on the same street, both games made people",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Meet with both clients producing NPCs; observer sees one set, ownership matches lower ID and overlap has no duplicates.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N3",
+      "scenario": "The owner walks away or leaves",
+      "method": "log+video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Have owner walk away then leave; compare transfer or despawn against documented config with off/on controls.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N4",
+      "scenario": "An NPC in a scenario (sitting, smoking, on the phone)",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Use named NPC scenarios independently; observer sees animation and stop with tested opt-in state recorded.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N5",
+      "scenario": "An NPC reacts to a player (flinch, hands up, flee, cower)",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Cause four NPC reaction fixtures; observer matches owner for reaction and recovery, not just pose movement.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N6",
+      "scenario": "A player shoots or hits an NPC",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Apply one game hit to a shared NPC and compare health, source and visible reaction across owner and peer.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N7",
+      "scenario": "An NPC's body",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Observe shared NPC corpse identity and pose until stream-out/in or normal despawn; no live duplicate.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N8",
+      "scenario": "An NPC in a vehicle (driver, passenger)",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Seat NPC driver and passenger in a fixture; compare seat occupancy and motion through enter/exit.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N9",
+      "scenario": "Armed NPCs, gang fights, NPCs shooting",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Observe a scripted in-game armed NPC fixture and record action cues and effect order; note opt-in profile.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N10",
+      "scenario": "Police on foot chasing or arresting",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Trigger scripted game pursuit and arrest on foot; observe NPC target and complete interaction, not merely movement.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N11",
+      "scenario": "NPCs talking (ambient lines)",
+      "method": "audio+video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Trigger a repeatable ambient NPC line with music off; compare speaker/time and silence control.",
+          "evidence": [
+            "video",
+            "audio",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N12",
+      "scenario": "Animals (dogs, birds, alligators...)",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Test distinct animal kinds where supported; compare remote identity, movement and absence of human substitution.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N13",
+      "scenario": "Shopkeepers, robbery victims",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Observe scripted in-game shopkeeper/victim state; compare identity and reaction with paired opt-in/default profiles.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N14",
+      "scenario": "An NPC fights a player hand to hand",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Observe a scripted NPC hand-to-hand game fixture; match phases, recovers and authoritative outcomes.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N15",
+      "scenario": "An NPC carried or dragged by a player",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Carry or drag a known in-game NPC, then release; verify joint alignment and lifecycle for all observers.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T1",
+      "scenario": "Moving traffic near a player",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Observe traffic approaching inside the stated band; compare identity, motion, driver association and cap.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T2",
+      "scenario": "Parked cars",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Observe parked cars before/after streaming; distinguish traffic ownership from a replicated player vehicle.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "scenario": "A player takes a car from the traffic (pulls the NPC driver out)",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Take a traffic fixture in game; require one identity to move from NPC traffic ownership to player ownership.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "scenario": "Traffic reacts to a player (horn, swerve, brake, crash)",
+      "method": "video+audio",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Exercise horn, swerve, brake and collision of ambient traffic separately; require behavior beyond transform when applicable.",
+          "evidence": [
+            "video",
+            "audio",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "scenario": "Traffic lights",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Watch the same fixed intersection through multiple phases; compare light states and update timing.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "scenario": "Police, ambulances, fire trucks answering a call",
+      "method": "video+audio+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Trigger each emergency game vehicle type via a controlled fixture; compare route, response, cues and config.",
+          "evidence": [
+            "video",
+            "audio",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "scenario": "The traffic of two games overlaps",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Make two traffic owners overlap in one area; verify lower-ID authority and absence of duplicate cars.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "W1",
+      "scenario": "Explosions (any cause)",
+      "method": "video+audio+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Trigger repeatable in-game explosion causes; compare location, one event, effect and audio.",
+          "evidence": [
+            "video",
+            "audio",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "W2",
+      "scenario": "Spreading fire (molotov, petrol, a burning car)",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Use known in-game ignition fixtures and record spread across marked points vs zero-spread control on both clients.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "W3",
+      "scenario": "Particle effects from scripts (smoke, sparks, flares)",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Trigger scripted effects one at a time, at fixed transforms, and observe start/end/deduplication.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "W4",
+      "scenario": "Breakable objects (street lights, hydrants, fences, glass)",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Break four representative fixtures and leave/return to range; compare reapplication and intact negative controls.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "W5",
+      "scenario": "Water from a broken hydrant, gas leaks",
+      "method": "video+audio",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Compare water or leak effects after the corresponding broken fixture, including stop and stream-in.",
+          "evidence": [
+            "video",
+            "audio",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "W6",
+      "scenario": "Loose objects knocked over (dumpsters, cones, boxes)",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Topple intact props; require transmitted displacement/rotation distinct from a binary broken flag.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "W7",
+      "scenario": "Doors (houses, shops, gates, garages) open, shut or locked",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Use supported authored dynamic door fixtures only; compare open/shut/lock. No registry scanning; mark blocked if supported API absent.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "W8",
+      "scenario": "Pickups (money, health, ammo, weapons on the map)",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Spawn/collect each pickup kind in controlled gameplay; compare availability/removal and avoid double pickup.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "W9",
+      "scenario": "Time of day and weather",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Set named time and weather on test server; compare both peers including late join; do not accept private local override as pass.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "W10",
+      "scenario": "Blood, bullet holes, tyre marks",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Place each decal/effect at marked points; compare visibility and persistence independently.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "W11",
+      "scenario": "A player's sounds (whistle, shout, alarm)",
+      "method": "audio+video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Trigger whistle, shout and alarm separately; compare actor and observer audio against timed silence controls.",
+          "evidence": [
+            "video",
+            "audio",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "W12",
+      "scenario": "Shops, ATMs, robbed tills",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Use scripted shop/ATM/till fixtures only; compare synchronized state and neutral observer behavior.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "W13",
+      "scenario": "Entities made by scripts (props, cars, people from resources)",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Spawn each scripted entity kind, then move/delete; compare at peer and a late joiner.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P1",
+      "scenario": "A player gets wanted stars",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Trigger a controlled in-game wanted level change; compare authoritative value and relevant remote effects.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "scenario": "The police chase a player through another player's area",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Move an in-game police pursuit across an ownership boundary; compare actor association and expected reactions with config recorded.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "scenario": "A player commits a crime seen by another game's NPCs",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Use a controlled in-game witnessed event with one other-owned NPC; compare witness state against hidden-event control.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P4",
+      "scenario": "Stars cleared, escaped, arrested",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Exercise escape, clearing and arrest separately; compare transitions and persistent wanted state.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "I1",
+      "scenario": "Greeting, high five, handshake (paired animations)",
+      "method": "video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Perform paired game animations with two clients; require correct partners, phase alignment and timely end.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "I2",
+      "scenario": "Giving an item or money",
+      "method": "log+video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Use fixture inventory/currency; confirm only intended transfer, same amount on both observers and no duplicate; script-only is separate.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "I3",
+      "scenario": "Getting into the same car",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Enter the same vehicle in different seats; compare authoritative seat set and remote attachment across both.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "I4",
+      "scenario": "Carrying or dragging another player",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Carry and drag player live/down variants separately; require correct identity, pose relationship and end.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "I5",
+      "scenario": "Spectating a player",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Cycle spectated target, then exit; compare expected camera/target identity and restoration of local view.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "I6",
+      "scenario": "Proximity voice, in the car, by radio",
+      "method": "audio+video",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Run known voice sample tagged by distance, car and radio contexts; verify intended recipients and silent controls.",
+          "evidence": [
+            "video",
+            "audio",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "I7",
+      "scenario": "Chat bubbles, names, map blips",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Capture a fixture message, name and blip across observers; compare correct sender identity, timing and out-of-range behavior.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R1",
+      "scenario": "A player dies (any cause)",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Observe at least two in-game death triggers with a recovery control; logs and the remote death state agree once.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "scenario": "Dying in a car, on a bike, in the water, in the air",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Repeat game death fixture in car, on bike, in water and in the air; verify consistent entity/seat transition.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "scenario": "Respawning somewhere else",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Respawn at a distinct marker and compare old entity termination and new observer position without transit between.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R4",
+      "scenario": "Kill feed",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Use one known kill fixture and correlate single correct attribution plus display/expiry.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R5",
+      "scenario": "A player joins near me",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Join inside receiver range with known state; compare spawn identity and initial pose without duplicates.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R6",
+      "scenario": "A player comes into range (300 m) or leaves it (350 m)",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Cross 300m enter and 350m leave boundaries in both directions; validate hysteresis and one event per crossing.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R7",
+      "scenario": "A player leaves or loses the connection",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Test graceful exit and connection loss separately; require remote cleanup and coherent reconnect identity.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R8",
+      "scenario": "A player alt-tabs or pauses",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Pause and alt-tab sender in separate runs; observe remote behavior during gap and smooth state recovery.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q1",
+      "scenario": "A steady 30–80 ms",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Benchmark a fixed on-foot and vehicle path at 30, 50 and 80ms; log measured impairment and compare pose errors to the declared baseline.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q2",
+      "scenario": "150–300 ms",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Repeat with 150 and 300ms; compare lag/render error and report any unmet criteria separately from the profile configuration.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q3",
+      "scenario": "Jitter (10–150 ms swings)",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Inject reproducible 10–150ms jitter in isolated test; log adaptation and count hard snaps and delay regressions.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q4",
+      "scenario": "5–30 % packet loss",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Use seeded 5, 15 and 30% loss in local staging; compare state convergence and rendered anomalies separately.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q5",
+      "scenario": "A spike: 1–3 s with nothing",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Inject each 1–3s blackout in local staging; observe stop/coast/brake, state recovery and no phantom teleports.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q6",
+      "scenario": "The sender's frame rate drops (20 fps)",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Cap sender near 20fps, leave receiver normal and verify measured sender frame time; compare visual motion and network cadence.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q7",
+      "scenario": "The receiver's frame rate drops",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Cap receiver independently; verify measured frame time and compare pose recovery without falsely treating capture loss as packet loss.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q8",
+      "scenario": "Two players in a car with very different pings",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Apply different seeded link profiles to seated players; compare seat IDs, attachment and visual lag against symmetric control.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q9",
+      "scenario": "Many players (32–64) and NPCs in one place",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Use an isolated server and bounded 32/64 fixture; compare event rate, tick delay, prioritization and observer continuity.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q10",
+      "scenario": "An older client or server",
+      "method": "video+log",
+      "checks": [
+        {
+          "id": "live",
+          "mode": "manual",
+          "state": "planned",
+          "criteria": "Run a version-pinned supported/unsupported client/server matrix; verify normal supported sync plus clear rejection when expected.",
+          "evidence": [
+            "video",
+            "client_log",
+            "server_log"
+          ]
+        }
+      ]
+    }
+  ]
+}

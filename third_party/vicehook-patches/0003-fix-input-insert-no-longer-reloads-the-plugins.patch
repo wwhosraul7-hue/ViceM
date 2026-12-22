@@ -1,0 +1,47 @@
+diff --git a/src/console.cpp b/src/console.cpp
+index 69ac1a6..963f6b3 100644
+--- a/src/console.cpp
++++ b/src/console.cpp
+@@ -493,7 +493,7 @@ void help() {
+              "info NAME             a native's parameters, id, address and confidence",
+              "trace NAME|PREFIX*|0xID   log the game's own calls to it into ViceTrace.log",
+              "trace count [seconds] count calls to every native (default 10 s); trace: status; untrace: stop",
+-             "reload                reload the plugins (also the Insert key)",
++             "reload                reload the plugins",
+              "# text                a note in ViceConsole.log      clear: empty this screen",
+          })
+         print(s, kDim);
+diff --git a/src/core.cpp b/src/core.cpp
+index f14492f..5f25596 100644
+--- a/src/core.cpp
++++ b/src/core.cpp
+@@ -279,9 +279,9 @@ void pollKeyboard() {
+         }
+         if (down == (g_keyWas[vk] != 0)) continue;
+         g_keyWas[vk] = down;
+-        // ViceHook's own keys: ` (left of 1) opens the console, Insert reloads the plugins.
++        // ViceHook's own key: ` (left of 1) opens the console. Insert no longer reloads the plugins (VI:MP: a
++        // player's Insert unloaded vimp.asi, which dropped them off the server); `reload` in the console still does.
+         if (down && vk == VK_OEM_3) { consoleToggle(); continue; }
+-        if (down && vk == VK_INSERT) { requestReload(); continue; }
+         if (consoleOpen()) {
+             if (down) consoleKey(vk);
+             continue;
+@@ -445,7 +445,7 @@ void hkPlayerPedId(NativeContext* ctx) {
+ // Start
+ // ---------------------------------------------------------------------------
+ // Plugins load from copies in %TEMP%\ViceHook\<pid>-<n>\, so the .asi files in
+-// the mods folder stay free to overwrite: rebuild, then Insert reloads them.
++// the mods folder stay free to overwrite: rebuild, then `reload` in the console loads them again.
+ // GetModuleFileName answers with the mods folder path for those copies, so a
+ // plugin still finds its own files next to its .asi.
+ struct Plugin {
+@@ -646,7 +646,7 @@ DWORD WINAPI start(void*) {
+     }
+     AddDllDirectory(g_dir.c_str());
+     loadPlugins();
+-    vhLog("ready: ` opens the console, Insert reloads the plugins");
++    vhLog("ready: ` opens the console (reload: the plugins again)");
+     return 0;
+ }
+ 

@@ -1,0 +1,34 @@
+[package]
+name = "vimp"
+version = "0.3.6"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "VI:MP: install the client, list servers, host, and start the game connected (std only)."
+
+[[bin]]
+name = "vimp"
+path = "src/main.rs"
+
+[dependencies]
+vimp-proto = { path = "../proto" }
+
+# The window (`vimp` with no command): the launcher/ page in a WebView2.
+[target.'cfg(windows)'.dependencies]
+wry = "0.58"
+tao = "0.38"
+# The NUI window's WebView2 settings and per-resource origins (https://cfx-nui-<resource>/, Range
+# requests, no browser context menu or shortcuts, as FiveM's NUI): the same versions wry already pulls in.
+webview2-com = "0.39"
+windows-core = "0.62"
+# In-game pages (cli/src/nui_surface.rs): the page window captured with Windows.Graphics.Capture into shared
+# memory that vimp.asi draws in the game, and the game's input read back from shared memory. Same crate, more features.
+windows = { version = "0.62", features = [
+    "Win32_Foundation", "Win32_System_Com", "Win32_UI_Shell",
+    "Foundation", "Graphics", "Graphics_Capture", "Graphics_DirectX", "Graphics_DirectX_Direct3D11",
+    "Win32_Security", "Win32_System_Memory", "Win32_System_Threading", "Win32_System_Performance",
+    "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common",
+    "Win32_System_WinRT", "Win32_System_WinRT_Direct3D11", "Win32_System_WinRT_Graphics_Capture",
+] }
+
+[build-dependencies]
+embed-resource = "3"

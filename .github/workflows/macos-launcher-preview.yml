@@ -1,0 +1,83 @@
+name: macOS launcher preview
+
+on:
+  pull_request:
+    branches: [develop, main]
+    paths:
+      - '.github/workflows/macos-launcher-preview.yml'
+      - '.github/workflows/release.yml'
+      - 'launcher/**'
+      - 'tools/package-macos-launcher.sh'
+      - 'cli/Cargo.toml'
+      - 'design/vimp.css'
+      - 'assets/fonts/**'
+  workflow_dispatch:
+    inputs:
+      dmg:
+        description: Also build an ad-hoc DMG
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and check the ad-hoc universal preview
+        env:
+          VIMP_MACOS_DMG: ${{ inputs.dmg && '1' || '0' }}
+          VIMP_MACOS_WITH_NUI: '0'
+        run: bash tools/package-macos-launcher.sh "${RUNNER_TEMP}/vimp-macos-preview"
+      - name: Verify the staged artifact checksums
+        working-directory: ${{ runner.temp }}/vimp-macos-preview
+        run: shasum -a 256 -c SHA256SUMS.txt
+      # A pull request exercises the self-contained launcher build without distributing a binary or publishing any release.
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: VI-MP-macOS-browse-only-development-preview
+          path: |
+            ${{ runner.temp }}/vimp-macos-preview/*.zip
+            ${{ runner.temp }}/vimp-macos-preview/*.dmg
+            ${{ runner.temp }}/vimp-macos-preview/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  # The package that can start the game: the launcher plus the page helpers of launcher/macos/nui.
+  # The Win64 helper needs MinGW-w64, which the runner image does not carry.
+  play:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install the Win64 C compiler
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          HOMEBREW_NO_INSTALL_CLEANUP: '1'
+        run: brew install mingw-w64
+      - name: Build the helpers, run their offline checks and package the app
+        env:
+          VIMP_MACOS_DMG: ${{ inputs.dmg && '1' || '0' }}
+          VIMP_MACOS_WITH_NUI: '1'
+        run: bash tools/package-macos-launcher.sh "${RUNNER_TEMP}/vimp-macos-play"
+      - name: Verify the staged artifact checksums
+        working-directory: ${{ runner.temp }}/vimp-macos-play
+        run: shasum -a 256 -c SHA256SUMS.txt
+      # Ad-hoc signed and not notarized: a development build to try, not a release.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VI-MP-macOS-play-development-preview
+          path: |
+            ${{ runner.temp }}/vimp-macos-play/*.zip
+            ${{ runner.temp }}/vimp-macos-play/*.dmg
+            ${{ runner.temp }}/vimp-macos-play/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14

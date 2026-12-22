@@ -1,0 +1,7 @@
+{
+  "messages": [
+    {"label": "Show example garage", "payload": {"type": "garage:show", "car": "Roadster"}},
+    {"label": "Show second car", "payload": {"type": "garage:show", "car": "Coupe"}}
+  ],
+  "callbacks": {"close": {"ok": true}}
+}
