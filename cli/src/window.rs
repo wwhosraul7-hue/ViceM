@@ -2139,6 +2139,36 @@ impl Host {
                     me.eval(format!("window.vimp.vodkaHealth&&window.vimp.vodkaHealth({json})"));
                 });
             }
+            "vodka_mods_list" => {
+                let me = self.clone();
+                std::thread::spawn(move || {
+                    let ctx = Ctx::load();
+                    let larp = ctx.get("larp");
+                    let json = crate::runtime::vodka_mods_list_json(larp.as_deref());
+                    me.eval(format!("window.vimp.vodkaMods&&window.vimp.vodkaMods({json})"));
+                });
+            }
+            "vodka_mods_toggle" => {
+                if let Some(name) = field(msg, "name") {
+                    let me = self.clone();
+                    std::thread::spawn(move || {
+                        let ctx = Ctx::load();
+                        let larp = ctx.get("larp");
+                        let json = crate::runtime::vodka_mods_toggle_json(larp.as_deref(), &name);
+                        me.eval(format!("window.vimp.vodkaMods&&window.vimp.vodkaMods({json})"));
+                    });
+                }
+            }
+            "vodka_mods_open_folder" => {
+                let me = self.clone();
+                std::thread::spawn(move || {
+                    let ctx = Ctx::load();
+                    let larp = ctx.get("larp");
+                    if let Err(e) = crate::runtime::open_vodka_mods_folder(larp.as_deref()) {
+                        me.notice("bad", &e);
+                    }
+                });
+            }
             "win" => {
                 if let Some(w) = field(msg, "what") {
                     let _ = self.proxy.send_event(UserEvent::Win(w));
@@ -3035,7 +3065,7 @@ impl Host {
                 if Instant::now() < retry_at {
                     continue;
                 }
-                let app = ctx.get("discord_app").filter(|a| !a.is_empty() && a.bytes().all(|b| b.is_ascii_digit()));
+                let app = ctx.get("discord_app").or_else(|| ctx.get("discord_client_id")).filter(|a| !a.is_empty() && a.bytes().all(|b| b.is_ascii_digit()));
                 match discord::Client::connect(app.as_deref().unwrap_or(discord::APP_ID)) {
                     Ok(c) => client = Some(c),
                     Err(_) => {

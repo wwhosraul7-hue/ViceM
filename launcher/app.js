@@ -848,6 +848,80 @@
     send({ cmd: 'vodka_health' });
   }
 
+  // ---- ViceM v6: VODKA Mod Manager + Discord Rich Presence Card ----
+  const fmtModSize = (n) => (!n ? '0 B' : n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : n >= 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${n} B`);
+  function renderVodkaModsInner() {
+    const m = st.vodkaMods;
+    if (!m || m.loading) {
+      return `<div class="vm-empty"><i class="spin">↻</i> Scanning VODKA mods folder…</div>`;
+    }
+    if (!m.ok && m.error) {
+      return `<div class="vm-empty vm-err"><b>Mods folder unavailable</b><span>${esc(m.error)}</span></div>`;
+    }
+    const list = m.mods || [];
+    if (!list.length) {
+      return `<div class="vm-empty"><b>No local mods installed</b><span>Drop .asi, .dll, ReShade or texture folders into <code>mods/</code> and click Refresh. ViceM's own multiplayer client is kept protected automatically.</span></div>`;
+    }
+    return `<div class="vm-list">${list.map((mod) => `
+      <div class="vm-row ${mod.enabled ? 'on' : 'off'}">
+        <div class="vm-ic" aria-hidden="true">${mod.kind === 'folder'
+          ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>'
+          : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>'}</div>
+        <div class="vm-meta">
+          <b>${esc(mod.name)}</b>
+          <span>${mod.kind === 'folder' ? 'Folder' : 'File'} · ${esc(fmtModSize(mod.size_bytes))}</span>
+        </div>
+        <span class="vm-pill ${mod.enabled ? 'on' : 'off'}">${mod.enabled ? 'ON' : 'OFF'}</span>
+        <button type="button" class="vm-toggle ${mod.enabled ? 'on' : ''}" role="switch" aria-checked="${mod.enabled ? 'true' : 'false'}" aria-label="Toggle ${esc(mod.name)}" data-vmod-toggle="${esc(mod.name)}"><i></i></button>
+      </div>`).join('')}</div>`;
+  }
+  function drawVodkaMods() {
+    const el = $('#vodka-mods-body');
+    if (el) el.innerHTML = renderVodkaModsInner();
+    const btn = $('#vodka-mods-refresh');
+    if (btn) btn.classList.toggle('busy', !!(st.vodkaMods && st.vodkaMods.loading));
+  }
+  function checkVodkaMods() {
+    st.vodkaMods = { loading: true, mods: (st.vodkaMods && st.vodkaMods.mods) || [] };
+    drawVodkaMods();
+    send({ cmd: 'vodka_mods_list' });
+  }
+  function toggleVodkaMod(name) {
+    if (!name) return;
+    send({ cmd: 'vodka_mods_toggle', name });
+  }
+  function discordRpcState() {
+    const mode = ((st.info && st.info.settings && st.info.settings.discord) || 'on').trim();
+    const on = mode !== 'off';
+    const label = mode === 'off'
+      ? 'Rich Presence paused — nothing is shared with Discord'
+      : mode === 'private'
+        ? 'Private Mode · Playing GTA VI · ViceM Spatial'
+        : 'Browsing GTA VI Servers · ViceM Spatial Launcher';
+    return { mode, on, label };
+  }
+  function drawDiscordRpcCard() {
+    const d = discordRpcState();
+    const sw = $('#s-discord-rpc-toggle');
+    if (sw) { sw.classList.toggle('on', d.on); sw.setAttribute('aria-checked', d.on ? 'true' : 'false'); }
+    const pill = $('#drpc-status-pill');
+    if (pill) { pill.textContent = d.on ? (d.mode === 'private' ? 'Private' : 'Active') : 'Off'; pill.className = `vm-pill ${d.on ? 'on' : 'off'}`; }
+    const txt = $('#drpc-preview-text');
+    if (txt) txt.textContent = d.label;
+    const sel = $('#s-discord');
+    if (sel && sel.value !== d.mode) sel.value = d.mode;
+  }
+  function toggleDiscordRpc() {
+    const cur = discordRpcState();
+    const next = cur.on ? 'off' : 'on';
+    if (!st.info) st.info = {};
+    if (!st.info.settings) st.info.settings = {};
+    st.info.settings.discord = next;
+    drawDiscordRpcCard();
+    send({ cmd: 'settings', discord: next });
+    window.vimp.notice({ kind: 'ok', text: next === 'on' ? 'Discord Rich Presence enabled.' : 'Discord Rich Presence paused.' });
+  }
+
   function drawSettings() {
     const v = st.info.settings || {};
     const text = (k, label, hint, browse) => `<div class="row"><label for="s-${k}">${label}</label>
@@ -905,6 +979,29 @@
           <p class="vg-sub">Verifies your local VODKA files, mods folder, launcher config &amp; latest GitHub release.</p>
         </div><button type="button" class="btn2 sm" id="vodka-recheck"><i class="spin">↻</i><span>Re-check</span></button></div>
         <div id="vodka-health-body">${renderVodkaHealthInner()}</div>
+      </div>
+      <div class="vg-card vm-card" id="s-vodka-mods-card">
+        <div class="vg-head"><div>
+          <h3>VODKA Mod Manager</h3>
+          <p class="vg-sub">Toggle local VODKA mods (engine sounds, ReShade, texture packs) ON or OFF without copying files manually.</p>
+        </div><div class="vm-actions">
+          <button type="button" class="btn2 sm" id="vodka-mods-open">Open mods folder</button>
+          <button type="button" class="btn2 sm" id="vodka-mods-refresh"><i class="spin">↻</i><span>Refresh</span></button>
+        </div></div>
+        <div id="vodka-mods-body">${renderVodkaModsInner()}</div>
+      </div>
+      <div class="vg-card drpc-card" id="s-discord-rpc-card">
+        <div class="vg-head"><div>
+          <h3>Discord Rich Presence</h3>
+          <p class="vg-sub">Display ViceM, your current server, player count &amp; a direct Join button on your Discord profile.</p>
+        </div><div class="drpc-ctrl">
+          <span class="vm-pill ${discordRpcState().on ? 'on' : 'off'}" id="drpc-status-pill">${discordRpcState().on ? (discordRpcState().mode === 'private' ? 'Private' : 'Active') : 'Off'}</span>
+          <button type="button" class="vm-toggle ${discordRpcState().on ? 'on' : ''}" id="s-discord-rpc-toggle" role="switch" aria-checked="${discordRpcState().on ? 'true' : 'false'}" aria-label="Toggle Discord Rich Presence"><i></i></button>
+        </div></div>
+        <div class="drpc-preview">
+          <span class="drpc-dot ${discordRpcState().on ? 'on' : ''}"></span>
+          <span id="drpc-preview-text">${esc(discordRpcState().label)}</span>
+        </div>
       </div>
       <div class="vg-card" id="s-graphics-card">
         <div class="vg-head"><div>
@@ -1173,7 +1270,7 @@
     // The News tab: what was not read yet shows as new while it is open, and counts as read from now on.
     if (news) { st.newsFresh = new Set(unread().map((i) => i.id)); markRead([...st.newsFresh]); drawNews(); send({ cmd: 'news', force: false }); return; }
     if (res) { drawResources(); send({ cmd: 'hub', force: false }); return; }
-    if (set && !mac) { send({ cmd: 'audio_devices' }); askVersions(); if (!st.vodkaHealth) checkVodkaHealth(); st.verPick = null; if (st.verConfirm && st.verConfirm.from === 'settings') st.verConfirm = null; }
+    if (set && !mac) { send({ cmd: 'audio_devices' }); askVersions(); if (!st.vodkaHealth) checkVodkaHealth(); if (!st.vodkaMods) checkVodkaMods(); st.verPick = null; if (st.verConfirm && st.verConfirm.from === 'settings') st.verConfirm = null; }
     if (set) drawSettings(); else if (host) openHost();
     else { $('#title').textContent = t('nav.servers'); drawList(); }
   }
@@ -1257,13 +1354,16 @@
     { name: 'vicem-garage', title: 'ViceM Apple Garage (NUI)', version: '1.0.0', size: 132096, downloads: 1110, summary: 'Apple frosted-glass NUI vehicle garage to store, retrieve and manage your GTA 6 cars with one click.', tags: ['vicem', 'garage', 'nui', 'vehicles'], dependencies: ['vicem-core'], personal: false, official: false, vicemPack: true, iconText: 'VG' },
     { name: 'vicem-jobs', title: 'ViceM Starter Jobs Pack', version: '1.0.0', size: 168960, downloads: 1340, summary: '3 ready-to-play RP jobs out of the box: Courier Delivery, Vice Taxi and Midnight Street Racing with live payouts.', tags: ['vicem', 'jobs', 'rp', 'courier', 'taxi', 'racing'], dependencies: ['vicem-core'], personal: false, official: false, vicemPack: true, iconText: 'VJ' },
     { name: 'vicem-phone', title: 'ViceM iPhone RP (NUI)', version: '1.0.0', size: 215040, downloads: 1410, summary: 'In-game iPhone-style NUI phone with Banking, Messages, GPS waypoints to garages/jobs and live server announcements.', tags: ['vicem', 'phone', 'nui', 'iphone', 'rp'], dependencies: ['vicem-core'], personal: false, official: false, vicemPack: true, iconText: 'VP' },
+    { name: 'vicem-dealership', title: 'ViceM Dealership (NUI)', version: '1.0.0', size: 174080, downloads: 890, summary: 'Spatial frosted-glass vehicle dealership with categories, test-drive preview and instant purchase straight into vicem-garage.', tags: ['vicem', 'dealership', 'nui', 'vehicles', 'rp'], dependencies: ['vicem-core', 'vicem-garage'], personal: false, official: false, vicemPack: true, iconText: 'VD' },
+    { name: 'vicem-inventory', title: 'ViceM Inventory & Shops', version: '1.0.0', size: 192512, downloads: 940, summary: 'Clean ViceM Spatial inventory grid, item usage, quick-slots and 24/7 corner shops wired directly into vicem-core cash.', tags: ['vicem', 'inventory', 'shops', 'nui', 'rp'], dependencies: ['vicem-core'], personal: false, official: false, vicemPack: true, iconText: 'VI' },
   ];
   function getVicemPackMap() {
+    const defaults = Object.fromEntries(VICEM_STARTER_PACK.map((r) => [r.name, true]));
     try {
       const raw = localStorage.getItem(VICEM_PACK_KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) return { ...defaults, ...JSON.parse(raw) };
     } catch {}
-    return Object.fromEntries(VICEM_STARTER_PACK.map((r) => [r.name, true]));
+    return defaults;
   }
   function toggleVicemPackItem(name) {
     const map = getVicemPackMap();
@@ -2450,6 +2550,11 @@
     const vpBtn = tg.closest('[data-vpreset]');
     if (vpBtn) { applyVodkaPreset(vpBtn.dataset.vpreset); return; }
     if (tg.closest('#vodka-recheck')) { checkVodkaHealth(); return; }
+    if (tg.closest('#vodka-mods-refresh')) { checkVodkaMods(); return; }
+    if (tg.closest('#vodka-mods-open')) { send({ cmd: 'vodka_mods_open_folder' }); return; }
+    const vmodBtn = tg.closest('[data-vmod-toggle]');
+    if (vmodBtn) { toggleVodkaMod(vmodBtn.dataset.vmodToggle); return; }
+    if (tg.closest('#s-discord-rpc-toggle')) { toggleDiscordRpc(); return; }
     const vpackBtn = tg.closest('[data-vpack-toggle]');
     if (vpackBtn) { toggleVicemPackItem(vpackBtn.dataset.vpackToggle); return; }
     if (tg.closest('#friends-btn')) { toggleFriendsDrawer(); return; }
@@ -2622,6 +2727,10 @@
     vodkaHealth(h) {
       st.vodkaHealth = h || { error: 'Health check unavailable' };
       drawVodkaHealth();
+    },
+    vodkaMods(m) {
+      st.vodkaMods = m || { ok: false, error: 'Mod list unavailable', mods: [] };
+      drawVodkaMods();
     },
     link(l) {
       send({ cmd: 'link_seen' });
@@ -2996,6 +3105,29 @@
         mods_dir: true, mods_count: 3, vodka_data: true, data_path: '%APPDATA%\\app.skuza.vodka\\data',
         launcher_config: true, local_version: 'v0.9.4', latest_version: 'v0.9.4', update_available: false, error: null,
       }), 220);
+      return;
+    }
+    if (m.cmd === 'vodka_mods_list') {
+      if (!st.sampleMods) {
+        st.sampleMods = [
+          { name: 'ViceCity-EngineSounds.asi', kind: 'file', enabled: true, size_bytes: 4404019 },
+          { name: 'Miami-ReShade-Spatial', kind: 'folder', enabled: true, size_bytes: 19503513 },
+          { name: 'HD-Roads-4K', kind: 'folder', enabled: false, size_bytes: 67108864 },
+        ];
+      }
+      setTimeout(() => window.vimp.vodkaMods({ ok: true, mods_dir: 'C:\\Games\\VODKA\\mods', mods: st.sampleMods.map((x) => ({ ...x })), error: null }), 160);
+      return;
+    }
+    if (m.cmd === 'vodka_mods_toggle') {
+      if (st.sampleMods) {
+        const hit = st.sampleMods.find((x) => x.name === m.name);
+        if (hit) hit.enabled = !hit.enabled;
+        window.vimp.vodkaMods({ ok: true, mods_dir: 'C:\\Games\\VODKA\\mods', mods: st.sampleMods.map((x) => ({ ...x })), error: null });
+      }
+      return;
+    }
+    if (m.cmd === 'vodka_mods_open_folder') {
+      window.vimp.notice({ kind: 'info', text: 'Opens C:\\Games\\VODKA\\mods in Explorer on Windows.' });
       return;
     }
     if (m.cmd === 'versions') { setTimeout(() => window.vimp.versions(sampleVersions()), 500); return; }

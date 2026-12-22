@@ -1159,6 +1159,185 @@ pub fn vodka_health_json(larp_setting: Option<&str>) -> String {
     )
 }
 
+
+/// One entry in VODKA's `mods/` (enabled) or `mods-disabled/` (disabled) folder.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct VodkaMod {
+    pub name: String,
+    pub kind: &'static str,
+    pub enabled: bool,
+    pub size_bytes: u64,
+}
+
+/// Resolves the VODKA root folder from config `larp` or `%APPDATA%\app.skuza.vodka\launcher-config.json`.
+pub fn resolve_vodka_root(larp_setting: Option<&str>, appdata_override: Option<&Path>) -> Option<PathBuf> {
+    larp_setting
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(|s| {
+            let p = PathBuf::from(s);
+            if p.is_file() { p.parent().map(Path::to_path_buf).unwrap_or(p) } else { p }
+        })
+        .or_else(|| {
+            let home = appdata_override
+                .map(Path::to_path_buf)
+                .or_else(|| std::env::var_os("APPDATA").map(PathBuf::from))?;
+            let cfg_txt = std::fs::read_to_string(home.join("app.skuza.vodka").join("launcher-config.json")).ok()?;
+            json_string(&cfg_txt, "runtimeDir").or_else(|| json_string(&cfg_txt, "vodkaDir")).map(PathBuf::from)
+        })
+}
+
+/// Resolves VODKA's active `mods/` folder from the detected VODKA root.
+pub fn resolve_vodka_mods_dir(larp_setting: Option<&str>, appdata_override: Option<&Path>) -> Option<PathBuf> {
+    let root = resolve_vodka_root(larp_setting, appdata_override)?;
+    let candidates = [
+        root.join("vodka.exe"),
+        root.join("bin").join("vodka.exe"),
+        root.join("target").join("release").join("vodka.exe"),
+    ];
+    if let Some(exe) = candidates.into_iter().find(|p| p.is_file()) {
+        return Some(exe.parent().unwrap_or(&root).join("mods"));
+    }
+    Some(root.join("mods"))
+}
+
+/// ViceM's own multiplayer client files (and OS junk) that the Mod Manager never disables.
+pub fn is_protected_mod(name: &str) -> bool {
+    matches!(
+        name.trim().to_ascii_lowercase().as_str(),
+        "vimp.asi" | "vicehook.dll" | "vimp.ini" | ".ds_store" | "desktop.ini" | "thumbs.db"
+    )
+}
+
+fn entry_size(path: &Path, depth: u8) -> u64 {
+    let Ok(meta) = std::fs::metadata(path) else { return 0 };
+    if meta.is_file() {
+        return meta.len();
+    }
+    if !meta.is_dir() || depth == 0 {
+        return 0;
+    }
+    std::fs::read_dir(path)
+        .ok()
+        .map(|rd| rd.filter_map(Result::ok).map(|e| entry_size(&e.path(), depth - 1)).sum())
+        .unwrap_or(0)
+}
+
+fn scan_mods_folder(dir: &Path, enabled: bool, out: &mut Vec<VodkaMod>) {
+    let Ok(rd) = std::fs::read_dir(dir) else { return };
+    for entry in rd.filter_map(Result::ok) {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if name.is_empty() || is_protected_mod(&name) {
+            continue;
+        }
+        let path = entry.path();
+        let kind = if path.is_dir() { "folder" } else { "file" };
+        let size_bytes = entry_size(&path, 4);
+        out.push(VodkaMod { name, kind, enabled, size_bytes });
+    }
+}
+
+/// Lists local mods in `<vodka>/mods/` (enabled) and sibling `<vodka>/mods-disabled/` (disabled),
+/// skipping ViceM's own `vimp.asi` so users cannot accidentally disable multiplayer.
+pub fn list_vodka_mods_in(mods_dir: &Path) -> Result<Vec<VodkaMod>, String> {
+    let disabled_dir = mods_dir.parent().unwrap_or(mods_dir).join("mods-disabled");
+    let mut mods = Vec::new();
+    if mods_dir.is_dir() {
+        scan_mods_folder(mods_dir, true, &mut mods);
+    }
+    if disabled_dir.is_dir() {
+        scan_mods_folder(&disabled_dir, false, &mut mods);
+    }
+    mods.sort_by(|a, b| a.name.to_ascii_lowercase().cmp(&b.name.to_ascii_lowercase()));
+    Ok(mods)
+}
+
+/// Moves a mod atomically between `mods/` and `mods-disabled/` and returns the updated list.
+pub fn toggle_vodka_mod_in(mods_dir: &Path, name: &str) -> Result<Vec<VodkaMod>, String> {
+    let name = name.trim();
+    if name.is_empty()
+        || name == "."
+        || name == ".."
+        || name.contains('/')
+        || name.contains('\\')
+        || is_protected_mod(name)
+    {
+        return Err(format!("Invalid or protected mod name: {name}"));
+    }
+    let disabled_dir = mods_dir.parent().unwrap_or(mods_dir).join("mods-disabled");
+    let active_path = mods_dir.join(name);
+    let disabled_path = disabled_dir.join(name);
+    if active_path.exists() {
+        std::fs::create_dir_all(&disabled_dir).map_err(|e| format!("Could not create mods-disabled folder: {e}"))?;
+        if disabled_path.exists() {
+            return Err(format!("A disabled copy of {name} already exists in mods-disabled/"));
+        }
+        std::fs::rename(&active_path, &disabled_path).map_err(|e| format!("Could not disable {name}: {e}"))?;
+    } else if disabled_path.exists() {
+        std::fs::create_dir_all(mods_dir).map_err(|e| format!("Could not create mods folder: {e}"))?;
+        if active_path.exists() {
+            return Err(format!("An active copy of {name} already exists in mods/"));
+        }
+        std::fs::rename(&disabled_path, &active_path).map_err(|e| format!("Could not enable {name}: {e}"))?;
+    } else {
+        return Err(format!("Mod not found: {name}"));
+    }
+    list_vodka_mods_in(mods_dir)
+}
+
+fn mods_list_to_json(mods_dir: Option<&Path>, res: Result<Vec<VodkaMod>, String>) -> String {
+    let dir_json = mods_dir.map(|p| jesc(&p.to_string_lossy())).unwrap_or_else(|| "null".into());
+    match res {
+        Ok(mods) => {
+            let items: Vec<String> = mods
+                .iter()
+                .map(|m| {
+                    format!(
+                        "{{\"name\":{},\"kind\":{},\"enabled\":{},\"size_bytes\":{}}}",
+                        jesc(&m.name),
+                        jesc(m.kind),
+                        m.enabled,
+                        m.size_bytes
+                    )
+                })
+                .collect();
+            format!("{{\"ok\":true,\"mods_dir\":{dir_json},\"mods\":[{}],\"error\":null}}", items.join(","))
+        }
+        Err(e) => format!("{{\"ok\":false,\"mods_dir\":{dir_json},\"mods\":[],\"error\":{}}}", jesc(&e)),
+    }
+}
+
+/// JSON payload for `vodka_mods_list` IPC command.
+pub fn vodka_mods_list_json(larp_setting: Option<&str>) -> String {
+    match resolve_vodka_mods_dir(larp_setting, None) {
+        Some(dir) => mods_list_to_json(Some(&dir), list_vodka_mods_in(&dir)),
+        None => mods_list_to_json(None, Err("VODKA folder not configured yet. Set it in Settings or run Setup.".into())),
+    }
+}
+
+/// JSON payload for `vodka_mods_toggle` IPC command.
+pub fn vodka_mods_toggle_json(larp_setting: Option<&str>, name: &str) -> String {
+    match resolve_vodka_mods_dir(larp_setting, None) {
+        Some(dir) => mods_list_to_json(Some(&dir), toggle_vodka_mod_in(&dir, name)),
+        None => mods_list_to_json(None, Err("VODKA folder not configured yet.".into())),
+    }
+}
+
+/// Opens `<vodka>/mods/` in Windows Explorer (graceful no-op on Linux).
+pub fn open_vodka_mods_folder(larp_setting: Option<&str>) -> Result<String, String> {
+    let dir = resolve_vodka_mods_dir(larp_setting, None)
+        .ok_or_else(|| String::from("VODKA folder not configured yet. Set it in Settings first."))?;
+    let _ = std::fs::create_dir_all(&dir);
+    #[cfg(windows)]
+    {
+        std::process::Command::new("explorer.exe")
+            .arg(&dir)
+            .spawn()
+            .map_err(|e| format!("Could not open Explorer: {e}"))?;
+    }
+    Ok(dir.to_string_lossy().into_owned())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1585,5 +1764,46 @@ mod tests {
         assert!(h.launcher_config);
         assert_eq!(h.local_version.as_deref(), Some("v0.9.2"));
         let _ = std::fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn vodka_mods_list_and_toggle_work_and_skip_vimp_asi() {
+        let base = std::env::temp_dir().join(format!("vicem-mods-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let mods = base.join("mods");
+        let disabled = base.join("mods-disabled");
+        std::fs::create_dir_all(mods.join("Miami-ReShade")).unwrap();
+        std::fs::create_dir_all(&disabled).unwrap();
+        std::fs::write(mods.join("vimp.asi"), b"protected-client").unwrap();
+        std::fs::write(mods.join("ViceHook.dll"), b"protected-hook").unwrap();
+        std::fs::write(mods.join("EngineSounds.asi"), b"1234567890").unwrap();
+        std::fs::write(mods.join("Miami-ReShade").join("preset.ini"), b"abcde").unwrap();
+        std::fs::write(disabled.join("HD-Roads.asi"), b"123456").unwrap();
+
+        let listed = list_vodka_mods_in(&mods).unwrap();
+        assert_eq!(listed.len(), 3);
+        assert!(!listed.iter().any(|m| m.name.eq_ignore_ascii_case("vimp.asi")));
+        assert!(!listed.iter().any(|m| m.name.eq_ignore_ascii_case("vicehook.dll")));
+        assert_eq!(listed[0], VodkaMod { name: "EngineSounds.asi".into(), kind: "file", enabled: true, size_bytes: 10 });
+        assert_eq!(listed[1], VodkaMod { name: "HD-Roads.asi".into(), kind: "file", enabled: false, size_bytes: 6 });
+        assert_eq!(listed[2], VodkaMod { name: "Miami-ReShade".into(), kind: "folder", enabled: true, size_bytes: 5 });
+
+        // Toggle active -> disabled
+        let after_disable = toggle_vodka_mod_in(&mods, "EngineSounds.asi").unwrap();
+        assert!(!mods.join("EngineSounds.asi").exists());
+        assert!(disabled.join("EngineSounds.asi").is_file());
+        assert!(!after_disable.iter().find(|m| m.name == "EngineSounds.asi").unwrap().enabled);
+
+        // Toggle disabled -> active
+        let after_enable = toggle_vodka_mod_in(&mods, "EngineSounds.asi").unwrap();
+        assert!(mods.join("EngineSounds.asi").is_file());
+        assert!(!disabled.join("EngineSounds.asi").exists());
+        assert!(after_enable.iter().find(|m| m.name == "EngineSounds.asi").unwrap().enabled);
+
+        // Protected and traversal names are refused
+        assert!(toggle_vodka_mod_in(&mods, "vimp.asi").is_err());
+        assert!(toggle_vodka_mod_in(&mods, "../escape").is_err());
+
+        let _ = std::fs::remove_dir_all(&base);
     }
 }

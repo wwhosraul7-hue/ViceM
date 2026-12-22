@@ -24,7 +24,9 @@ use std::net::Ipv4Addr;
 /// "Playing ...". Public: it is in every Discord link that signs in with it.
 pub const APP_ID: &str = "1581710184504361142";
 /// The picture beside the presence: an https address Discord fetches itself (no art assets to upload).
-pub const ICON: &str = "https://vimp.app/discord-icon.png";
+pub const ICON: &str = "https://wwhosraul7-hue.github.io/ViceM/og-image.png";
+/// ViceM official website shown on the Discord Rich Presence button.
+pub const VICEM_URL: &str = "https://wwhosraul7-hue.github.io/ViceM/";
 /// The page the Join button opens.
 pub const JOIN_PAGE: &str = "https://vimp.app/join/";
 
@@ -92,33 +94,52 @@ pub fn join_url(addr: &str) -> Option<String> {
 
 /// The SET_ACTIVITY activity for a presence.
 pub fn activity_json(p: &Presence) -> String {
-    let assets = format!("\"assets\":{{\"large_image\":{},\"large_text\":\"VI:MP\"}}", js(ICON));
+    let assets = format!("\"assets\":{{\"large_image\":{},\"large_text\":\"ViceM Spatial\"}}", js(ICON));
+    let vicem_btn = format!("{{\"label\":\"Get ViceM\",\"url\":{}}}", js(VICEM_URL));
     match p {
         Presence::Launcher { since } => {
-            format!("{{\"type\":0,\"details\":{},\"timestamps\":{{\"start\":{since}}},{assets}}}", js(&text("In the launcher")))
+            format!(
+                "{{\"type\":0,\"details\":{},\"state\":{},\"timestamps\":{{\"start\":{since}}},{assets},\"buttons\":[{vicem_btn}]}}",
+                js(&text("Browsing GTA VI Servers")),
+                js(&text("ViceM Spatial Launcher"))
+            )
         }
         Presence::Playing { hide_server: true, since, .. } => {
-            format!("{{\"type\":0,\"details\":{},\"timestamps\":{{\"start\":{since}}},{assets}}}", js(&text("Playing on a server")))
+            format!(
+                "{{\"type\":0,\"details\":{},\"state\":{},\"timestamps\":{{\"start\":{since}}},{assets},\"buttons\":[{vicem_btn}]}}",
+                js(&text("Playing GTA VI")),
+                js(&text("ViceM Spatial"))
+            )
         }
         Presence::Playing { addr, name, players, since, hide_server: false } => {
             let name = name.as_deref().map(str::trim).filter(|n| !n.is_empty()).unwrap_or(addr);
+            let details = format!("Playing on {name}");
+            let state = match players.filter(|(_, max)| *max > 0) {
+                Some((n, max)) => format!("{n}/{max} players · ViceM"),
+                None => String::from("Playing on ViceM"),
+            };
             let mut out = format!(
                 "{{\"type\":0,\"details\":{},\"state\":{},\"timestamps\":{{\"start\":{since}}},{assets}",
-                js(&text(name)),
-                js(&text("Playing"))
+                js(&text(&details)),
+                js(&text(&state))
             );
             if let Some((n, max)) = players.filter(|(n, max)| *max > 0 && *n <= *max && *n > 0) {
-                out.push_str(&format!(",\"party\":{{\"id\":{},\"size\":[{n},{max}]}}", js(&format!("vimp:{addr}"))));
+                out.push_str(&format!(",\"party\":{{\"id\":{},\"size\":[{n},{max}]}}", js(&format!("vicem:{addr}"))));
             }
             if let Some(url) = join_url(addr) {
-                out.push_str(&format!(",\"buttons\":[{{\"label\":\"Join\",\"url\":{}}}]", js(&url)));
+                out.push_str(&format!(",\"buttons\":[{{\"label\":\"Join Server\",\"url\":{}}},{vicem_btn}]", js(&url)));
+            } else {
+                out.push_str(&format!(",\"buttons\":[{vicem_btn}]"));
             }
             out.push('}');
             out
         }
         Presence::Hosting { name, since, hide_server } => {
             let state = if *hide_server { String::new() } else { format!(",\"state\":{}", js(&text(name))) };
-            format!("{{\"type\":0,\"details\":{}{state},\"timestamps\":{{\"start\":{since}}},{assets}}}", js(&text("Hosting a server")))
+            format!(
+                "{{\"type\":0,\"details\":{}{state},\"timestamps\":{{\"start\":{since}}},{assets},\"buttons\":[{vicem_btn}]}}",
+                js(&text("Hosting on ViceM"))
+            )
         }
     }
 }
@@ -165,6 +186,19 @@ impl Mode {
 
 #[cfg(windows)]
 pub use win::Client;
+
+#[cfg(not(windows))]
+pub struct Client;
+
+#[cfg(not(windows))]
+impl Client {
+    pub fn connect(_app_id: &str) -> Result<Client, String> {
+        Err("Discord local IPC pipe is only available on Windows".into())
+    }
+    pub fn set(&mut self, _activity: Option<&str>) -> Result<(), String> {
+        Ok(())
+    }
+}
 
 #[cfg(windows)]
 mod win {
@@ -283,21 +317,29 @@ mod tests {
         };
         assert_eq!(
             activity_json(&p),
-            "{\"type\":0,\"details\":\"VI:MP \\\"Public\\\" #1\",\"state\":\"Playing\",\"timestamps\":{\"start\":1800000000},\
-             \"assets\":{\"large_image\":\"https://vimp.app/discord-icon.png\",\"large_text\":\"VI:MP\"},\
-             \"party\":{\"id\":\"vimp:201.188.198.177:7788\",\"size\":[4,32]},\
-             \"buttons\":[{\"label\":\"Join\",\"url\":\"https://vimp.app/join/201.188.198.177:7788\"}]}"
+            "{\"type\":0,\"details\":\"Playing on VI:MP \\\"Public\\\" #1\",\"state\":\"4/32 players · ViceM\",\"timestamps\":{\"start\":1800000000},\
+             \"assets\":{\"large_image\":\"https://wwhosraul7-hue.github.io/ViceM/og-image.png\",\"large_text\":\"ViceM Spatial\"},\
+             \"party\":{\"id\":\"vicem:201.188.198.177:7788\",\"size\":[4,32]},\
+             \"buttons\":[{\"label\":\"Join Server\",\"url\":\"https://vimp.app/join/201.188.198.177:7788\"},{\"label\":\"Get ViceM\",\"url\":\"https://wwhosraul7-hue.github.io/ViceM/\"}]}"
         );
+    }
+
+    #[test]
+    fn launcher_presence_shows_vicem_spatial_and_button() {
+        let j = activity_json(&Presence::Launcher { since: 1_800_000_000 });
+        assert!(j.contains("\"details\":\"Browsing GTA VI Servers\""), "{j}");
+        assert!(j.contains("\"state\":\"ViceM Spatial Launcher\""), "{j}");
+        assert!(j.contains("https://wwhosraul7-hue.github.io/ViceM/"), "{j}");
     }
 
     #[test]
     fn private_and_lan_servers_are_not_given_away() {
         let lan = Presence::Playing { addr: "192.168.1.186:7789".into(), name: None, players: Some((0, 32)), since: 1, hide_server: false };
         let j = activity_json(&lan);
-        assert!(j.contains("\"details\":\"192.168.1.186:7789\"") && !j.contains("buttons") && !j.contains("party"), "{j}");
+        assert!(j.contains("\"details\":\"Playing on 192.168.1.186:7789\"") && !j.contains("Join Server") && !j.contains("party"), "{j}");
         let hidden = Presence::Playing { addr: "201.188.198.177:7788".into(), name: Some("Secret".into()), players: Some((3, 8)), since: 1, hide_server: true };
         let j = activity_json(&hidden);
-        assert!(!j.contains("Secret") && !j.contains("201.188") && !j.contains("buttons"), "{j}");
+        assert!(!j.contains("Secret") && !j.contains("201.188") && !j.contains("Join Server"), "{j}");
         let host = Presence::Hosting { name: "Alex's server".into(), since: 1, hide_server: true };
         assert!(!activity_json(&host).contains("Alex"));
     }
