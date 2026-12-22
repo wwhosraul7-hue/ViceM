@@ -28,6 +28,10 @@ pub struct Listed {
     pub locked: bool,
     /// On the masterlist's list of official servers: the window marks it OFFICIAL and lists it first.
     pub official: bool,
+    /// Marked verified by the ViceM masterlist.
+    pub verified: bool,
+    /// Marked featured by the ViceM masterlist (pinned to top).
+    pub featured: bool,
     /// The server's own version, as it announced it ("" when it did not say).
     pub version: String,
 }
@@ -101,6 +105,8 @@ fn entry(e: &Json) -> Option<Listed> {
         max: num(e, "max_players").unwrap_or(0),
         locked: e.truthy("locked"),
         official: e.truthy("official"),
+        verified: e.truthy("verified"),
+        featured: e.truthy("featured"),
         version: e.str("version").unwrap_or_default().chars().filter(|c| !c.is_control()).take(24).collect::<String>().trim().to_string(),
         addr,
         ..Default::default()

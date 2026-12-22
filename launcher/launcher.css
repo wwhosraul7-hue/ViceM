@@ -1691,3 +1691,486 @@ main > section:not([hidden]), aside:not([hidden]) {
   from { opacity: 0; transform: translateY(18px) scale(0.955); }
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
+
+
+/* ==========================================================================
+   ViceM v4 — Multiple Apple Themes, Settings > Graphics (VODKA),
+              Verified/Featured Badges & Apple Frosted-Glass Resources/News
+   ========================================================================== */
+
+:root, html[data-theme="vice"] {
+  --vm-bg-base: #09080f;
+  --vm-aurora-1: rgba(139, 92, 246, 0.24);
+  --vm-aurora-2: rgba(236, 72, 153, 0.20);
+  --vm-aurora-3: rgba(251, 113, 133, 0.15);
+  --vm-aurora-4: rgba(56, 189, 248, 0.10);
+  --vm-accent-1: #8b5cf6;
+  --vm-accent-2: #ec4899;
+  --vm-accent-3: #fb7185;
+  --vm-cta-grad: linear-gradient(135deg, #8b5cf6 0%, #ec4899 58%, #fb7185 100%);
+  --vm-cta-shadow: rgba(236, 72, 153, 0.34);
+  --vm-cta-shadow-2: rgba(139, 92, 246, 0.26);
+  --vm-active-border: rgba(236, 72, 153, 0.44);
+  --vm-active-bg: rgba(139, 92, 246, 0.16);
+  --vm-wordmark-grad: linear-gradient(135deg, #c084fc 0%, #f472b6 55%, #fb923c 100%);
+}
+
+html[data-theme="miami"] {
+  --vm-bg-base: #060b12;
+  --vm-aurora-1: rgba(6, 182, 212, 0.26);
+  --vm-aurora-2: rgba(56, 189, 248, 0.22);
+  --vm-aurora-3: rgba(129, 140, 248, 0.18);
+  --vm-aurora-4: rgba(34, 211, 238, 0.12);
+  --vm-accent-1: #06b6d4;
+  --vm-accent-2: #38bdf8;
+  --vm-accent-3: #818cf8;
+  --vm-cta-grad: linear-gradient(135deg, #06b6d4 0%, #38bdf8 55%, #818cf8 100%);
+  --vm-cta-shadow: rgba(56, 189, 248, 0.36);
+  --vm-cta-shadow-2: rgba(6, 182, 212, 0.28);
+  --vm-active-border: rgba(56, 189, 248, 0.48);
+  --vm-active-bg: rgba(6, 182, 212, 0.18);
+  --vm-wordmark-grad: linear-gradient(135deg, #22d3ee 0%, #38bdf8 55%, #818cf8 100%);
+  --glass-surface: rgba(14, 24, 38, 0.58);
+  --glass-elevated: rgba(18, 30, 48, 0.78);
+}
+
+html[data-theme="midnight"] {
+  --vm-bg-base: #050507;
+  --vm-aurora-1: rgba(99, 102, 241, 0.16);
+  --vm-aurora-2: rgba(165, 180, 252, 0.11);
+  --vm-aurora-3: rgba(148, 163, 184, 0.08);
+  --vm-aurora-4: rgba(79, 70, 229, 0.10);
+  --vm-accent-1: #6366f1;
+  --vm-accent-2: #818cf8;
+  --vm-accent-3: #a5b4fc;
+  --vm-cta-grad: linear-gradient(135deg, #4f46e5 0%, #6366f1 54%, #a5b4fc 100%);
+  --vm-cta-shadow: rgba(99, 102, 241, 0.34);
+  --vm-cta-shadow-2: rgba(165, 180, 252, 0.22);
+  --vm-active-border: rgba(165, 180, 252, 0.42);
+  --vm-active-bg: rgba(99, 102, 241, 0.16);
+  --vm-wordmark-grad: linear-gradient(135deg, #e2e8f0 0%, #a5b4fc 55%, #818cf8 100%);
+  --glass-surface: rgba(18, 18, 22, 0.64);
+  --glass-elevated: rgba(24, 24, 30, 0.84);
+}
+
+html[data-theme="coral"] {
+  --vm-bg-base: #10080a;
+  --vm-aurora-1: rgba(249, 115, 22, 0.24);
+  --vm-aurora-2: rgba(251, 113, 133, 0.22);
+  --vm-aurora-3: rgba(244, 63, 94, 0.18);
+  --vm-aurora-4: rgba(251, 191, 36, 0.11);
+  --vm-accent-1: #f97316;
+  --vm-accent-2: #fb7185;
+  --vm-accent-3: #f43f5e;
+  --vm-cta-grad: linear-gradient(135deg, #f97316 0%, #fb7185 55%, #f43f5e 100%);
+  --vm-cta-shadow: rgba(249, 115, 22, 0.34);
+  --vm-cta-shadow-2: rgba(244, 63, 94, 0.26);
+  --vm-active-border: rgba(251, 113, 133, 0.48);
+  --vm-active-bg: rgba(249, 115, 22, 0.16);
+  --vm-wordmark-grad: linear-gradient(135deg, #fdba74 0%, #fb7185 55%, #f43f5e 100%);
+  --glass-surface: rgba(34, 18, 22, 0.56);
+  --glass-elevated: rgba(44, 22, 28, 0.78);
+}
+
+html, body {
+  background:
+    radial-gradient(ellipse 72% 60% at 12% 6%, var(--vm-aurora-1) 0%, transparent 62%),
+    radial-gradient(ellipse 64% 52% at 88% 12%, var(--vm-aurora-2) 0%, transparent 60%),
+    radial-gradient(ellipse 56% 50% at 78% 88%, var(--vm-aurora-3) 0%, transparent 62%),
+    radial-gradient(ellipse 50% 44% at 18% 90%, var(--vm-aurora-4) 0%, transparent 62%),
+    var(--vm-bg-base) !important;
+  transition: background 0.45s var(--spring) !important;
+}
+
+.vicem-m {
+  background: var(--vm-wordmark-grad) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+}
+
+.connect, #updbar .connect, .btn.primary, .btn2.primary {
+  background: var(--vm-cta-grad) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 24px var(--vm-cta-shadow), 0 2px 8px var(--vm-cta-shadow-2) !important;
+}
+.connect:hover, #updbar .connect:hover, .btn.primary:hover, .btn2.primary:hover {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 12px 30px var(--vm-cta-shadow), 0 4px 12px var(--vm-cta-shadow-2) !important;
+}
+tbody tr.sel {
+  border-color: var(--vm-active-border) !important;
+  background: var(--vm-active-bg) !important;
+}
+.stripe i:nth-child(1) { background: var(--vm-accent-1) !important; }
+.stripe i:nth-child(2) { background: var(--vm-accent-2) !important; }
+.stripe i:nth-child(3) { background: var(--vm-accent-3) !important; }
+::-webkit-scrollbar-thumb:hover { background: var(--vm-active-border) !important; }
+
+/* ---- Masterlist Featured & Verified Apple Pill Badges ---- */
+.tag.featured {
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.24), rgba(236, 72, 153, 0.24)) !important;
+  border: 1px solid rgba(251, 146, 60, 0.48) !important;
+  color: #fed7aa !important;
+}
+.tag.verified {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border: 1px solid rgba(52, 211, 153, 0.42) !important;
+  color: #6ee7b7 !important;
+}
+.detail .enter {
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+.detail .enter .invite-btn {
+  background: var(--vm-active-bg) !important;
+  border: 1px solid var(--vm-active-border) !important;
+  color: #ffffff !important;
+}
+.detail .enter .invite-btn:hover {
+  filter: brightness(1.12);
+}
+
+/* ---- Settings: Apple Appearance & Graphics (VODKA) Cards ---- */
+.vg-card {
+  margin: 22px 0 8px;
+  padding: 22px 24px;
+  border-radius: 18px;
+  background: var(--glass-surface);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid var(--glass-hairline-hi);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 34px rgba(0, 0, 0, 0.28);
+}
+.vg-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.vg-head h3 {
+  margin: 0 !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+  text-transform: none !important;
+  color: #ffffff !important;
+}
+.vg-sub {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: rgba(235, 232, 248, 0.64);
+}
+
+/* Theme Swatch Tiles */
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 860px) {
+  .theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.theme-tile {
+  appearance: none;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #f5f4fa;
+  font-family: var(--apple-font);
+  transition: all 0.24s var(--spring);
+}
+.theme-tile:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.20);
+  transform: translateY(-2px);
+}
+.theme-tile.on {
+  background: var(--vm-active-bg);
+  border-color: var(--vm-active-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 22px rgba(0, 0, 0, 0.26);
+}
+.theme-swatches {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.theme-swatches i {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.30);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.theme-meta b {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+}
+.theme-meta small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: rgba(235, 232, 248, 0.62);
+}
+
+/* VODKA Quick Preset Segmented Bar */
+.vg-preset-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 13px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.vg-pill {
+  appearance: none;
+  cursor: pointer;
+  padding: 8px 15px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(235, 232, 248, 0.72);
+  font-family: var(--apple-font);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: all 0.22s var(--spring);
+}
+.vg-pill:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+}
+.vg-pill.on {
+  color: #ffffff;
+  background: var(--vm-cta-grad);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 4px 14px var(--vm-cta-shadow);
+}
+.vg-preset-hint {
+  margin: 10px 0 18px;
+  font-size: 12.5px;
+  color: rgba(235, 232, 248, 0.72);
+}
+
+/* VODKA Controls Grid */
+.vg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+}
+@media (max-width: 720px) {
+  .vg-grid { grid-template-columns: 1fr; }
+}
+.vg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.vg-field > label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgba(245, 244, 250, 0.90);
+}
+.vg-field > label span {
+  font-size: 10.5px;
+  font-weight: 500;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: rgba(235, 232, 248, 0.42);
+}
+.vg-field select, .vg-field .field input {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px !important;
+  background: rgba(12, 10, 22, 0.54) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  color: #f5f4fa !important;
+  font-family: var(--apple-font) !important;
+  font-size: 13px !important;
+  transition: border-color 0.2s var(--spring), background 0.2s var(--spring);
+}
+.vg-field select:focus, .vg-field .field input:focus {
+  outline: none;
+  border-color: var(--vm-active-border) !important;
+  background: rgba(16, 14, 28, 0.72) !important;
+}
+.vg-paths {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.vg-paths summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgba(235, 232, 248, 0.74);
+  user-select: none;
+}
+.vg-paths summary:hover { color: #ffffff; }
+.vg-paths-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+@media (max-width: 820px) {
+  .vg-paths-grid { grid-template-columns: 1fr; }
+}
+
+/* ---- Apple Frosted-Glass Polish for Resources & News Tabs ---- */
+.respage .hub-bar, .respage .tabs, .newspage .tabs {
+  border-radius: 14px !important;
+}
+.hub-card {
+  border-radius: 16px !important;
+  background: var(--glass-surface) !important;
+  backdrop-filter: blur(24px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(175%) !important;
+  border: 1px solid var(--glass-hairline) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 8px 26px rgba(0, 0, 0, 0.24) !important;
+  padding: 10px !important;
+  gap: 10px !important;
+  transition: transform 0.26s var(--spring), border-color 0.26s var(--spring), box-shadow 0.26s var(--spring) !important;
+}
+.hub-card:hover {
+  transform: translateY(-3px) !important;
+  border-color: var(--vm-active-border) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 16px 36px rgba(0, 0, 0, 0.36) !important;
+}
+.hub-card .hub-cover {
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+.hub-card .hub-body {
+  padding: 4px 6px 6px !important;
+}
+.hub-card h3 {
+  font-family: var(--apple-font) !important;
+  font-weight: 700 !important;
+  font-size: 17px !important;
+  text-transform: none !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.25 !important;
+  color: #ffffff !important;
+}
+.hub-card p {
+  font-size: 12.5px !important;
+  line-height: 1.5 !important;
+  color: rgba(235, 232, 248, 0.68) !important;
+}
+.hub-card .hub-foot {
+  border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
+  padding: 8px 6px 2px !important;
+}
+.hub-kind, .respage .tabs a, .newspage .tabs a {
+  border-radius: 9999px !important;
+}
+
+.news-card {
+  border-radius: 16px !important;
+  background: var(--glass-surface) !important;
+  backdrop-filter: blur(24px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(175%) !important;
+  border: 1px solid var(--glass-hairline) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 8px 26px rgba(0, 0, 0, 0.24) !important;
+  padding: 18px 20px !important;
+  transition: transform 0.26s var(--spring), border-color 0.26s var(--spring), box-shadow 0.26s var(--spring) !important;
+}
+.news-card:hover {
+  transform: translateY(-2px) !important;
+  border-color: var(--vm-active-border) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 14px 32px rgba(0, 0, 0, 0.34) !important;
+}
+.news-card.fresh {
+  border-color: var(--vm-active-border) !important;
+  box-shadow: inset 3px 0 0 var(--vm-accent-2), inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 10px 28px rgba(0, 0, 0, 0.28) !important;
+}
+.news-card h3 {
+  font-family: var(--apple-font) !important;
+  font-weight: 700 !important;
+  font-size: 18px !important;
+  text-transform: none !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.3 !important;
+  color: #ffffff !important;
+}
+.news-card p {
+  font-size: 13.5px !important;
+  line-height: 1.55 !important;
+  color: rgba(235, 232, 248, 0.72) !important;
+}
+
+/* Theme-aware active nav pill & rounded Resources filter bar */
+.titlebar nav a.on {
+  background: var(--vm-active-bg) !important;
+  border-color: var(--vm-active-border) !important;
+}
+.hub-filters, .respage .hub-bar .tabs, .hub-kinds {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid var(--glass-hairline) !important;
+}
+.hub-kinds a, .hub-kinds button, .hub-filters a, .hub-filters button, .respage .tabs a {
+  border-radius: 8px !important;
+  font-family: var(--apple-font) !important;
+  font-weight: 600 !important;
+  font-size: 12px !important;
+  letter-spacing: 0.02em !important;
+  transition: all 0.2s var(--spring) !important;
+}
+.hub-kinds a.on, .hub-kinds button.on, .hub-filters a.on, .hub-filters button.on, .respage .tabs a.on {
+  background: var(--vm-cta-grad) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  box-shadow: 0 4px 12px var(--vm-cta-shadow) !important;
+}
+
+/* Rounded Apple segmented filter bar on Resources & News */
+.respage .filters, .newspage .filters {
+  display: inline-flex !important;
+  gap: 4px !important;
+  padding: 4px !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid var(--glass-hairline) !important;
+}
+.respage .filters span, .newspage .filters span {
+  border-radius: 8px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  font-family: var(--apple-font) !important;
+  font-weight: 600 !important;
+  font-size: 11.5px !important;
+  letter-spacing: 0.03em !important;
+  padding: 6px 12px !important;
+  color: rgba(235, 232, 248, 0.72) !important;
+  transition: all 0.2s var(--spring) !important;
+}
+.respage .filters span:hover, .newspage .filters span:hover {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+}
+.respage .filters span.on, .newspage .filters span.on {
+  background: var(--vm-cta-grad) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  box-shadow: 0 4px 12px var(--vm-cta-shadow) !important;
+}

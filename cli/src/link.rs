@@ -13,7 +13,13 @@
 /// Anything else (a path, a query, odd characters, a bad port) is refused.
 pub fn server(link: &str) -> Option<String> {
     let link = link.trim().trim_matches('"');
-    let rest = link.get(..5).filter(|s| s.eq_ignore_ascii_case("vimp:")).map(|_| &link[5..])?;
+    let rest = if link.get(..6).is_some_and(|s| s.eq_ignore_ascii_case("vicem:")) {
+        &link[6..]
+    } else if link.get(..5).is_some_and(|s| s.eq_ignore_ascii_case("vimp:")) {
+        &link[5..]
+    } else {
+        return None;
+    };
     let rest = rest.trim_start_matches('/');
     let rest = rest.split(['?', '#']).next().unwrap_or("");
     let mut parts = rest.split('/').filter(|p| !p.is_empty());
@@ -131,14 +137,19 @@ mod win {
     pub fn register(exe: &Path) {
         let exe = exe.display().to_string();
         let command = format!("\"{exe}\" \"%1\"");
-        if get(r"Software\Classes\vimp\shell\open\command", "").as_deref() == Some(command.as_str()) {
-            return;
-        }
-        let r = set(r"Software\Classes\vimp", &[("", "URL:VI:MP"), ("URL Protocol", "")])
-            .and_then(|()| set(r"Software\Classes\vimp\DefaultIcon", &[("", &format!("\"{exe}\",0"))]))
-            .and_then(|()| set(r"Software\Classes\vimp\shell\open\command", &[("", &command)]));
-        if let Err(e) = r {
-            eprintln!("vimp: could not register vimp:// links: {e}");
+        for (scheme, label) in [("vicem", "URL:ViceM"), ("vimp", "URL:VI:MP")] {
+            let cmd_key = format!(r"Software\Classes\{scheme}\shell\open\command");
+            if get(&cmd_key, "").as_deref() == Some(command.as_str()) {
+                continue;
+            }
+            let base = format!(r"Software\Classes\{scheme}");
+            let icon = format!(r"Software\Classes\{scheme}\DefaultIcon");
+            let r = set(&base, &[("", label), ("URL Protocol", "")])
+                .and_then(|()| set(&icon, &[("", &format!("\"{exe}\",0"))]))
+                .and_then(|()| set(&cmd_key, &[("", &command)]));
+            if let Err(e) = r {
+                eprintln!("vicem: could not register {scheme}:// links: {e}");
+            }
         }
     }
 
@@ -217,6 +228,10 @@ mod tests {
         assert_eq!(server("vimp://1.2.3.4:7799").as_deref(), Some("1.2.3.4:7799"));
         assert_eq!(server("vimp:connect/1.2.3.4:7799?from=web").as_deref(), Some("1.2.3.4:7799"));
         assert_eq!(server("\"vimp://connect/1.2.3.4:7788\"").as_deref(), Some("1.2.3.4:7788"));
+        assert_eq!(server("vicem://connect/201.188.198.177:7788").as_deref(), Some("201.188.198.177:7788"));
+        assert_eq!(server("VICEM://Connect/Play.ViceM.gg:7790/").as_deref(), Some("play.vicem.gg:7790"));
+        assert_eq!(server("vicem://join/1.2.3.4").as_deref(), Some("1.2.3.4:7788"));
+        assert_eq!(server("vicem://1.2.3.4:7799").as_deref(), Some("1.2.3.4:7799"));
     }
 
     #[test]

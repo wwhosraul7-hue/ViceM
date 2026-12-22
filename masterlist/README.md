@@ -4,9 +4,25 @@ Lightweight, zero-dependency server browser & heartbeat service for **ViceM**.
 
 ## Endpoints
 
-- `POST /heartbeat` — Called by `vimp-server` when `sv_master 1` is enabled.
-- `GET /servers` — Polled by the ViceM launcher (`Servers > Public`).
+- `POST /heartbeat` — Called by `vimp-server` when `sv_master 1` is enabled. Validates player counts (rejects `players > max_players` or `max_players > 255`).
+- `GET /servers` — Polled by the ViceM launcher (`Servers > Public`). Returns servers sorted **Featured → Official → Verified → Players**.
+- `POST /admin/badge` — Set `verified` / `featured` flags dynamically using `Authorization: Bearer <ADMIN_KEY>`:
+  ```bash
+  curl -X POST https://vicem-masterlist.onrender.com/admin/badge \
+    -H "Authorization: Bearer YOUR_ADMIN_KEY" \
+    -H "Content-Type: application/json" \
+    -d '{"address":"203.0.113.10:7788","verified":true,"featured":true}'
+  ```
 - `GET /health` — Health & server count check.
+
+## Environment Variables (Render Dashboard)
+
+You can manage badges directly via Render environment variables without calling the API:
+
+- `FEATURED_SERVERS` — Comma-separated `ip:port` list (pinned to the top with a **Featured** badge).
+- `VERIFIED_SERVERS` — Comma-separated `ip:port` list (shown with a **Verified** badge).
+- `OFFICIAL_SERVERS` — Comma-separated `ip:port` list (shown with an **Official** badge).
+- `ADMIN_KEY` — Optional secret bearer token enabling `POST /admin/badge`.
 
 ## Run locally
 
@@ -18,16 +34,3 @@ node server.js
 ## Deploy free on Render
 
 Push this repo and connect `masterlist/render.yaml` on Render (or deploy with `masterlist/Dockerfile`).
-
-Then point your server and launcher to your masterlist URL:
-
-- **In `server.cfg`:**
-  ```
-  set sv_master 1
-  set sv_masterUrl "https://your-masterlist.onrender.com/heartbeat"
-  ```
-- **In launcher `config.ini`** (under `[vimp]`):
-  ```ini
-  masterlist = https://your-masterlist.onrender.com/servers
-  ```
-  *(Or set environment variable `VICEM_MASTERLIST_URL`.)*

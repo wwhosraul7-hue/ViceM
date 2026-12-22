@@ -807,7 +807,7 @@ fn state_json(ctx: &Ctx, hosting: &str, public: &masterlist::Public, public_open
             };
             format!(
                 "{{\"id\":{a},\"addr\":{a},\"name\":{},\"sub\":{},\"mode\":{},\"players\":{players},\"slots\":{slots},\"ping\":{ping},\"pending\":{pending},\
-                 \"fav\":{},\"manual\":{},\"recent\":{},\"public\":{},\"official\":{},\"from\":\"{}\",\"local\":{here},\"lan\":{lan},\"locked\":{locked},\
+                 \"fav\":{},\"manual\":{},\"recent\":{},\"public\":{},\"official\":{},\"verified\":{},\"featured\":{},\"from\":\"{}\",\"local\":{here},\"lan\":{lan},\"locked\":{locked},\
                  \"version\":{},\"otherVersion\":{other_version},\"description\":{},\"region\":\"{region}\",\"icon\":{icon},\"banner\":{banner},\"photo\":{photo},\"resources\":[{resources}],\"who\":[{who}]}}",
                 jstr(&name),
                 jstr(&format!("{} · {place}", r.addr)),
@@ -818,6 +818,8 @@ fn state_json(ctx: &Ctx, hosting: &str, public: &masterlist::Public, public_open
                 pl.is_some(),
                 // Also outside the Public tab (a favourite, Recent): from the last list fetched.
                 pl.is_some_and(|l| l.official) || public.servers.iter().any(|l| l.official && l.addr.eq_ignore_ascii_case(&r.addr)),
+                pl.is_some_and(|l| l.verified) || public.servers.iter().any(|l| l.verified && l.addr.eq_ignore_ascii_case(&r.addr)),
+                pl.is_some_and(|l| l.featured) || public.servers.iter().any(|l| l.featured && l.addr.eq_ignore_ascii_case(&r.addr)),
                 r.from,
                 jstr(&version),
                 jstr(&desc),
@@ -999,7 +1001,11 @@ fn host_cfg_from(msg: &str, base: HostCfg) -> (HostCfg, Vec<String>) {
 
 /// The keys of config.ini the Settings screen edits. Graphics, controls and intro movies are not among them:
 /// the game takes those from the layer's own settings (its F10 menu, settings.ini...), as when the layer starts it.
-const SETTINGS: [&str; 11] = ["language", "name", "larp", "runtime", "console", "game", "base_save", "auto_update", "update_channel", "news", "discord"];
+const SETTINGS: [&str; 21] = [
+    "language", "name", "larp", "runtime", "console", "game", "base_save", "auto_update", "update_channel", "news", "discord",
+    "graphics_preset", "vodka_resolution", "vodka_vsync", "vodka_allow_tearing", "vodka_mfg_unlocker", "vodka_upscaler",
+    "vodka_fsr_path", "vodka_xess_path", "vodka_streamline_dir", "vodka_show_console",
+];
 /// Keys older launchers wrote to config.ini (Settings > Graphics and controls). Nothing reads them now; saving
 /// the settings takes them out.
 const OLD_SETTINGS: [&str; 6] = ["resolution", "upscaler", "quality", "fg", "controls", "skip_intro"];
@@ -1186,6 +1192,28 @@ fn check_setting(key: &str, value: &str) -> Result<Option<String>, String> {
         "discord" => one_of(&["private", "off"]),
         "masterlist" if v.starts_with("http://") || v.starts_with("https://") => Ok(Some(v.to_string())),
         "masterlist" => Err(format!("masterlist: {v} must start with http:// or https://")),
+        // VODKA Graphics presets & controls (ViceM v4)
+        "graphics_preset" if v == "auto" => Ok(None),
+        "graphics_preset" => one_of(&["fps", "balanced", "ultra", "custom"]),
+        "vodka_resolution" if v.eq_ignore_ascii_case("auto") => Ok(None),
+        "vodka_resolution" => {
+            let lower = v.to_ascii_lowercase();
+            let ok = lower.split_once('x').is_some_and(|(w, h)| {
+                [w, h].iter().all(|n| !n.is_empty() && n.len() <= 5 && n.bytes().all(|b| b.is_ascii_digit()))
+            });
+            if ok { Ok(Some(lower)) } else { Err(format!("vodka_resolution: {v} must be WIDTHxHEIGHT (e.g. 1920x1080)")) }
+        }
+        "vodka_vsync" if v == "auto" => Ok(None),
+        "vodka_vsync" => one_of(&["off", "on"]),
+        "vodka_allow_tearing" if v == "auto" => Ok(None),
+        "vodka_allow_tearing" => one_of(&["on", "off"]),
+        "vodka_mfg_unlocker" if v == "auto" => Ok(None),
+        "vodka_mfg_unlocker" => one_of(&["on", "off"]),
+        "vodka_upscaler" if v == "auto" => Ok(None),
+        "vodka_upscaler" => one_of(&["fsr", "xess", "dlss"]),
+        "vodka_fsr_path" | "vodka_xess_path" | "vodka_streamline_dir" => Ok(Some(v.to_string())),
+        "vodka_show_console" if v == "off" => Ok(None),
+        "vodka_show_console" => one_of(&["on"]),
         _ => Err(format!("unknown setting {key}")),
     }
 }
@@ -1726,7 +1754,8 @@ impl Host {
             "copy" => {
                 if let Some(t) = field(msg, "text") {
                     if clipboard(&t) {
-                        self.notice("ok", &format!("{t} copied"));
+                        let note = if t.starts_with("vicem://") { "Invite link copied!".to_string() } else { format!("{t} copied") };
+                        self.notice("ok", &note);
                     }
                 }
             }

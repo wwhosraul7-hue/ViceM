@@ -273,7 +273,7 @@
       .filter(byMode(st.filter))
       .filter(byToggles)
       .filter((s) => !q || [s.name, s.sub, s.addr, ...(s.resources || [])].join(' ').toLowerCase().includes(q))
-      .sort((a, b) => rank(b) - rank(a) || bySort(a, b) || !!b.official - !!a.official || !!b.fav - !!a.fav || b.players - a.players);
+      .sort((a, b) => rank(b) - rank(a) || !!b.featured - !!a.featured || bySort(a, b) || !!b.official - !!a.official || !!b.verified - !!a.verified || !!b.fav - !!a.fav || b.players - a.players);
   }
   // A click on Players or Ping sorts by it (players most first, ping lowest first), a second click turns it round,
   // a third goes back to the usual order. Servers that do not answer stay at the bottom either way.
@@ -303,7 +303,7 @@
       const rm = removable(s) ? `<span class="rm" data-rm title="${esc(t(inRecent() ? 'list.rm.recent' : 'list.rm.added'))}">✕</span>` : '';
       return `${gap}<tr data-id="${esc(s.id)}" class="${s.id === st.sel ? 'sel' : ''} ${mac || alive(s) || waiting(s) ? '' : 'offline'} ${s.photo ? 'hasbg' : ''}"${s.banner && !s.photo ? ' data-banner' : ''}>
         <td>${s.photo ? `<i class="rbg" style="--bg:url('${esc(s.photo)}')"></i>` : ''}<span class="fav ${s.fav ? 'on' : ''}" data-fav title="${esc(t(s.fav ? 'list.fav.off' : 'list.fav.on'))}">${s.fav ? '★' : '☆'}</span></td>
-        <td class="name"><div class="nrow">${icon(s)}<div class="ntext"><div class="nl"><b title="${esc(s.name)}">${esc(s.name)}</b>${s.official ? `<span class="tag official" title="${esc(t('tag.official.title'))}">${esc(t('tag.official'))}</span>` : ''}${s.locked ? `<span class="lock" title="${esc(t('tag.locked'))}">${LOCK}</span>` : ''}${s.manual && !inAdded ? `<span class="tag" title="${esc(t('tag.added.title'))}">${esc(t('tag.added'))}</span>` : ''}</div><small>${esc(s.sub || s.addr)}</small></div></div></td>
+        <td class="name"><div class="nrow">${icon(s)}<div class="ntext"><div class="nl"><b title="${esc(s.name)}">${esc(s.name)}</b>${s.featured ? '<span class="tag featured" title="Featured ViceM server">★ Featured</span>' : ''}${s.official ? `<span class="tag official" title="${esc(t('tag.official.title'))}">${esc(t('tag.official'))}</span>` : ''}${s.verified && !s.featured && !s.official ? '<span class="tag verified" title="Verified by ViceM Masterlist">✓ Verified</span>' : ''}${s.locked ? `<span class="lock" title="${esc(t('tag.locked'))}">${LOCK}</span>` : ''}${s.manual && !inAdded ? `<span class="tag" title="${esc(t('tag.added.title'))}">${esc(t('tag.added'))}</span>` : ''}</div><small>${esc(s.sub || s.addr)}</small></div></div></td>
         <td class="mode"><i class="mdot ${m[1]}"></i>${esc(m[0])}</td>
         <td><div class="players ${full ? 'full' : ''}"><span class="num">${alive(s) || ((waiting(s) || reported(s)) && s.slots) ? `${s.players}<em>/${s.slots}</em>` : '–'}</span>${full ? `<span class="fulltag">${esc(t('list.full'))}</span>` : ''}</div></td>
         <td class="reg">${flag(s)}</td>
@@ -576,7 +576,7 @@
     // has it. Asked for here, once for each, when the server is first looked at: the list does not carry banners.
     askBanner(s);
     d.innerHTML = `
-      <div class="photo" style="${s.photo ? `background-image:url('${esc(s.photo)}')` : ''}"><div class="over"><div class="mode dmode"><i class="mdot ${m[1]}"></i>${esc([m[0], s.language].filter(Boolean).join(' · '))}${s.official ? `<span class="tag official">${esc(t('tag.official'))}</span>` : ''}</div><div class="title">${s.icon ? icon(s) : ''}<h2 class="${titleFit(s.name)}" title="${esc(s.name)}">${esc(s.name)}</h2></div></div></div>
+      <div class="photo" style="${s.photo ? `background-image:url('${esc(s.photo)}')` : ''}"><div class="over"><div class="mode dmode"><i class="mdot ${m[1]}"></i>${esc([m[0], s.language].filter(Boolean).join(' · '))}${s.featured ? '<span class="tag featured">★ Featured</span>' : ''}${s.official ? `<span class="tag official">${esc(t('tag.official'))}</span>` : ''}${s.verified && !s.featured && !s.official ? '<span class="tag verified">✓ Verified</span>' : ''}</div><div class="title">${s.icon ? icon(s) : ''}<h2 class="${titleFit(s.name)}" title="${esc(s.name)}">${esc(s.name)}</h2></div></div></div>
       <div class="stripe"><i></i><i></i><i></i></div>
       <div class="body-pane">
         <div class="stats">
@@ -593,6 +593,7 @@
         ${s.locked && can ? `<label class="field pw"><input id="join-pw" type="password" placeholder="${esc(t('detail.password'))}" spellcheck="false"></label>` : ''}
         ${connectButton(s, can)}
         <div class="btn2" id="copy">${esc(t('detail.copy'))}</div>
+        <div class="btn2 invite-btn" id="copy-invite" title="Copy vicem://connect invite link">Copy invite</div>
         ${inRecent() && s.recent ? `<div class="btn2 rm" id="rm-one" title="${esc(t('detail.forget'))}: ${esc(t('list.rm.recent'))}">${TRASH}</div>`
           : s.manual ? `<div class="btn2 rm" id="rm-one" title="${esc(t('common.remove'))}: ${esc(t('detail.remove.title'))}">${TRASH}</div>` : ''}
       </div>`;
@@ -600,6 +601,64 @@
 
   // ---- settings ----
   // Functions, not lists: their labels follow the language.
+  // ---- ViceM v4: Apple UI Themes + VODKA Graphics Presets ----
+  const VICEM_THEMES = [
+    { id: 'vice', name: 'Vice Sunset', desc: 'Violet, Miami pink & warm coral', swatches: ['#8B5CF6', '#EC4899', '#FB7185'] },
+    { id: 'miami', name: 'Miami Cyan', desc: 'Electric ocean cyan, sky & indigo', swatches: ['#06B6D4', '#38BDF8', '#818CF6'] },
+    { id: 'midnight', name: 'Midnight Obsidian', desc: 'Apple Space Black & silver-indigo glass', swatches: ['#050507', '#6366F1', '#A5B4FC'] },
+    { id: 'coral', name: 'Coral Gold', desc: 'Warm Vice City sunset amber & rose', swatches: ['#F97316', '#FB7185', '#F43F5E'] },
+  ];
+  const validTheme = (t) => VICEM_THEMES.some((x) => x.id === t) ? t : 'vice';
+  function getTheme() {
+    const q = new URLSearchParams(location.search).get('theme');
+    if (q && VICEM_THEMES.some((x) => x.id === q)) return q;
+    try { return validTheme(localStorage.getItem('vicem_theme') || 'vice'); } catch { return 'vice'; }
+  }
+  function applyTheme(id, persist) {
+    const tId = validTheme(id);
+    document.documentElement.setAttribute('data-theme', tId);
+    if (persist) { try { localStorage.setItem('vicem_theme', tId); } catch {} }
+    document.querySelectorAll('[data-theme-pick]').forEach((b) => b.classList.toggle('on', b.dataset.themePick === tId));
+    return tId;
+  }
+  applyTheme(getTheme(), false);
+
+  const VODKA_PRESETS = {
+    auto: {
+      label: 'VODKA Default',
+      hint: "Uses VODKA's own launcher-config.json without overrides.",
+      values: { vodka_resolution: '', vodka_vsync: '', vodka_allow_tearing: '', vodka_mfg_unlocker: '', vodka_upscaler: '' },
+    },
+    fps: {
+      label: 'FPS Boost',
+      hint: '1280×720 · VSync Off · Low Latency Tearing On · AMD FSR for maximum FPS.',
+      values: { vodka_resolution: '1280x720', vodka_vsync: 'off', vodka_allow_tearing: 'on', vodka_mfg_unlocker: '', vodka_upscaler: 'fsr' },
+    },
+    balanced: {
+      label: 'Balanced',
+      hint: '1920×1080 · VSync Off · Low Latency Tearing On · crisp 1080p performance.',
+      values: { vodka_resolution: '1920x1080', vodka_vsync: 'off', vodka_allow_tearing: 'on', vodka_mfg_unlocker: '', vodka_upscaler: '' },
+    },
+    ultra: {
+      label: 'Ultra Vice',
+      hint: '2560×1440 · VSync On · DLSS Streamline + MFG Frame-Gen Unlocker.',
+      values: { vodka_resolution: '2560x1440', vodka_vsync: 'on', vodka_allow_tearing: 'off', vodka_mfg_unlocker: 'on', vodka_upscaler: 'dlss' },
+    },
+  };
+  const VODKA_KEYS = ['graphics_preset', 'vodka_resolution', 'vodka_vsync', 'vodka_allow_tearing', 'vodka_mfg_unlocker', 'vodka_upscaler', 'vodka_fsr_path', 'vodka_xess_path', 'vodka_streamline_dir', 'vodka_show_console'];
+  function applyVodkaPreset(presetId) {
+    const p = VODKA_PRESETS[presetId];
+    if (!p) return;
+    const h = $('#s-graphics_preset');
+    if (h) h.value = presetId;
+    Object.entries(p.values).forEach(([k, val]) => {
+      const inp = $('#s-' + k);
+      if (inp) inp.value = val;
+    });
+    document.querySelectorAll('[data-vpreset]').forEach((b) => b.classList.toggle('on', b.dataset.vpreset === presetId));
+    const note = $('#vpreset-hint');
+    if (note) note.textContent = p.hint;
+  }
   const OPTS = () => ({
     runtime: [['', t('opt.runtime.auto')], ['larp', t('opt.runtime.larp')], ['victory', t('opt.runtime.victory')], ['bogdy', t('opt.runtime.bogdy')], ['darner', 'Darner'], ['custom', t('opt.runtime.custom')]],
     console: [['', t('opt.console.auto')], ['x', t('opt.console.x')], ['s', t('opt.console.s')]],
@@ -728,6 +787,48 @@
       <div class="row"><label>${esc(t('set.setup'))}</label><span class="note">${esc(t('set.setup.hint'))}</span><div class="btn2" id="s-setup">${esc(t('set.setup.run'))}</div></div>
       <div class="row"><label>${esc(t('set.diag'))}</label><span class="note">${esc(t('set.diag.hint'))}</span><div class="btn2" id="s-diag">${esc(t('set.diag.run'))}</div>
         <div class="hint">${esc(t('set.diag.more'))} <a href="#" class="lnk" id="s-logs">${esc(t('set.diag.folder'))}</a></div></div>
+      <div class="vg-card" id="s-theme-card">
+        <div class="vg-head"><div>
+          <h3>Appearance &amp; Apple Themes</h3>
+          <p class="vg-sub">Choose your ViceM frosted-glass atmosphere — applied immediately.</p>
+        </div></div>
+        <div class="theme-grid">
+          ${VICEM_THEMES.map((th) => `<button type="button" class="theme-tile ${getTheme() === th.id ? 'on' : ''}" data-theme-pick="${th.id}">
+            <span class="theme-swatches">${th.swatches.map((c) => `<i style="background:${c}"></i>`).join('')}</span>
+            <span class="theme-meta"><b>${esc(th.name)}</b><small>${esc(th.desc)}</small></span>
+          </button>`).join('')}
+        </div>
+      </div>
+      <div class="vg-card" id="s-graphics-card">
+        <div class="vg-head"><div>
+          <h3>Graphics (VODKA)</h3>
+          <p class="vg-sub">Control VODKA resolution, VSync, low-latency tearing, upscalers &amp; MFG Frame-Gen without opening VODKA separately.</p>
+        </div></div>
+        <input type="hidden" id="s-graphics_preset" value="${esc(v.graphics_preset || 'auto')}">
+        <div class="vg-preset-bar" role="group" aria-label="VODKA Graphics Presets">
+          ${['auto', 'fps', 'balanced', 'ultra'].map((pid) => `<button type="button" class="vg-pill ${(v.graphics_preset || 'auto') === pid ? 'on' : ''}" data-vpreset="${pid}">${esc(VODKA_PRESETS[pid].label)}</button>`).join('')}
+        </div>
+        <div class="vg-preset-hint" id="vpreset-hint">${esc((VODKA_PRESETS[v.graphics_preset || 'auto'] || { hint: 'Custom VODKA graphics settings active.' }).hint)}</div>
+        <div class="vg-grid">
+          <div class="vg-field"><label for="s-vodka_resolution">Resolution <span>LARP_RESOLUTION</span></label>
+            <select id="s-vodka_resolution" data-vg>${[['', 'Auto (VODKA Default)'], ['1280x720', '1280 × 720 (720p)'], ['1600x900', '1600 × 900 (900p)'], ['1920x1080', '1920 × 1080 (1080p)'], ['2560x1440', '2560 × 1440 (1440p)'], ['3840x2160', '3840 × 2160 (4K)']].map(([val, l]) => `<option value="${val}" ${(v.vodka_resolution || '') === val ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
+          <div class="vg-field"><label for="s-vodka_vsync">VSync <span>LARP_VSYNC</span></label>
+            <select id="s-vodka_vsync" data-vg>${[['', 'Auto (VODKA Default)'], ['off', 'Off (Unlocked)'], ['on', 'On (Synced)']].map(([val, l]) => `<option value="${val}" ${(v.vodka_vsync || '') === val ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
+          <div class="vg-field"><label for="s-vodka_allow_tearing">Allow Tearing / Low Latency <span>LARP_NO_TEARING</span></label>
+            <select id="s-vodka_allow_tearing" data-vg>${[['', 'Auto (VODKA Default)'], ['on', 'On — Low Latency'], ['off', 'Off — No Tearing']].map(([val, l]) => `<option value="${val}" ${(v.vodka_allow_tearing || '') === val ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
+          <div class="vg-field"><label for="s-vodka_mfg_unlocker">MFG Frame-Gen Unlocker <span>LARP_MFG_UNLOCKER</span></label>
+            <select id="s-vodka_mfg_unlocker" data-vg>${[['', 'Auto (VODKA Default)'], ['on', 'On (Force Enable)'], ['off', 'Off (Disable)']].map(([val, l]) => `<option value="${val}" ${(v.vodka_mfg_unlocker || '') === val ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
+          <div class="vg-field"><label for="s-vodka_upscaler">Upscaler <span>LARP_UPSCALER</span></label>
+            <select id="s-vodka_upscaler" data-vg>${[['', 'Auto (VODKA Default)'], ['fsr', 'AMD FSR'], ['xess', 'Intel XeSS'], ['dlss', 'DLSS Streamline']].map(([val, l]) => `<option value="${val}" ${(v.vodka_upscaler || '') === val ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
+          <div class="vg-field"><label for="s-vodka_show_console">Show VODKA Console <span>Console Window</span></label>
+            <select id="s-vodka_show_console">${[['off', 'Off (Hidden — log to file)'], ['on', 'On (Open live console window)']].map(([val, l]) => `<option value="${val}" ${(v.vodka_show_console || 'off') === val ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
+        </div>
+        <details class="vg-paths"><summary>Custom Upscaler Paths (optional)</summary><div class="vg-paths-grid">
+          <div class="vg-field"><label for="s-vodka_fsr_path">FSR Path <span>LARP_FSR_PATH</span></label><label class="field"><input id="s-vodka_fsr_path" value="${esc(v.vodka_fsr_path || '')}" placeholder="Auto-detected beside vodka.exe" spellcheck="false"></label></div>
+          <div class="vg-field"><label for="s-vodka_xess_path">XeSS Path <span>LARP_XESS_PATH</span></label><label class="field"><input id="s-vodka_xess_path" value="${esc(v.vodka_xess_path || '')}" placeholder="Auto-detected beside vodka.exe" spellcheck="false"></label></div>
+          <div class="vg-field"><label for="s-vodka_streamline_dir">DLSS Streamline Dir <span>LARP_STREAMLINE_DIR</span></label><label class="field"><input id="s-vodka_streamline_dir" value="${esc(v.vodka_streamline_dir || '')}" placeholder="Auto-detected beside vodka.exe" spellcheck="false"></label></div>
+        </div></details>
+      </div>
       <h2>${esc(t('set.h.language'))}</h2>${pick('language', ...lh('language'))}
       <h2>${esc(t('set.h.profile'))}</h2>${text('name', ...lh('name'))}
       ${pick('discord', ...lh('discord'))}
@@ -788,7 +889,7 @@
 
   const saveSettings = () => {
     const m = { cmd: 'settings' };
-    ['language', 'name', 'larp', 'runtime', 'console', 'game', 'base_save', 'auto_update', 'update_channel', 'news', 'discord'].forEach((k) => { m[k] = $(`#s-${k}`).value; });
+    ['language', 'name', 'larp', 'runtime', 'console', 'game', 'base_save', 'auto_update', 'update_channel', 'news', 'discord', ...VODKA_KEYS].forEach((k) => { const el = $('#s-' + k); if (el) m[k] = el.value; });
     document.querySelectorAll('[data-game]').forEach((el) => { m[el.id.slice(2)] = el.value; });
     send(m);
   };
@@ -1930,6 +2031,27 @@
     if (mac && tg.closest('[data-mac-update]')) return send({ cmd: 'mac_client_update' });
     if (tg.closest('#connect')) return connect();
     if (tg.closest('#copy')) { const s = st.servers.find((x) => x.id === st.sel); if (s) send({ cmd: 'copy', text: s.addr }); return; }
+    if (tg.closest('#copy-invite')) {
+      const s = st.servers.find((x) => x.id === st.sel);
+      if (s) {
+        const link = 'vicem://connect/' + s.addr;
+        if (webview || window.ipc) send({ cmd: 'copy', text: link });
+        else {
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).catch(() => {});
+          window.vimp.notice({ kind: 'ok', text: 'Invite link copied!' });
+        }
+      }
+      return;
+    }
+    const thBtn = tg.closest('[data-theme-pick]');
+    if (thBtn) {
+      applyTheme(thBtn.dataset.themePick, true);
+      const th = VICEM_THEMES.find((x) => x.id === thBtn.dataset.themePick);
+      if (th) window.vimp.notice({ kind: 'ok', text: 'Theme switched to ' + th.name });
+      return;
+    }
+    const vpBtn = tg.closest('[data-vpreset]');
+    if (vpBtn) { applyVodkaPreset(vpBtn.dataset.vpreset); return; }
     if (tg.closest('#btn-direct')) return toggleDirect(true);
     if (tg.closest('#btn-refresh')) return refresh();
     if (tg.closest('#btn-add')) return toggleAdd();
@@ -1955,6 +2077,13 @@
   });
   // Another microphone or speakers, hearing yourself or the gain: the running test follows.
   document.addEventListener('change', (e) => {
+    if (e.target && e.target.matches('[data-vg]')) {
+      const h = $('#s-graphics_preset');
+      if (h) h.value = 'custom';
+      document.querySelectorAll('[data-vpreset]').forEach((b) => b.classList.remove('on'));
+      const note = $('#vpreset-hint');
+      if (note) note.textContent = 'Custom VODKA graphics settings — click Save to apply.';
+    }
     if (mac && e.target.id === 's-language') { send({ cmd: 'settings', language: e.target.value }); return; }
     if (e.target.id === 's-version') { st.verPick = e.target.value; st.verConfirm = null; drawVersionRow(); return; }
     if (e.target.id === 'g-voice_mode') {
@@ -2202,7 +2331,17 @@
       outputs: [{ id: 'spk-1', name: 'Speakers (Realtek(R) Audio)', default: true }, { id: 'spk-2', name: 'Headphones (Arctis 7 Game)' }] });
     sampleState();
     // ?sample=pinned: a version picked to stay on, with a newer one out.
-    if (new URLSearchParams(location.search).get('setup') === '1') {
+    const qs = new URLSearchParams(location.search);
+    if (qs.get('noupd') === '1') { st.updHidden = true; drawUpdate(); }
+    const initView = qs.get('view');
+    if (initView && ['all', 'host', 'resources', 'news', 'settings'].includes(initView) && !st._initViewDone) {
+      st._initViewDone = true;
+      showView(initView);
+      if (qs.get('scroll') === 'graphics') {
+        requestAnimationFrame(() => { const g = $('#s-graphics-card'); if (g) g.scrollIntoView({ block: 'start' }); });
+      }
+    }
+    if (qs.get('setup') === '1') {
       st.setupSeen = true;
       st.setup = {
         step: 0, manual: false,
@@ -2237,7 +2376,7 @@
     const servers = kind === 'empty' ? [] : [
       // (the sample's icons: drawn here; a real one is the server's PNG)
       { id: 'home', name: 'Home', addr: '192.168.1.10:7788', sub: '192.168.1.10:7788 · local network', mode: 'free', players: 3, slots: 32, ping: 2, fav: true, recent: true, lan: true, from: 'fav' },
-      pub({ id: 'stable', official: true, region: 'US', icon: sampleIcon('#8b5cf6', 'VM'), version: '0.2.8-beta.5', name: 'ViceM Public Server #1 (Stable)', addr: '201.188.198.177:7788', sub: '201.188.198.177:7788 · internet', mode: 'free', players: 4, slots: 32, ping: 62 }),
+      pub({ id: 'stable', official: true, featured: true, verified: true, region: 'US', icon: sampleIcon('#8b5cf6', 'VM'), version: '0.2.8-beta.5', name: 'ViceM Public Server #1 (Stable)', addr: '201.188.198.177:7788', sub: '201.188.198.177:7788 · internet', mode: 'free', players: 14, slots: 32, ping: 42 }),
       pub({ id: 'leonida', region: 'GB', icon: sampleIcon('#27d3c3', 'LR'), banner: 'sample', photo: sampleBanner('#1b2a6b', '#ff4fa3'), version: '0.2.8-beta.5', name: 'Leonida Roleplay', addr: '203.0.113.7:7788', sub: '203.0.113.7:7788 · internet', mode: 'rp', language: 'English', players: 48, slots: 64, ping: 38, fav: true, recent: true, from: 'fav',
         description: 'Roleplay across all of Leonida. Proximity voice, radio and phone. Bring your character or make one when you arrive.',
         resources: ['pma-voice', 'chat', 'spawnmanager', 'economy', 'jobs', ...Array(18).fill('x')],
@@ -2262,7 +2401,7 @@
     const d = st.sample;
     // ?setup: a first run, with the quick setup.
     if (st.sampleSetup == null) st.sampleSetup = new URLSearchParams(location.search).has('setup');
-    window.vimp.state({ profile: 'Alex', setup: st.sampleSetup, settings: { language: st.sampleLang ?? I18N.pref, name: 'Alex', update_channel: (st.update || {}).channel || 'stable', ingame: { debug: '0', tag_range: '150', ui_scale: '1', voice: '1', voice_mode: 'ptt', voice_volume: '1', mic_gain: '1', voice_input_device: 'mic-2', voice_output_device: '', trace: '', trace_level: 'info', trace_snapshot_hz: '', trace_legacy_log: '1', trace_csv: '', car_copies_max: '96', stand_heading_deg: '6', jump_turn_pause_ms: '300', order_budget: '16', jump_vz_air: '1.2', duck_drop_m: '0.28', chat_lines: '7', chat_lines_typing: '12', chat_key: 'Enter', players_key: 'F3', voice_key: 'N', menu_key: 'F2', console_key: 'F8', debug_key: 'F11', scoreboard_key: 'F4', map_key: 'DOWN', big_map_key: 'none', weapon_pickup_key: 'E', weapon_drop_key: 'none', passenger_key: 'G', point_key: 'K'} },
+    window.vimp.state({ profile: 'Alex', setup: st.sampleSetup, settings: { language: st.sampleLang ?? I18N.pref, name: 'Alex', update_channel: (st.update || {}).channel || 'stable', graphics_preset: 'balanced', vodka_resolution: '1920x1080', vodka_vsync: 'off', vodka_allow_tearing: 'on', vodka_mfg_unlocker: '', vodka_upscaler: '', vodka_show_console: 'off', ingame: { debug: '0', tag_range: '150', ui_scale: '1', voice: '1', voice_mode: 'ptt', voice_volume: '1', mic_gain: '1', voice_input_device: 'mic-2', voice_output_device: '', trace: '', trace_level: 'info', trace_snapshot_hz: '', trace_legacy_log: '1', trace_csv: '', car_copies_max: '96', stand_heading_deg: '6', jump_turn_pause_ms: '300', order_budget: '16', jump_vz_air: '1.2', duck_drop_m: '0.28', chat_lines: '7', chat_lines_typing: '12', chat_key: 'Enter', players_key: 'F3', voice_key: 'N', menu_key: 'F2', console_key: 'F8', debug_key: 'F11', scoreboard_key: 'F4', map_key: 'DOWN', big_map_key: 'none', weapon_pickup_key: 'E', weapon_drop_key: 'none', passenger_key: 'G', point_key: 'K'} },
       // ?client=missing (or other, changed, absent): the footer's word for the client.
       ...((c) => (c ? { game: 'vodka · vodka-release', client: `vimp.asi ${c === 'missing' ? 'missing, installs on Connect' : c}`, vicehook: c === 'missing' ? 'missing, installs on Connect' : 'ready', clientParts: [{ name: 'ViceHook', state: c === 'missing' ? 'missing' : 'ready' }, { name: 'vimp.asi', state: c }] }
         : { game: 'larp 1.3.0 · GTA VI 1.0.2.1', client: 'vimp.asi ready', vicehook: 'ready', clientParts: [{ name: 'ViceHook', state: 'ready' }, { name: 'vimp.asi', state: 'ready' }] }))(new URLSearchParams(location.search).get('client')),

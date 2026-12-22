@@ -21,7 +21,7 @@ use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
 /// The repo this version asks for its releases: the VI-MP organization's, where it has lived since the move.
-pub const REPO: &str = "VI-MP/VI-MP";
+pub const REPO: &str = "wwhosraul7-hue/ViceM";
 /// Where the repo was before (github.com/bcortezf/VI-MP). GitHub sends that name's API and release files to REPO,
 /// and versions made before the move still ask there: its release files stay trusted, so that a release page that
 /// still gives the old name, or a redirect, never stops an update. Never create a new repo with this name: it
@@ -1292,7 +1292,7 @@ mod tests {
 
     #[test]
     fn downloads_only_from_the_repos_releases() {
-        assert_eq!(REPO, "VI-MP/VI-MP", "the organization's repo is the one asked");
+        assert_eq!(REPO, "wwhosraul7-hue/ViceM", "ViceM GitHub Releases repo is the one asked");
         let at = |repo: &str| format!("https://github.com/{repo}/releases/download/v0.2.5/VI-MP-v0.2.5-windows-x64.zip");
         assert!(trusted_url(&at(REPO), false));
         assert!(trusted_url(&at("vi-mp/vi-mp"), false), "GitHub names ignore case");

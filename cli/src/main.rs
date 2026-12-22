@@ -1304,6 +1304,52 @@ fn cmd_play(ctx: &Ctx, a: &mut Args) -> ExitCode {
         }
     }
     if rt.family == Family::Larp {
+        // ViceM VODKA Graphics overrides (only applied when not set to Auto/default, so VODKA's launcher-config.json still works seamlessly).
+        if let Some(res) = ctx.get("vodka_resolution").filter(|s| !s.eq_ignore_ascii_case("auto")) {
+            if let Some(var) = rt.var("RESOLUTION") {
+                env.insert(var, res);
+            }
+        }
+        match ctx.get("vodka_vsync").as_deref() {
+            Some("on") => {
+                if let Some(var) = rt.var("VSYNC") {
+                    env.insert(var, "1".into());
+                }
+            }
+            Some("off") => {
+                if let Some(var) = rt.var("VSYNC") {
+                    env.insert(var, String::new());
+                }
+            }
+            _ => {}
+        }
+        match ctx.get("vodka_allow_tearing").as_deref() {
+            Some("on") => {
+                if let Some(var) = rt.var("NO_TEARING") {
+                    env.insert(var, String::new());
+                }
+            }
+            Some("off") => {
+                if let Some(var) = rt.var("NO_TEARING") {
+                    env.insert(var, "1".into());
+                }
+            }
+            _ => {}
+        }
+        if let Some(up) = ctx.get("vodka_upscaler").filter(|s| !s.eq_ignore_ascii_case("auto")) {
+            if let Some(var) = rt.var("UPSCALER") {
+                env.insert(var, up);
+            }
+        }
+        for (cfg_key, env_key) in [
+            ("vodka_fsr_path", "LARP_FSR_PATH"),
+            ("vodka_xess_path", "LARP_XESS_PATH"),
+            ("vodka_streamline_dir", "LARP_STREAMLINE_DIR"),
+        ] {
+            if let Some(p) = ctx.get(cfg_key) {
+                env.insert(env_key.into(), p);
+            }
+        }
         if get("LARP_CONTROLS_INI", &env).is_empty() && rt.root.join("controls.ini").is_file() {
             env.insert("LARP_CONTROLS_INI".into(), rt.root.join("controls.ini").display().to_string());
         }
@@ -1317,8 +1363,19 @@ fn cmd_play(ctx: &Ctx, a: &mut Args) -> ExitCode {
         }
         // VODKA's built-in MFG-Unlocker (DLSS frame generation on RTX 20/30/40): vodka.exe loads it only from
         // LARP_MFG_UNLOCKER, which its launcher sets while Settings > Upscaling keeps it on.
-        if rt.variant() == "vodka" && get("LARP_MFG_UNLOCKER", &env).is_empty() {
-            if let Some(dll) = chosen.mfg_unlocker_dll(&bin) {
+        let mfg_pref = ctx.get("vodka_mfg_unlocker");
+        if mfg_pref.as_deref() == Some("off") {
+            env.insert("LARP_MFG_UNLOCKER".into(), String::new());
+        } else if rt.variant() == "vodka" && get("LARP_MFG_UNLOCKER", &env).is_empty() {
+            let dll = if mfg_pref.as_deref() == Some("on") {
+                chosen.mfg_unlocker_dll(&bin).or_else(|| {
+                    let fallback = bin.join("mfg").join("MFGUnlocker.dll");
+                    fallback.is_file().then_some(fallback)
+                })
+            } else {
+                chosen.mfg_unlocker_dll(&bin)
+            };
+            if let Some(dll) = dll {
                 println!("  MFG-Unlocker: {}", dll.display());
                 env.insert("LARP_MFG_UNLOCKER".into(), dll.display().to_string());
             }
@@ -1483,8 +1540,12 @@ fn cmd_play(ctx: &Ctx, a: &mut Args) -> ExitCode {
     no_inherit_std();
     // The layer itself, not through cmd.exe: the pid is its own, and we can see it start.
     println!("  starting {}", rt.label());
+    let show_console = ctx.get("vodka_show_console").as_deref() == Some("on");
     let mut c = Command::new(&larp_exe);
-    c.current_dir(larp_exe.parent().filter(|d| d.is_dir()).unwrap_or(&rt.root)).stdin(Stdio::null()).stdout(out).stderr(err);
+    c.current_dir(larp_exe.parent().filter(|d| d.is_dir()).unwrap_or(&rt.root)).stdin(Stdio::null());
+    if !show_console {
+        c.stdout(out).stderr(err);
+    }
     for (k, v) in &env {
         if v.is_empty() {
             c.env_remove(k);
@@ -1497,10 +1558,12 @@ fn cmd_play(ctx: &Ctx, a: &mut Args) -> ExitCode {
         use std::os::windows::process::CommandExt;
         c.raw_arg(&args);
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        const CREATE_NEW_CONSOLE: u32 = 0x0000_0010;
         const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
         const CREATE_BREAKAWAY_FROM_JOB: u32 = 0x0100_0000;
         // Detached: the game outlives this terminal, unless --wait (then stopping vimp stops it).
-        let flags = CREATE_NO_WINDOW | if wait { 0 } else { CREATE_NEW_PROCESS_GROUP };
+        let win_flag = if show_console { CREATE_NEW_CONSOLE } else { CREATE_NO_WINDOW };
+        let flags = win_flag | if wait { 0 } else { CREATE_NEW_PROCESS_GROUP };
         c.creation_flags(flags | if wait { 0 } else { CREATE_BREAKAWAY_FROM_JOB });
         let child = c.spawn().or_else(|_| {
             c.creation_flags(flags);
