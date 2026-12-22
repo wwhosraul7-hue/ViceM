@@ -6,7 +6,7 @@ fn main() {
     locales();
     winres::embed(winres::Exe {
         file: "vimp.exe",
-        description: "VI:MP launcher (server list, host, updates)",
+        description: "ViceM launcher (server list, host, updates)",
         icon: Some("vimp.ico"),
         gui: true,
     });

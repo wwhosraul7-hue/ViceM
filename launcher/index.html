@@ -5,7 +5,26 @@
 </head>
 <body>
 <header class="titlebar">
-  <div class="vimp vicem-logo"><span class="vicem-mark">V</span><span class="vicem-word">Vice<span class="vicem-m">M</span></span></div>
+  <div class="vimp vicem-logo"><svg class="vicem-mark-svg" viewBox="0 0 256 256" width="28" height="28" aria-hidden="true">
+    <defs>
+      <linearGradient id="vm-nav-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#130D26"/><stop offset="52%" stop-color="#1A1033"/><stop offset="100%" stop-color="#29103D"/></linearGradient>
+      <radialGradient id="vm-nav-sun" cx="56%" cy="92%" r="74%"><stop offset="0%" stop-color="#FB7185" stop-opacity="0.92"/><stop offset="36%" stop-color="#EC4899" stop-opacity="0.62"/><stop offset="72%" stop-color="#8B5CF6" stop-opacity="0.34"/><stop offset="100%" stop-color="#8B5CF6" stop-opacity="0"/></radialGradient>
+      <radialGradient id="vm-nav-cy" cx="14%" cy="10%" r="54%"><stop offset="0%" stop-color="#22D3EE" stop-opacity="0.36"/><stop offset="100%" stop-color="#6366F1" stop-opacity="0"/></radialGradient>
+      <linearGradient id="vm-nav-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.42"/><stop offset="50%" stop-color="#C4B5FD" stop-opacity="0.20"/><stop offset="100%" stop-color="#FB7185" stop-opacity="0.52"/></linearGradient>
+      <linearGradient id="vm-nav-m" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0%" stop-color="#FFF5FB"/><stop offset="52%" stop-color="#F9A8D4"/><stop offset="100%" stop-color="#FB7185"/></linearGradient>
+      <linearGradient id="vm-nav-bar" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#22D3EE"/><stop offset="40%" stop-color="#A855F7"/><stop offset="74%" stop-color="#EC4899"/><stop offset="100%" stop-color="#FB7185"/></linearGradient>
+      <clipPath id="vm-nav-clip"><rect x="8" y="8" width="240" height="240" rx="56"/></clipPath>
+    </defs>
+    <g clip-path="url(#vm-nav-clip)">
+      <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#vm-nav-bg)"/>
+      <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#vm-nav-sun)"/>
+      <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#vm-nav-cy)"/>
+    </g>
+    <rect x="10" y="10" width="236" height="236" rx="54" fill="none" stroke="url(#vm-nav-rim)" stroke-width="5"/>
+    <path d="M 43 74 L 68 74 L 88 139 L 108 74 L 133 74 L 99 175 L 77 175 Z" fill="#FFFFFF"/>
+    <path d="M 134 175 L 134 74 L 158 74 L 174 123 L 190 74 L 214 74 L 214 175 L 192 175 L 192 113 L 180 150 L 168 150 L 156 113 L 156 175 Z" fill="url(#vm-nav-m)"/>
+    <rect x="74" y="196" width="108" height="8" rx="4" fill="url(#vm-nav-bar)"/>
+  </svg><span class="vicem-word">Vice<span class="vicem-m">M</span></span></div>
   <nav id="nav"><a data-view="all" class="on" data-i18n="nav.servers">Servers</a><a data-view="host" title="Set up and run a ViceM server on this PC" data-i18n-title="nav.host.title"><i class="live"></i><span data-i18n="nav.host">Host server</span></a><a data-view="resources" data-i18n="nav.resources">Resources</a><a data-view="news"><span data-i18n="nav.news">News</span><i class="nbadge" id="news-badge" hidden></i></a><a data-view="settings" data-i18n="nav.settings">Settings</a></nav>
   <div class="profile" id="profile-btn"><div class="av" id="av">?</div><div><b id="profile">Player</b> <span data-i18n="profile.menu">profile ▾</span></div>
     <div class="menu" id="profiles" hidden></div></div>
@@ -53,6 +72,7 @@
 <div id="updbar" hidden></div>
 <div id="joinflow" hidden></div>
 <div id="setup" hidden></div>
+<div class="modal first-run-overlay" id="first-run-modal" hidden></div>
 <div class="modal" id="hubbox" hidden></div>
 <div class="modal" id="resbox" hidden></div>
 <div class="modal" id="directbox" hidden>

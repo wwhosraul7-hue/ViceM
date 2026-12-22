@@ -1,5 +1,5 @@
 //! The public server list: the servers that announce themselves to the masterlist
-//! (`GET https://masterlist.vimp.app/servers`, `{"servers":[...]}`). The window shows them under Servers >
+//! (`GET https://vicem-masterlist.onrender.com/servers`, `{"servers":[...]}`). The window shows them under Servers >
 //! Public and asks each one itself, as it does every other server, for the ping and the live player count.
 //!
 //! Each entry, as the masterlist gives it (only servers it could reach back, unless `?all=1`):
@@ -14,7 +14,7 @@ use std::time::Instant;
 
 use crate::update::{self, Json};
 
-pub const URL: &str = "https://masterlist.vimp.app/servers";
+pub const URL: &str = "https://vicem-masterlist.onrender.com/servers";
 /// More than this many entries: the rest are not shown (and not asked).
 const MAX: usize = 500;
 

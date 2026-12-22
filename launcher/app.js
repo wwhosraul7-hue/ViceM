@@ -1302,54 +1302,155 @@
   const suActions = () => `<a class="skip" id="su-skip" title="${esc(t(st.setup.manual ? 'su.close.title' : 'su.skip.title'))}">${esc(t(st.setup.manual ? 'su.close' : 'su.skip'))}</a>
     ${st.setup.step ? `<div class="btn2" id="su-back">${esc(t('common.back'))}</div>` : ''}
     <div class="connect ${suCanNext() ? '' : 'no'}" id="su-next"><span>${esc(t(st.setup.step === SETUP_STEPS.length - 1 ? 'common.save' : 'su.next'))}</span><small>${esc(t('key.enter'))}</small></div>`;
-  function drawSetup() {
-    const el = $('#setup'), s = st.setup;
-    document.body.classList.toggle('in-setup', !!s);
-    if (!s) { el.hidden = true; el.innerHTML = ''; return; }
-    el.hidden = false;
-    el.innerHTML = `<div class="su-card">
-      <aside class="su-rail"><div class="stripe"><i></i><i></i><i></i></div>
-        <div class="su-brand"><small>${esc(t('set.setup'))}</small><b>${esc(t('su.brand'))}</b></div>
-        <div class="su-steps" id="su-steps">${suRail()}</div>
-        <div class="su-foot">${esc(t('su.foot'))}</div></aside>
-      <section class="su-body" id="su-body">${suBody()}</section>
-      <div class="su-actions" id="su-actions">${suActions()}</div></div>`;
-    const inp = el.querySelector('.su-field input');
-    if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+  const FR_LOGO_SVG = `<svg class="fr-logo" viewBox="0 0 256 256" width="64" height="64" aria-hidden="true">
+    <defs>
+      <linearGradient id="vm-fr-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#130D26"/><stop offset="52%" stop-color="#1A1033"/><stop offset="100%" stop-color="#29103D"/></linearGradient>
+      <radialGradient id="vm-fr-sun" cx="56%" cy="92%" r="74%"><stop offset="0%" stop-color="#FB7185" stop-opacity="0.92"/><stop offset="36%" stop-color="#EC4899" stop-opacity="0.62"/><stop offset="72%" stop-color="#8B5CF6" stop-opacity="0.34"/><stop offset="100%" stop-color="#8B5CF6" stop-opacity="0"/></radialGradient>
+      <radialGradient id="vm-fr-cy" cx="14%" cy="10%" r="54%"><stop offset="0%" stop-color="#22D3EE" stop-opacity="0.36"/><stop offset="100%" stop-color="#6366F1" stop-opacity="0"/></radialGradient>
+      <linearGradient id="vm-fr-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.42"/><stop offset="50%" stop-color="#C4B5FD" stop-opacity="0.20"/><stop offset="100%" stop-color="#FB7185" stop-opacity="0.52"/></linearGradient>
+      <linearGradient id="vm-fr-m" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0%" stop-color="#FFF5FB"/><stop offset="52%" stop-color="#F9A8D4"/><stop offset="100%" stop-color="#FB7185"/></linearGradient>
+      <linearGradient id="vm-fr-bar" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#22D3EE"/><stop offset="40%" stop-color="#A855F7"/><stop offset="74%" stop-color="#EC4899"/><stop offset="100%" stop-color="#FB7185"/></linearGradient>
+      <clipPath id="vm-fr-clip"><rect x="8" y="8" width="240" height="240" rx="56"/></clipPath>
+    </defs>
+    <g clip-path="url(#vm-fr-clip)">
+      <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#vm-fr-bg)"/>
+      <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#vm-fr-sun)"/>
+      <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#vm-fr-cy)"/>
+    </g>
+    <rect x="10" y="10" width="236" height="236" rx="54" fill="none" stroke="url(#vm-fr-rim)" stroke-width="4"/>
+    <path d="M 43 74 L 68 74 L 88 139 L 108 74 L 133 74 L 99 175 L 77 175 Z" fill="#FFFFFF"/>
+    <path d="M 134 175 L 134 74 L 158 74 L 174 123 L 190 74 L 214 74 L 214 175 L 192 175 L 192 113 L 180 150 L 168 150 L 156 113 L 156 175 Z" fill="url(#vm-fr-m)"/>
+    <rect x="74" y="196" width="108" height="7" rx="3.5" fill="url(#vm-fr-bar)"/>
+  </svg>`;
+
+  function frStatusHtml() {
+    const s = st.setup;
+    if (!s) return '';
+    const L = (s.check || {}).layer;
+    if (s.scanning) return '<div class="fr-status"><i class="fr-dot"></i><span>Scanning for VODKA / GTA VI installations…</span></div>';
+    if (!s.larp.trim()) return '<div class="fr-status"><i class="fr-dot"></i><span>Select the folder containing <b>vodka.exe</b>, or click Auto-detect.</span></div>';
+    if (s.pending && !L) return '<div class="fr-status"><i class="fr-dot"></i><span>Checking folder…</span></div>';
+    if (L && L.ok) {
+      const label = L.build || L.label || 'VODKA';
+      return `<div class="fr-status ok"><i class="fr-dot"></i><span>✓ ${esc(label)} detected and ready</span></div>`;
+    }
+    if (L && !L.ok) {
+      return `<div class="fr-status bad"><i class="fr-dot"></i><span>${esc(L.text || 'Could not find vodka.exe in this folder')}</span></div>`;
+    }
+    if (s.found && s.found.length) {
+      const f0 = s.found[0];
+      return `<div class="fr-status ok"><i class="fr-dot"></i><span>✓ ${esc(f0.label || 'VODKA')} detected</span></div>`;
+    }
+    return '<div class="fr-status"><i class="fr-dot"></i><span>Folder selected — ready to continue.</span></div>';
   }
-  // After a check, or while typing: the ticks, the line under the field and Next, not the field itself.
+
+  function drawSetup() {
+    const el = $('#first-run-modal'), legacy = $('#setup'), s = st.setup;
+    if (legacy) { legacy.hidden = true; legacy.innerHTML = ''; }
+    document.body.classList.toggle('in-setup', !!s);
+    if (!s) {
+      if (el) { el.hidden = true; el.classList.remove('closing'); el.innerHTML = ''; }
+      return;
+    }
+    el.hidden = false;
+    el.classList.remove('closing');
+    el.innerHTML = `<div class="fr-card" role="dialog" aria-modal="true" aria-labelledby="fr-title">
+      <div class="fr-hero">
+        ${FR_LOGO_SVG}
+        <h2 class="fr-title" id="fr-title">Welcome to ViceM</h2>
+        <p class="fr-sub">Set your player name and point ViceM to your VODKA folder to join GTA VI multiplayer servers.</p>
+      </div>
+      <div class="fr-steps">
+        <div class="fr-section">
+          <div class="fr-step-head">
+            <span class="fr-badge">1</span>
+            <span class="fr-step-title">Player Name</span>
+            <span class="fr-step-hint">Shown in-game</span>
+          </div>
+          <div class="fr-input-wrap">
+            <input class="fr-input" id="fr-name" value="${esc(s.name)}" placeholder="Enter your nickname" maxlength="32" spellcheck="false" autocomplete="off">
+          </div>
+        </div>
+        <div class="fr-section">
+          <div class="fr-step-head">
+            <span class="fr-badge">2</span>
+            <span class="fr-step-title">VODKA / GTA VI Folder</span>
+            <span class="fr-step-hint">Contains vodka.exe</span>
+          </div>
+          <div class="fr-input-wrap">
+            <input class="fr-input mono" id="fr-vodka" value="${esc(s.larp)}" placeholder="C:\\Games\\VODKA" spellcheck="false" autocomplete="off">
+          </div>
+          <div class="fr-folder-actions">
+            <button type="button" class="fr-btn-secondary" id="fr-browse">Browse VODKA folder</button>
+            <button type="button" class="fr-btn-secondary fr-btn-ghost" id="fr-detect">Auto-detect</button>
+          </div>
+          <div id="fr-status">${frStatusHtml()}</div>
+        </div>
+      </div>
+      <div class="fr-footer">
+        <a class="fr-skip" id="fr-skip">${s.manual ? 'Close' : 'Skip for now'}</a>
+        <button type="button" class="fr-primary" id="fr-save">Get Started <span>→</span></button>
+      </div>
+    </div>`;
+    const inp = $('#fr-name');
+    if (inp && !new URLSearchParams(location.search).get('setup')) {
+      inp.focus();
+      inp.setSelectionRange(inp.value.length, inp.value.length);
+    }
+  }
+
   function drawSetupLive() {
     const s = st.setup; if (!s) return;
-    $('#su-steps').innerHTML = suRail();
-    $('#su-actions').innerHTML = suActions();
-    if (s.step === 3) { $('#su-body').innerHTML = suBody(); return; }
-    $('#su-live').innerHTML = suLive();
-    const fl = $('#su-found'); if (fl) fl.innerHTML = suFound();
-    const g = $('#su-game'); if (g) g.placeholder = ((s.check || {}).game || {}).auto ? t('su.game.auto') : 'D:\\GTA VI\\game_scarlett_master.exe';
+    const statusEl = $('#fr-status');
+    if (statusEl) statusEl.innerHTML = frStatusHtml();
+    const vodkaEl = $('#fr-vodka');
+    if (vodkaEl && document.activeElement !== vodkaEl && vodkaEl.value !== s.larp) {
+      vodkaEl.value = s.larp;
+    }
   }
-  const suGo = (i) => { const s = st.setup; if (i !== s.step && suReach(i)) { s.step = i; drawSetup(); } };
+
+  function dismissSetupAnimated(after) {
+    const el = $('#first-run-modal');
+    if (el && !el.hidden) {
+      el.classList.add('closing');
+      setTimeout(() => { closeSetup(); if (after) after(); }, 200);
+    } else {
+      closeSetup();
+      if (after) after();
+    }
+  }
+
   function suNext() {
-    const s = st.setup;
-    if (!suCanNext()) return;
-    if (s.step === SETUP_STEPS.length - 1) return suSave();
-    s.step += 1;
-    drawSetup();
+    return suSave();
   }
+
   function suSave() {
-    const s = st.setup, c = s.check;
-    send({ cmd: 'settings', larp: c.layer.root, game: s.game.trim(), runtime: '', name: c.name.value, setup: 'done' });
-    closeSetup();
-    showView('all');
+    const s = st.setup;
+    if (!s) return;
+    const nameVal = (($('#fr-name') || {}).value ?? s.name ?? '').trim() || 'Player';
+    const larpVal = (($('#fr-vodka') || {}).value ?? s.larp ?? '').trim();
+    const c = s.check || {};
+    const resolvedLarp = (c.layer && c.layer.ok && c.layer.root) ? c.layer.root : larpVal;
+    const resolvedName = (c.name && c.name.ok && c.name.value) ? c.name.value : nameVal;
+    send({ cmd: 'settings', larp: resolvedLarp, game: (s.game || '').trim(), runtime: '', name: resolvedName, setup: 'done' });
+    dismissSetupAnimated(() => showView('all'));
   }
+
   function setupClick(tg) {
     const s = st.setup;
-    const step = tg.closest('[data-su-step]'); if (step) return suGo(Number(step.dataset.suStep));
-    const use = tg.closest('[data-su-use]');
-    if (use) { s.larp = s.found[Number(use.dataset.suUse)].root; setupCheck(); return drawSetup(); }
-    const br = tg.closest('[data-su-browse]'); if (br) return send({ cmd: 'browse', what: br.dataset.suBrowse, runtime: '' });
-    if (tg.closest('#su-back')) { s.step = Math.max(0, s.step - 1); return drawSetup(); }
-    if (tg.closest('#su-next')) return suNext();
-    if (tg.closest('#su-skip')) { if (!s.manual) send({ cmd: 'setup_done' }); return closeSetup(); }
+    if (!s) return;
+    if (tg.closest('#fr-browse')) return send({ cmd: 'browse', what: 'larp', runtime: '' });
+    if (tg.closest('#fr-detect')) {
+      s.scanning = true;
+      drawSetupLive();
+      send({ cmd: 'setup_scan' });
+      return;
+    }
+    if (tg.closest('#fr-save')) return suSave();
+    if (tg.closest('#fr-skip')) {
+      if (!s.manual) send({ cmd: 'setup_done' });
+      return dismissSetupAnimated();
+    }
   }
 
   function drawFooter() {
@@ -1699,12 +1800,17 @@
     send({ cmd: 'direct', launcherLanguage: pickLang(I18N.pref), addr: a, serverName: a });
   };
 
+  document.addEventListener('input', (e) => {
+    if (!st.setup) return;
+    if (e.target.id === 'fr-name') { st.setup.name = e.target.value; setupCheckSoon(); }
+    if (e.target.id === 'fr-vodka') { st.setup.larp = e.target.value; st.setup.scanning = false; setupCheckSoon(); }
+  });
   document.addEventListener('click', (e) => {
     const tg = e.target;
     // The quick setup covers the window: only it and the window buttons answer.
     if (st.setup) {
       const w = tg.closest('[data-win]'); if (w) return send({ cmd: 'win', what: w.dataset.win });
-      if (tg.closest('#setup')) setupClick(tg);
+      if (tg.closest('#first-run-modal') || tg.closest('#setup')) setupClick(tg);
       return;
     }
     if (tg.closest('#s-setup') || tg.closest('#f-setup')) return openSetup(true);
@@ -1979,15 +2085,21 @@
     },
     setupFound(list) {
       const s = st.setup; if (!s) return;
+      s.scanning = false;
       s.found = list || [];
-      // No folder yet: the first build found is it, nothing to ask (the list still offers the others).
-      if (!s.larp.trim() && s.found.length) { s.larp = s.found[0].root; setupCheck(); if (s.step === 0) return drawSetup(); }
-      if (s.step === 0) drawSetupLive();
+      if (!s.larp.trim() && s.found.length) {
+        s.larp = s.found[0].root;
+        const v = $('#fr-vodka'); if (v) v.value = s.larp;
+        setupCheck();
+      }
+      drawSetupLive();
     },
     picked(p) {
       if (st.setup && (p.what === 'larp' || p.what === 'game')) {
         st.setup[p.what] = p.path;
-        const i = $(`#su-${p.what}`); if (i) i.value = p.path;
+        st.setup.scanning = false;
+        const i = p.what === 'larp' ? ($('#fr-vodka') || $('#su-larp')) : $('#su-game');
+        if (i) i.value = p.path;
         setupCheck(); drawSetupLive(); return;
       }
       if (p.what === 'resources') { const i = $('#h-res'); if (i) { i.value = p.path; st.hf.resources = p.path; } return; }
@@ -2090,7 +2202,23 @@
       outputs: [{ id: 'spk-1', name: 'Speakers (Realtek(R) Audio)', default: true }, { id: 'spk-2', name: 'Headphones (Arctis 7 Game)' }] });
     sampleState();
     // ?sample=pinned: a version picked to stay on, with a newer one out.
-    if (new URLSearchParams(location.search).get('sample') === 'pinned') {
+    if (new URLSearchParams(location.search).get('setup') === '1') {
+      st.setupSeen = true;
+      st.setup = {
+        step: 0, manual: false,
+        larp: 'C:\\Games\\VODKA\\vodka-win64',
+        game: '',
+        name: 'Raul',
+        check: {
+          layer: { ok: true, root: 'C:\\Games\\VODKA\\vodka-win64', build: 'VODKA · vodka-win64', label: 'VODKA', text: 'VODKA · vodka-win64' },
+          name: { ok: true, value: 'Raul' }
+        },
+        seq: 999, pending: false, scanning: false,
+        found: [{ family: 'vodka', label: 'VODKA · vodka-win64', root: 'C:\\Games\\VODKA\\vodka-win64', exe: 'vodka.exe' }]
+      };
+      drawSetup();
+    }
+        if (new URLSearchParams(location.search).get('sample') === 'pinned') {
       st.sample.current = '0.2.6';
       window.vimp.update({ status: 'pinned', current: '0.2.6', latest: '0.2.7', mode: 'notify', channel: 'stable', pin: '0.2.6', beta: false, page: '', notes: '' });
       sampleState();
@@ -2125,7 +2253,7 @@
       pub({ id: 'keys', name: 'Keys Cruisers', addr: '198.51.100.22:7788', sub: 'no answer since yesterday', mode: 'free', players: 0, slots: 32, ping: null, fav: true, from: 'fav' }),
       { id: 'old', name: '198.51.100.90:7788', addr: '198.51.100.90:7788', sub: '198.51.100.90:7788 · internet', mode: 'free', players: 0, slots: 0, ping: null, recent: true, from: 'recent' },
     ];
-    const publicList = kind === 'offline' ? { open: true, tried: true, count: 0, error: 'Could not resolve host: masterlist.vimp.app' } : { open: true, tried: true, count: servers.filter((x) => x.public).length, error: null };
+    const publicList = kind === 'offline' ? { open: true, tried: true, count: 0, error: 'Could not resolve host: vicem-masterlist.onrender.com' } : { open: true, tried: true, count: servers.filter((x) => x.public).length, error: null };
     if (kind === 'offline') servers.forEach((x) => { x.public = false; });
     return { servers, publicList, current: '0.2.8-beta.5' };
   }

@@ -11,6 +11,8 @@ on:
       - 'design/**'
       - 'server/**'
       - 'proto/**'
+      - 'assets/**'
+      - 'packaging/**'
       - '.github/workflows/build-windows.yml'
 
 env:
@@ -178,6 +180,7 @@ jobs:
           Copy-Item stage/client/client/cs/* "$dir/cs" -Recurse
           Copy-Item stage/client/server-cs/CitizenFX.Core.Server.* "$dir/cs"
           Copy-Item assets/base-save "$dir/base-save" -Recurse
+          Copy-Item assets/vicem.ico "$dir/vicem.ico"
 
           # Starter server.cfg + default resources
           Copy-Item packaging/server.cfg.example "$dir/server.cfg.example"
@@ -192,9 +195,9 @@ jobs:
           endpoint_add_tcp "0.0.0.0:7788"
           set sv_hostname "ViceM Server"
           set sv_maxclients 32
-          # Set sv_master 1 and point sv_masterUrl to your ViceM masterlist:
+          # Set sv_master 1 to announce this server on the public ViceM masterlist:
           set sv_master 0
-          # set sv_masterUrl "https://your-vicem-masterlist.onrender.com/heartbeat"
+          set sv_masterUrl "https://vicem-masterlist.onrender.com/heartbeat"
           ensure chat
           ensure spawnmanager
           "@
@@ -232,9 +235,9 @@ jobs:
              - Run: vimp-server.exe --cfg server\server.cfg --bind 0.0.0.0:7788
              - Open UDP and TCP port 7788 in Windows Firewall / router.
 
-          3. CUSTOM MASTERLIST:
-             - Deploy masterlist/ from the repo (Node.js / Render / Docker).
-             - In config.ini (under [vimp]), add:
+          3. MASTERLIST (LIVE BY DEFAULT):
+             - Default public masterlist: https://vicem-masterlist.onrender.com/servers
+             - Override in config.ini (under [vimp]) with:
                  masterlist = https://your-masterlist-url/servers
                (or set env var VICEM_MASTERLIST_URL).
           "@
@@ -249,6 +252,29 @@ jobs:
         with:
           name: ViceM-windows-x64
           path: dist/ViceM-windows-x64.zip
+          if-no-files-found: error
+
+      - name: Build ViceM-Setup.exe (Inno Setup)
+        run: |
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source -ErrorAction SilentlyContinue)
+          if (-not $iscc -and (Test-Path 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe')) {
+            $iscc = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+          }
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE) { throw 'choco install innosetup failed' }
+            $iscc = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+          }
+          Write-Host "Using Inno Setup compiler: $iscc"
+          & $iscc packaging\vicem-setup.iss
+          if ($LASTEXITCODE) { throw 'ISCC failed' }
+          if (-not (Test-Path 'dist/ViceM-Setup.exe')) { throw 'dist/ViceM-Setup.exe not produced' }
+          Get-Item dist/ViceM-Setup.exe | Select-Object Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ViceM-Setup
+          path: dist/ViceM-Setup.exe
           if-no-files-found: error
 
   linux-server:

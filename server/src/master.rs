@@ -14,7 +14,7 @@ use std::time::{Duration, Instant};
 
 use crate::http::esc;
 
-pub const DEFAULT_URL: &str = "https://masterlist.vimp.app/heartbeat";
+pub const DEFAULT_URL: &str = "https://vicem-masterlist.onrender.com/heartbeat";
 /// Between heartbeats, unless the masterlist's ttl asks for sooner.
 pub const INTERVAL: Duration = Duration::from_secs(60);
 const MIN_INTERVAL: Duration = Duration::from_secs(15);
