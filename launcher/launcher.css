@@ -3419,3 +3419,410 @@ section.list .bar .field kbd {
   font-size: 13.5px !important;
   letter-spacing: -0.02em;
 }
+
+
+/* =====================================================================
+   ViceM Spatial — Full Rollout to Resources, Settings, Host Server,
+   News, and All Modals / Overlays
+   ===================================================================== */
+
+/* ---- Shared Spatial Page Containers (breathe over #08090D graphite + orbs) ---- */
+:root[data-theme="vision"] section.settings,
+:root:not([data-theme]) section.settings {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 8px 18px 24px 6px !important;
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+:root[data-theme="vision"] section.settings > h1,
+:root:not([data-theme]) section.settings > h1 {
+  font-size: 30px !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.03em !important;
+  color: var(--sp-text) !important;
+  margin-bottom: 6px !important;
+}
+:root[data-theme="vision"] section.settings > .lead,
+:root:not([data-theme]) section.settings > .lead {
+  font-size: 13.5px !important;
+  color: var(--sp-text-2) !important;
+  margin-bottom: 18px !important;
+  line-height: 1.5 !important;
+}
+
+/* ---- 1. Resources Page (Floating Translucent Glass Cards) ---- */
+:root[data-theme="vision"] .hub-bar,
+:root:not([data-theme]) .hub-bar {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-bottom: 18px !important;
+}
+:root[data-theme="vision"] .hub-bar .field,
+:root:not([data-theme]) .hub-bar .field {
+  flex: 1 1 180px !important;
+  min-width: 150px !important;
+  height: 36px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid var(--sp-border) !important;
+  box-shadow: var(--sp-specular-sm) !important;
+  backdrop-filter: blur(24px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(170%) !important;
+  padding: 0 14px !important;
+}
+:root[data-theme="vision"] .hub-bar .field:focus-within,
+:root:not([data-theme]) .hub-bar .field:focus-within {
+  border-color: rgba(100, 216, 255, 0.45) !important;
+  box-shadow: 0 0 0 3px rgba(100, 216, 255, 0.12) !important;
+}
+:root[data-theme="vision"] .hub-bar .filters,
+:root:not([data-theme]) .hub-bar .filters {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid var(--sp-border) !important;
+  border-radius: 999px !important;
+  padding: 3px !important;
+  gap: 2px !important;
+  flex-shrink: 0 !important;
+  backdrop-filter: blur(24px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+}
+:root[data-theme="vision"] .hub-bar .filters span,
+:root:not([data-theme]) .hub-bar .filters span {
+  border-radius: 999px !important;
+  padding: 6px 12px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: var(--sp-text-2) !important;
+  border: 1px solid transparent !important;
+  transition: all 0.2s var(--sp-ease) !important;
+}
+:root[data-theme="vision"] .hub-bar .filters span:hover,
+:root:not([data-theme]) .hub-bar .filters span:hover {
+  color: var(--sp-text) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+:root[data-theme="vision"] .hub-bar .filters span.on,
+:root:not([data-theme]) .hub-bar .filters span.on {
+  background: linear-gradient(135deg, rgba(100, 216, 255, 0.20), rgba(255, 255, 255, 0.09)) !important;
+  border-color: rgba(100, 216, 255, 0.38) !important;
+  color: var(--sp-text) !important;
+  font-weight: 600 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 4px 16px rgba(100, 216, 255, 0.14) !important;
+}
+:root[data-theme="vision"] .hub-grid,
+:root:not([data-theme]) .hub-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+}
+@media (max-width: 1080px) {
+  :root[data-theme="vision"] .hub-grid,
+  :root:not([data-theme]) .hub-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+:root[data-theme="vision"] .hub-card,
+:root:not([data-theme]) .hub-card {
+  border-radius: 20px !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.030) 100%) !important;
+  border: 1px solid var(--sp-border) !important;
+  box-shadow: var(--sp-specular), 0 18px 44px rgba(0, 0, 0, 0.44) !important;
+  backdrop-filter: blur(36px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(180%) !important;
+  overflow: hidden !important;
+  transition: transform 0.24s var(--sp-ease), border-color 0.24s var(--sp-ease), box-shadow 0.24s var(--sp-ease), background 0.24s var(--sp-ease) !important;
+}
+:root[data-theme="vision"] .hub-card:hover,
+:root:not([data-theme]) .hub-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(100, 216, 255, 0.34) !important;
+  box-shadow: var(--sp-specular), 0 22px 52px rgba(0, 0, 0, 0.56), 0 0 24px rgba(100, 216, 255, 0.10) !important;
+}
+:root[data-theme="vision"] .hub-card.vicem-pack-card,
+:root:not([data-theme]) .hub-card.vicem-pack-card {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+:root[data-theme="vision"] .hub-cover,
+:root:not([data-theme]) .hub-cover {
+  height: 124px !important;
+  border-radius: 14px !important;
+  margin: 10px 10px 0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02)) !important;
+}
+:root[data-theme="vision"] .hub-cover.vicem-cover,
+:root:not([data-theme]) .hub-cover.vicem-cover {
+  background:
+    radial-gradient(220px 140px at 82% 85%, rgba(100, 216, 255, 0.24), transparent 70%),
+    radial-gradient(220px 140px at 18% 15%, rgba(167, 139, 250, 0.24), transparent 70%),
+    rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+:root[data-theme="vision"] .hub-cover.vicem-cover span,
+:root:not([data-theme]) .hub-cover.vicem-cover span {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif !important;
+  font-style: normal !important;
+  font-weight: 700 !important;
+  font-size: 36px !important;
+  letter-spacing: -0.04em !important;
+  color: rgba(245, 245, 247, 0.92) !important;
+  text-shadow: 0 6px 24px rgba(100, 216, 255, 0.28) !important;
+}
+:root[data-theme="vision"] .hub-body,
+:root:not([data-theme]) .hub-body {
+  padding: 14px 16px 16px !important;
+}
+:root[data-theme="vision"] .hub-body h3,
+:root:not([data-theme]) .hub-body h3 {
+  font-size: 15.5px !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.02em !important;
+  color: var(--sp-text) !important;
+}
+:root[data-theme="vision"] .hub-body p,
+:root:not([data-theme]) .hub-body p {
+  font-size: 12.5px !important;
+  line-height: 1.5 !important;
+  color: var(--sp-text-2) !important;
+}
+:root[data-theme="vision"] .hub-meta,
+:root:not([data-theme]) .hub-meta {
+  color: rgba(152, 152, 165, 0.80) !important;
+  font-size: 11.5px !important;
+}
+:root[data-theme="vision"] .tag.vicem-pack,
+:root:not([data-theme]) .tag.vicem-pack {
+  background: rgba(167, 139, 250, 0.14) !important;
+  border-color: rgba(167, 139, 250, 0.34) !important;
+  color: #DDD6FE !important;
+}
+:root[data-theme="vision"] .tag.ensured-on,
+:root:not([data-theme]) .tag.ensured-on {
+  background: rgba(48, 209, 88, 0.12) !important;
+  border-color: rgba(48, 209, 88, 0.30) !important;
+  color: #86EFAC !important;
+}
+:root[data-theme="vision"] .hub-act .btn2.ok-btn,
+:root:not([data-theme]) .hub-act .btn2.ok-btn {
+  background: rgba(48, 209, 88, 0.10) !important;
+  border-color: rgba(48, 209, 88, 0.28) !important;
+  color: #A7F3D0 !important;
+}
+:root[data-theme="vision"] .hub-act .btn2.install,
+:root:not([data-theme]) .hub-act .btn2.install {
+  background: linear-gradient(180deg, rgba(100, 216, 255, 0.24), rgba(100, 216, 255, 0.14)) !important;
+  border-color: rgba(100, 216, 255, 0.44) !important;
+  color: var(--sp-text) !important;
+}
+
+/* ---- 2. Settings Page (Native Apple System Settings Glass Panels) ---- */
+:root[data-theme="vision"] .vg-card,
+:root:not([data-theme]) .vg-card {
+  border-radius: 20px !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.068) 0%, rgba(255, 255, 255, 0.032) 100%) !important;
+  border: 1px solid var(--sp-border) !important;
+  box-shadow: var(--sp-specular), 0 18px 48px rgba(0, 0, 0, 0.45) !important;
+  backdrop-filter: blur(38px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(38px) saturate(180%) !important;
+  padding: 20px 22px !important;
+  margin-bottom: 16px !important;
+}
+:root[data-theme="vision"] .vg-card h3,
+:root:not([data-theme]) .vg-card h3 {
+  font-size: 16px !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.02em !important;
+  color: var(--sp-text) !important;
+}
+:root[data-theme="vision"] .vg-sub,
+:root:not([data-theme]) .vg-sub {
+  font-size: 12.5px !important;
+  color: var(--sp-text-2) !important;
+}
+
+/* VODKA Health Pills */
+:root[data-theme="vision"] .vh-pill,
+:root:not([data-theme]) .vh-pill {
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.032) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  box-shadow: var(--sp-specular-sm) !important;
+}
+:root[data-theme="vision"] .vh-pill.ok,
+:root:not([data-theme]) .vh-pill.ok {
+  border-color: rgba(48, 209, 88, 0.28) !important;
+  background: rgba(48, 209, 88, 0.06) !important;
+}
+:root[data-theme="vision"] .vh-pill.ok i,
+:root:not([data-theme]) .vh-pill.ok i {
+  background: rgba(48, 209, 88, 0.20) !important;
+  color: var(--sp-green) !important;
+}
+
+/* Graphics (VODKA) Segmented Preset Bar & Translucent Controls */
+:root[data-theme="vision"] .vg-preset-bar,
+:root:not([data-theme]) .vg-preset-bar {
+  display: inline-flex !important;
+  gap: 3px !important;
+  padding: 3px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.035) !important;
+  border: 1px solid var(--sp-border) !important;
+}
+:root[data-theme="vision"] .vg-pill,
+:root:not([data-theme]) .vg-pill {
+  border-radius: 999px !important;
+  border: 1px solid transparent !important;
+  padding: 7px 15px !important;
+  background: transparent !important;
+  color: var(--sp-text-2) !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  transition: all 0.2s var(--sp-ease) !important;
+}
+:root[data-theme="vision"] .vg-pill:hover,
+:root:not([data-theme]) .vg-pill:hover {
+  color: var(--sp-text) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+:root[data-theme="vision"] .vg-pill.on,
+:root:not([data-theme]) .vg-pill.on {
+  background: linear-gradient(135deg, rgba(100, 216, 255, 0.24), rgba(255, 255, 255, 0.10)) !important;
+  border-color: rgba(100, 216, 255, 0.45) !important;
+  color: var(--sp-text) !important;
+  font-weight: 600 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 4px 16px rgba(100, 216, 255, 0.16) !important;
+}
+
+:root[data-theme="vision"] .vg-field select,
+:root:not([data-theme]) .vg-field select,
+:root[data-theme="vision"] .vg-field input,
+:root:not([data-theme]) .vg-field input,
+:root[data-theme="vision"] .settings select,
+:root:not([data-theme]) .settings select,
+:root[data-theme="vision"] .settings .field,
+:root:not([data-theme]) .settings .field {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  border-radius: 11px !important;
+  color: var(--sp-text) !important;
+  box-shadow: var(--sp-specular-sm) !important;
+}
+:root[data-theme="vision"] .vg-field select option,
+:root:not([data-theme]) .vg-field select option,
+:root[data-theme="vision"] .settings select option,
+:root:not([data-theme]) .settings select option {
+  background: #12131A !important;
+  color: #F5F5F7 !important;
+}
+
+/* Theme Picker Tiles */
+:root[data-theme="vision"] .theme-grid,
+:root:not([data-theme]) .theme-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+:root[data-theme="vision"] .theme-tile,
+:root:not([data-theme]) .theme-tile {
+  background: rgba(255, 255, 255, 0.032) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 14px !important;
+  transition: all 0.2s var(--sp-ease) !important;
+}
+:root[data-theme="vision"] .theme-tile:hover,
+:root:not([data-theme]) .theme-tile:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+:root[data-theme="vision"] .theme-tile.on,
+:root:not([data-theme]) .theme-tile.on {
+  background: linear-gradient(135deg, rgba(100, 216, 255, 0.12), rgba(255, 255, 255, 0.05)) !important;
+  border-color: rgba(100, 216, 255, 0.55) !important;
+  box-shadow: 0 0 22px rgba(100, 216, 255, 0.16) !important;
+}
+
+/* Settings Section Headings, Rows & Floating Glass Save Bar */
+:root[data-theme="vision"] .settings h2,
+:root:not([data-theme]) .settings h2 {
+  color: var(--sp-text-2) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+}
+:root[data-theme="vision"] .settings .row,
+:root:not([data-theme]) .settings .row {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+:root[data-theme="vision"] .settings .save,
+:root:not([data-theme]) .settings .save {
+  background: linear-gradient(180deg, rgba(8, 9, 13, 0.45), rgba(8, 9, 13, 0.85)) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.09) !important;
+  backdrop-filter: blur(28px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(170%) !important;
+  padding: 12px 20px !important;
+}
+:root[data-theme="vision"] .settings .save .connect,
+:root:not([data-theme]) .settings .save .connect {
+  min-width: 138px !important;
+  height: 38px !important;
+  border-radius: 999px !important;
+  justify-content: center !important;
+  background: linear-gradient(180deg, rgba(100, 216, 255, 0.92) 0%, rgba(74, 198, 245, 0.86) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+  color: #06121A !important;
+  font-weight: 650 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 8px 24px rgba(100, 216, 255, 0.24) !important;
+}
+
+/* ---- 3. Host Server & News Pages ---- */
+:root[data-theme="vision"] .hostpage,
+:root:not([data-theme]) .hostpage {
+  gap: 18px !important;
+  background: transparent !important;
+}
+:root[data-theme="vision"] aside.host-status,
+:root:not([data-theme]) aside.host-status {
+  border-radius: 22px !important;
+  background: linear-gradient(180deg, var(--sp-glass-1-top) 0%, var(--sp-glass-1-bot) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: var(--sp-specular), var(--sp-shadow) !important;
+  backdrop-filter: blur(40px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(40px) saturate(180%) !important;
+}
+:root[data-theme="vision"] .news-card,
+:root:not([data-theme]) .news-card {
+  border-radius: 18px !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.028)) !important;
+  border: 1px solid var(--sp-border) !important;
+  box-shadow: var(--sp-specular), 0 16px 40px rgba(0, 0, 0, 0.40) !important;
+  backdrop-filter: blur(34px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(34px) saturate(180%) !important;
+  transition: transform 0.22s var(--sp-ease), border-color 0.22s var(--sp-ease) !important;
+}
+:root[data-theme="vision"] .news-card:hover,
+:root:not([data-theme]) .news-card:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+/* ---- 4. All Modals, First-Run Setup, Profile Popover & Updater ---- */
+:root[data-theme="vision"] .modal-card,
+:root:not([data-theme]) .modal-card,
+:root[data-theme="vision"] .fr-card,
+:root:not([data-theme]) .fr-card,
+:root[data-theme="vision"] .profile .menu,
+:root:not([data-theme]) .profile .menu,
+:root[data-theme="vision"] #updbar,
+:root:not([data-theme]) #updbar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.045)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: var(--sp-specular), 0 28px 72px rgba(0, 0, 0, 0.72) !important;
+  backdrop-filter: blur(42px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(42px) saturate(185%) !important;
+  border-radius: 20px !important;
+}
